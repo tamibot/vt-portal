@@ -99,6 +99,15 @@ main{padding:16px 0 60px}
 .chat{flex-basis:100%;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:10px;background:#fff;border:1px solid var(--b);border-radius:10px;font-size:14px;white-space:pre-wrap}
 .chat .msg{max-width:80%;padding:6px 10px;border-radius:10px;background:#F1F3EA}
 .chat .msg.sale{align-self:flex-end;background:#E3EBD3}
+.chats{grid-template-columns:300px minmax(0,1fr)}
+.chats .menu input[type=search]{width:100%;margin:4px 0 6px}
+#chats-lista{max-height:68vh;overflow:auto}
+#chats-lista .item span small{display:block;font-size:11.5px;color:var(--s);font-weight:400}
+#chats-lista .item b{color:var(--n);font-size:16px}
+.chat-conv{padding:12px;display:flex;flex-direction:column;gap:10px}
+.chat-conv .chat{max-height:58vh;min-height:240px}
+.chat-conv form{display:flex;gap:8px;align-items:flex-end}
+.chat-conv textarea{flex:1;min-height:64px;font:inherit;padding:8px;border:1px solid var(--b);border-radius:10px}
 .chat .meta{display:block;font-size:11px;color:var(--s);margin-bottom:2px}
 .pill.azul{background:var(--azp);color:var(--az)}
 .c-acciones{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}
@@ -268,6 +277,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
     <img src="brand/VT-Hoja-membretada.png" alt="VT Nutricionistas">
     <nav class="tabs" role="tablist" aria-label="Secciones">
       <button class="tab" role="tab" data-vista="hoy">Tareas</button>
+      <button class="tab" role="tab" data-vista="chats">Chats</button>
       <button class="tab" role="tab" data-vista="agenda">Calendario</button>
       <button class="tab" role="tab" data-vista="seguimiento">Seguimiento</button>
       <button class="tab" role="tab" data-vista="cobros">Cobros</button>
@@ -295,6 +305,23 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
         <nav class="menu" id="hoy-menu" aria-label="Listas de trabajo"></nav>
         <div><label class="nota" style="display:block;padding:12px">Citas por confirmar y por pagar: <select id="confirmaciones-periodo" class="cargo"><option value="mes">Este mes</option><option value="semana">Próximos 7 días</option></select></label>
         <div class="nota" style="padding:0 12px 12px"><label>Orden <select id="tareas-orden"><option value="proximas">Fecha de cita: de menor a mayor</option><option value="recientes">Fecha de cita: de mayor a menor</option></select></label> <input id="tareas-buscar" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente en tareas"></div><div class="lista" id="hoy-lista"></div></div>
+      </div>
+    </section>
+
+    <section id="vista-chats" role="tabpanel" hidden>
+      <div class="panel chats">
+        <div class="menu">
+          <input id="chats-buscar" type="search" placeholder="Buscar nombre o teléfono" aria-label="Buscar chat">
+          <label class="nota" style="display:block;padding:0 6px 6px"><input type="checkbox" id="chats-pend"> Solo los que falta responder</label>
+          <div id="chats-lista"></div>
+        </div>
+        <div class="lista chat-conv">
+          <div id="chat-cab"><p class="nota">Elige un chat de la lista.</p></div>
+          <div class="chat" id="chat-msgs" hidden></div>
+          <form id="chat-form" hidden><textarea id="chat-texto" placeholder="Escribe tu respuesta…" aria-label="Tu respuesta"></textarea><button class="btn pri" type="submit">Enviar</button></form>
+          <p class="error" id="chat-error" hidden></p>
+          <p class="nota">La lista se actualiza cada 3 horas; los mensajes se leen de WhatsApp al abrir el chat y no se guardan en el portal.</p>
+        </div>
       </div>
     </section>
 
@@ -367,7 +394,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
     <label>Correo<input name="email" type="email"></label><label>DNI<input name="dni" inputmode="numeric" pattern="[0-9]{8,12}" maxlength="12"></label>
     <label>Fecha de nacimiento<input name="fecha_nacimiento" type="date" min="1920-01-01"></label><label>Sexo<select name="sexo"><option value="">—</option><option>Femenino</option><option>Masculino</option></select></label>
     <label>Llega por<input name="llega_por"></label><label>Tipo de paciente<select name="tipo_paciente"></select></label>
-  </div><p class="nota"><a class="btn chico" id="paciente-kommo" target="_blank" rel="noopener" hidden>Ver chat en Kommo</a> Guarda los datos sin pedir fecha ni hora. Las citas de esta paciente reciben el mismo cambio.</p>
+  </div><p class="nota"><span id="paciente-chat"></span> Guarda los datos sin pedir fecha ni hora. Las citas de esta paciente reciben el mismo cambio.</p>
   <p class="error" id="paciente-error" role="alert" hidden></p>
   <div class="pie"><button class="btn pri">Guardar paciente</button><button type="button" class="btn" data-cerrar>Cerrar</button></div>
 </form></dialog>
@@ -513,6 +540,15 @@ const KOMMO_LEAD = 'https://vanetello.kommo.com/leads/detail/';
 // sin lead, busca en Kommo por su teléfono o nombre.
 const kommoUrl = c => /^\d+$/.test(String(c.lead_id || '')) ? KOMMO_LEAD + c.lead_id
   : 'https://vanetello.kommo.com/leads/list/?term=' + encodeURIComponent(String(c.telefono || '').replace(/\D/g, '').slice(-9) || c.paciente || c.nombre || '');
+// 14-dic: el chat se abre dentro del portal (pestaña Chats). Sin lead vinculado, queda la búsqueda en Kommo.
+// Cita sin lead: se busca su chat por teléfono (9 dígitos) o por nombre exacto.
+const leadDe = c => {
+  if (/^\d+$/.test(String(c.lead_id || ''))) return Number(c.lead_id);
+  const t = String(c.telefono || '').replace(/\D/g, '').slice(-9), n = sinTildes(String(c.paciente || c.nombre || '').trim());
+  return (D.chats || []).find(x => (t.length === 9 && String(x.telefono || '').replace(/\D/g, '').slice(-9) === t) || (n && sinTildes(String(x.nombre || '').trim()) === n))?.lead_id || null;
+};
+const chatBtn = (c, txt = 'Ver chat') => { const l = leadDe(c); return l ? `<button type="button" class="btn chico" data-chat-ir="${l}" data-nombre="${esc(c.paciente || c.nombre || '')}">${txt}</button>`
+  : `<a class="btn chico" href="${kommoUrl(c)}" target="_blank" rel="noopener">${txt} en Kommo</a>`; };
 // Quién escribió último en Kommo (revisión cada 3 h). D.ultimos[lead] = [último entrante, último saliente] en segundos.
 function ultimoMensaje(c) {
   const u = D.ultimos?.[c.lead_id]; if (!u) return null;
@@ -705,7 +741,7 @@ function datosDemo() {
     { id: 12, paciente: 'Clínica Avendaño · Raúl Soto', telefono: '900000012', fecha: sumar(hoy, -3), hora: '11:00', duracion_min: 45, modalidad: 'Presencial', profesional: 'Lic. Vanessa Tello', tipo: 'Primera cita', servicio: 'Cita presencial', estado: 'Asistió', pago: 'Pendiente clínica', pagador: 'Clínica Avendaño', monto: 240, precio_lista: 240, descuento_pct: 0, recurrente: false, creado: sumar(hoy, -9) + ' 10:00', origen: 'Demo', medicion: null, notas: '' },
     { id: 13, paciente: 'Ana Salas', telefono: '987000103', fecha: sumar(hoy, 9), hora: '10:15', duracion_min: 45, modalidad: 'Presencial', profesional: 'Lic. Vanessa Tello', tipo: 'Paquete', servicio: 'Paquete Vane Tello presencial', estado: 'Por confirmar', pago: 'Paquete', monto: 0, paquete_id: 1, nro_paquete: 2, paquete_total: 4, recurrente: true, creado: sumar(hoy, -5) + ' 10:00', origen: 'Demo', medicion: null, notas: '' });
   citas.sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
-  return { hoy, citas, seguimiento: seg, plantillas, paquetes: [{ id: 1, paciente: 'Ana Salas', telefono: '987000103', servicio: 'Paquete Vane Tello presencial', total: 4, usadas: 2 }], bloqueos: [], conversaciones: [], pacientes: nombres.map((n, i) => ({ id: i + 1, nombre: n, telefono: '98700010' + i, recurrente: i % 2 === 0 })),
+  return { hoy, citas, seguimiento: seg, plantillas, paquetes: [{ id: 1, paciente: 'Ana Salas', telefono: '987000103', servicio: 'Paquete Vane Tello presencial', total: 4, usadas: 2 }], bloqueos: [], conversaciones: [], chats: [{ lead_id: 1, nombre: 'Ana Salas', telefono: '987000103', ent: Math.floor(Date.now() / 1000) - 1800, sal: Math.floor(Date.now() / 1000) - 7200 }, { lead_id: 2, nombre: 'Lucía Pérez', telefono: '987000104', ent: Math.floor(Date.now() / 1000) - 90000, sal: Math.floor(Date.now() / 1000) - 86000 }], pacientes: nombres.map((n, i) => ({ id: i + 1, nombre: n, telefono: '98700010' + i, recurrente: i % 2 === 0 })),
     sin_proxima: [citas[0], citas[8]], no_asistio: [citas[1]], sin_marcar: [citas[2]],
     operados: [{ id: 1, paciente: 'Carmen Vega', telefono: '987000111', fecha: sumar(hoy, -182), procedimiento: 'GTM', hito: '6m', fecha_hito: sumar(hoy, 1), avisado: null }],
     por_cerrar: [{ lead_id: 1, nombre: 'Andrea Flores', etapa: 'Llenó el formulario', desde: sumar(hoy, -2), servicio: null }] };
@@ -880,7 +916,7 @@ function tarjeta(c, { motivo = '', acciones = [], mostrarFecha = true, fechaExac
     quien: [esc(c.paciente), [c.modalidad, fmtTel(c.telefono)].map(esc).join(' · ')],
     motivo, pills: pills.join(''),
     // 13-nov: ver la conversación sin buscarla. El texto del chat vive en Kommo (no se copia al portal: es información clínica).
-    acciones: [...acciones, `<a class="btn chico" href="${kommoUrl(c)}" target="_blank" rel="noopener" title="Abre su conversación en Kommo">Ver chat</a>`] });
+    acciones: [...acciones, chatBtn(c)] });
 }
 
 // ---------- HOY: lo que hay que hacer, en orden de prioridad
@@ -999,9 +1035,9 @@ function seccionesHoyBase() {
       items: (D.revision?.por_responder || []).filter(c => !H.texto || sinTildes(String(c.nombre || '')).includes(sinTildes(H.texto))).map(c => filaLibre({
         cuando: [fechaCorta(new Date(c.ultima_entrada * 1000 - 5 * 36e5).toISOString().slice(0, 10)), 'hace ' + (Date.now() / 1000 - c.ultima_entrada < 86400 ? Math.max(1, Math.round((Date.now() / 1000 - c.ultima_entrada) / 3600)) + ' h' : nDias(Math.round((Date.now() / 1000 - c.ultima_entrada) / 86400)))],
         quien: [esc(String(c.nombre || '').replace(/^(Paciente · |Cita \S+ · )/, '')), esc(fmtTel(c.telefono))], motivo: esc(c.etapa || ''),
-        acciones: [`<a class="btn chico hecho" href="${KOMMO_LEAD}${Number(c.lead_id)}" target="_blank" rel="noopener">Responder en Kommo</a>`, `<button type="button" class="btn chico" data-no-paciente="${Number(c.lead_id)}" title="Amigos, proveedores o contactos que no son pacientes">No es paciente</button>`] })) },
+        acciones: [chatBtn(c, 'Responder'), `<button type="button" class="btn chico" data-no-paciente="${Number(c.lead_id)}" title="Amigos, proveedores o contactos que no son pacientes">No es paciente</button>`] })) },
     { id: 'no-responde', titulo: 'Interesados que no respondieron', ayuda: `Mostrar: <select onchange="H.dint=+this.value;pintar()">${[7, 30, 90].map(d => `<option value="${d}"${(H.dint || 30) === d ? ' selected' : ''}>últimos ${d} días</option>`).join('')}</select> ` + 'Personas que escribieron por información (todavía no son pacientes: no tienen cita) y no contestaron nuestro último mensaje. Se actualiza a las 8:20 y 20:20. ' + (D.revision?.ultimo_ok ? 'Última completa: ' + new Date(D.revision.ultimo_ok).toLocaleString('es-PE', { timeZone: 'America/Lima' }) : 'Primer barrido pendiente.') + (D.revision?.error ? ' La revisión se detuvo: avisar a soporte.' : D.revision?.ultimo_ok && Date.now() - Date.parse(D.revision.ultimo_ok) > 6 * 3600000 ? ' La revisión está atrasada: avisar a soporte.' : ''),
-      items: (D.conversaciones || []).filter(c => c.estado === 'No responde' && (!c.ultima_salida || Date.now() / 1000 - c.ultima_salida <= (H.dint || 30) * 86400)).sort((a, b) => (b.ultima_salida || 0) - (a.ultima_salida || 0)).map(c => filaLibre({ cuando: c.ultima_salida ? [fechaCorta(new Date(c.ultima_salida * 1000 - 5 * 36e5).toISOString().slice(0, 10)), 'último mensaje'] : ['', ''], quien: [esc(c.nombre), esc(fmtTel(c.telefono))], motivo: 'Sin cita vigente', acciones: [`<a class="btn chico" href="${KOMMO_LEAD}${Number(c.lead_id)}" target="_blank" rel="noopener">Abrir conversación</a>`, `<button type="button" class="btn chico" data-no-paciente="${Number(c.lead_id)}" title="Amigos, proveedores o contactos que no son pacientes">No es paciente</button>`] })) },
+      items: (D.conversaciones || []).filter(c => c.estado === 'No responde' && (!c.ultima_salida || Date.now() / 1000 - c.ultima_salida <= (H.dint || 30) * 86400)).sort((a, b) => (b.ultima_salida || 0) - (a.ultima_salida || 0)).map(c => filaLibre({ cuando: c.ultima_salida ? [fechaCorta(new Date(c.ultima_salida * 1000 - 5 * 36e5).toISOString().slice(0, 10)), 'último mensaje'] : ['', ''], quien: [esc(c.nombre), esc(fmtTel(c.telefono))], motivo: 'Sin cita vigente', acciones: [chatBtn(c, 'Abrir chat'), `<button type="button" class="btn chico" data-no-paciente="${Number(c.lead_id)}" title="Amigos, proveedores o contactos que no son pacientes">No es paciente</button>`] })) },
     { id: 'hoy', titulo: 'Citas de hoy', ayuda: 'Quién viene hoy.',
       items: hoy.map(c => tarjeta(c, { mostrarFecha: false, acciones: [wa(c, 'cita'),
         c.estado === 'Por confirmar' ? boton('Confirmó', c.id, { estado: 'Confirmada' }) : '',
@@ -1041,10 +1077,10 @@ function seccionesHoyBase() {
       items: recientes.filter(sinOtraLista).sort(porEscribir).map(c => tarjeta(c, { motivo: `Última cita hace ${nDias(diasEntre(c.fecha, D.hoy))}`, acciones: [wa(c, 'control', 'Escribir'), escribi(c), agendar(c), noVolvera(c)] })) },
     { id: 'reactivar', titulo: 'Reactivar pacientes', ayuda: 'Vinieron hace 4 a 12 meses y no volvieron.',
       items: antiguos.filter(sinOtraLista).sort(porEscribir).map(c => tarjeta(c, { motivo: `Última cita: ${fechaLarga(c.fecha)}`, acciones: [wa(c, 'reactivar', 'Escribir'), escribi(c), agendar(c), noVolvera(c)] })) },
-    { id: 'por-cerrar', titulo: 'Ventas sin cerrar', ayuda: 'Llenaron «Descubre tu plan», reservaron y no pagaron, o piden retomar. Se trabajan desde Kommo.',
+    { id: 'por-cerrar', titulo: 'Ventas sin cerrar', ayuda: 'Llenaron «Descubre tu plan», reservaron y no pagaron, o piden retomar.',
       items: D.por_cerrar.map(l => filaLibre({ cuando: [fechaCorta(l.desde), 'hace ' + nDias(diasEntre(l.desde, D.hoy))],
         quien: [esc(l.nombre || 'Sin nombre'), esc(l.servicio || '')], motivo: esc(l.etapa),
-        acciones: [`<a class="btn chico" href="${KOMMO_LEAD}${Number(l.lead_id)}" target="_blank" rel="noopener">Abrir en Kommo</a>`] })) },
+        acciones: [chatBtn(l, 'Abrir chat')] })) },
   ];
 }
 
@@ -1347,16 +1383,70 @@ function pintarCobros(soloLista) {
   $('#cob-lista').innerHTML = `<div class="lista-cab"><h2>${titulo}</h2><p>${ayuda}</p><input type="search" class="cob-f" data-k="texto" placeholder="Buscar paciente" value="${esc(CB.texto)}" aria-label="Buscar paciente en cobros"></div>${cuerpo}`;
 }
 
+// ---------- 14-dic: Chats dentro del portal
+const CH = { lead: null, talk: null, nombre: '' };
+const hace = t => { const d = new Date(t * 1000 - 5 * 36e5).toISOString(); return d.slice(0, 10) === D.hoy ? d.slice(11, 16) : fechaCorta(d.slice(0, 10)); };
+const chatsPorResponder = () => (D.chats || []).filter(c => c.ent > c.sal && c.ent > Date.now() / 1000 - 14 * 86400);
+function pintarChats() {
+  const q = sinTildes($('#chats-buscar').value.trim()), pend = $('#chats-pend').checked;
+  const lista = (D.chats || []).filter(c => (!pend || c.ent > c.sal) && (!q || sinTildes([c.nombre, c.telefono].join(' ')).includes(q)));
+  $('#chats-lista').innerHTML = lista.map(c => `<button type="button" class="item" aria-current="${c.lead_id == CH.lead}" data-chat-ir="${c.lead_id}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}<small>${c.ent > c.sal ? 'Escribió' : 'Respondimos'} · ${hace(Math.max(c.ent, c.sal))}</small></span>${c.ent > c.sal ? '<b title="Falta responder">●</b>' : ''}</button>`).join('')
+    || '<p class="nota" style="padding:8px">No hay chats con ese filtro.</p>';
+}
+function pintarMensajes(caja, mensajes) {
+  const hora = t => new Date(t * 1000 - 5 * 36e5).toISOString(), quien = m => m.de === 'paciente' ? 'Paciente' : m.de === 'bot' ? 'Asistente' : (m.quien || 'Equipo');
+  caja.innerHTML = mensajes.length ? mensajes.map(m => `<div class="msg ${m.de === 'paciente' ? 'entra' : 'sale'}"><span class="meta">${esc(quien(m))} · ${fechaCorta(hora(m.t).slice(0, 10))} ${hora(m.t).slice(11, 16)}</span>${m.texto ? esc(m.texto) : '<i>(' + esc(m.adjunto || 'archivo') + ')</i>'}</div>`).join('')
+    : 'Todavía no hay mensajes con esta persona.';
+  caja.scrollTop = caja.scrollHeight;
+}
+async function abrirChat(lead, nombre) {
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  const fila = (D.chats || []).find(c => c.lead_id == lead);
+  Object.assign(CH, { lead: Number(lead), talk: null, nombre: fila?.nombre || nombre || 'Paciente' });
+  vista = 'chats'; pintar(); scrollTo(0, 0);
+  $('#chat-cab').innerHTML = `<h2 style="margin:0">${esc(CH.nombre)}</h2>${fila?.telefono ? `<span class="nota">${esc(fmtTel(fila.telefono))}</span>` : ''}`;
+  const caja = $('#chat-msgs'); caja.hidden = false; caja.textContent = 'Trayendo los mensajes…';
+  $('#chat-form').hidden = false; $('#chat-error').hidden = true;
+  if (DEMO) { CH.mensajes = [{ t: Date.now() / 1000 - 7200, de: 'equipo', quien: 'Sheilla', texto: 'Hola, ¿te ayudo a reservar tu cita?' }, { t: Date.now() / 1000 - 1800, de: 'paciente', texto: '¿Tienen horario el sábado?' }]; pintarMensajes(caja, CH.mensajes); return; }
+  try {
+    const r = await fetch(N8N + 'chat-vt', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout?.(90000), headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ clave, lead_id: CH.lead }) });
+    const j = await r.json().catch(() => ({}));
+    if (CH.lead !== Number(lead)) return;  // eligió otro chat mientras cargaba
+    if (!r.ok || !j.ok) { caja.textContent = j.motivo || 'No se pudieron traer los mensajes. Intenta en un minuto.'; return; }
+    CH.talk = j.talk_id || null; CH.mensajes = j.mensajes; pintarMensajes(caja, j.mensajes);
+  } catch (e) { caja.textContent = 'Sin conexión con Kommo. Intenta en un minuto.'; }
+}
+$('#chats-buscar').addEventListener('input', pintarChats);
+$('#chats-pend').addEventListener('change', pintarChats);
+$('#chat-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const ta = $('#chat-texto'), texto = ta.value.trim(), er = $('#chat-error'), btn = e.submitter || $('#chat-form button'), lead = CH.lead;
+  if (!texto || !lead) return;
+  if (DEMO) { aviso('Práctica: no se envió ningún mensaje.'); return; }
+  btn.disabled = true; er.hidden = true;
+  try {
+    const r = await fetch(N8N + 'responder-vt', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout?.(90000), headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ clave, lead_id: lead, talk_id: CH.talk, texto }) });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) { er.innerHTML = esc(j.motivo || 'No se pudo enviar.') + ' <button type="button" class="btn chico" data-chat-plantillas>Ver plantillas</button>'; er.hidden = false; return; }
+    ta.value = '';
+    const fila = (D.chats || []).find(c => c.lead_id == lead); if (fila) fila.sal = j.cuando;
+    if (CH.lead === lead) { CH.mensajes = [...(CH.mensajes || []), { t: j.cuando, de: 'equipo', quien: 'Tú', texto }]; pintarMensajes($('#chat-msgs'), CH.mensajes); }
+    pintar(); aviso('Mensaje enviado.');
+  } catch (e) { er.textContent = 'Sin conexión. El mensaje no salió; intenta de nuevo.'; er.hidden = false; }
+  finally { btn.disabled = false; }
+});
+$('#chat-texto').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('#chat-form').requestSubmit(); });
+
 function pintar() {
-  for (const v of ['hoy', 'agenda', 'seguimiento', 'cobros']) $('#vista-' + v).hidden = vista !== v;
+  for (const v of ['hoy', 'chats', 'agenda', 'seguimiento', 'cobros']) $('#vista-' + v).hidden = vista !== v;
   const segHoy = D.seguimiento.filter(x => x.estado === 'Activo' && tocaHoy(x)).length + D.operados.filter(o => !o.avisado).length;
   const urgentes = seccionesHoy().filter(s => s.urge).reduce((n, s) => n + s.items.length, 0);
   document.querySelectorAll('button.tab').forEach(t => {
     t.setAttribute('aria-selected', t.dataset.vista === vista);
-    const n = { hoy: urgentes, seguimiento: segHoy }[t.dataset.vista];
-    t.innerHTML = { hoy: 'Tareas', agenda: 'Calendario', seguimiento: 'Seguimiento', cobros: 'Cobros' }[t.dataset.vista] + (n ? `<b>${n}</b>` : '');
+    const n = { hoy: urgentes, seguimiento: segHoy, chats: chatsPorResponder().length }[t.dataset.vista];
+    t.innerHTML = { hoy: 'Tareas', chats: 'Chats', agenda: 'Calendario', seguimiento: 'Seguimiento', cobros: 'Cobros' }[t.dataset.vista] + (n ? `<b>${n}</b>` : '');
   });
-  ({ hoy: pintarHoy, agenda: pintarAgenda, seguimiento: pintarSeguimiento, cobros: pintarCobros })[vista]();
+  ({ hoy: pintarHoy, chats: pintarChats, agenda: pintarAgenda, seguimiento: pintarSeguimiento, cobros: pintarCobros })[vista]();
 }
 
 // ---------- datos de paciente y excepciones de agenda
@@ -1368,7 +1458,7 @@ function listaPacientes(texto = '') {
 function datosPaciente(p = {}) {
   fp.dataset.id = p.id || '';
   for (const k of ['nombre', 'telefono', 'email', 'dni', 'fecha_nacimiento', 'sexo', 'llega_por', 'tipo_paciente']) fp[k].value = p[k] || '';
-  const k = $('#paciente-kommo'); k.hidden = !p.id; if (p.id) k.href = kommoUrl({ ...p, paciente: p.nombre });
+  $('#paciente-chat').innerHTML = p.id ? chatBtn({ ...p, paciente: p.nombre }, 'Abrir chat') : '';
 }
 function abrirPaciente(p = {}) {
   fp.reset(); fp.tipo_paciente.innerHTML = '<option value="">—</option>' + TIPOS_PACIENTE.map(x => `<option>${x}</option>`).join('');
@@ -1498,9 +1588,8 @@ function abrirCita(c, base = {}) {
       `<button type="button" class="btn chico" data-liberar="${c.id}">Cancelar cita</button>`,
       `<button type="button" class="btn chico" data-medir="${c.id}">${c.medicion ? 'Ver resultados' : 'Registrar resultados'}</button>`,
       `<button type="button" class="btn chico" data-borrar="${c.id}" title="Borra el registro (si se cargó por error)">Borrar registro</button>`].join('')
-      + `<span class="titulo" style="margin-top:.3rem">Chat</span>${/^\d+$/.test(String(c.lead_id || '')) ? `<button type="button" class="btn chico" data-chat-lead="${c.lead_id}">Ver mensajes aquí</button>` : ''}<a class="btn chico" href="${kommoUrl(c)}" target="_blank" rel="noopener">Ver chat en Kommo</a>`
+      + `<span class="titulo" style="margin-top:.3rem">Chat</span>${chatBtn(c, 'Abrir chat')}`
       + (ultimoMensaje(c) ? `<span class="pill ${ultimoMensaje(c).ella ? 'naranja' : 'gris'}">${esc(ultimoMensaje(c).texto)}</span>` : '')
-      + `<div class="chat" id="cita-chat" hidden></div>`
       + `<span class="titulo" style="margin-top:.3rem">Enviar por WhatsApp</span>` + [
       wa(c, 'confirmar', 'Pedir confirmación (5–7 días)'), wa(c, 'recordatorio', 'Recordatorio (1 día antes)'),
       wa(c, c.pago === 'Adelanto 25%' ? 'saldo' : 'pago', 'Datos de pago'), wa(c, 'confirmada', 'Confirmada y condiciones')].join('');
@@ -1743,22 +1832,8 @@ document.addEventListener('click', async e => {
     return accion(ed, { accion: 'editar', id: Number(ed.dataset.editar), ...campos },
       campos.estado ? 'Marcada: ' + campos.estado : campos.pago ? 'Pago: ' + campos.pago : campos.contacto_estado === 'No respondió' ? 'Listo: sale de las listas por 30 días.' : 'Anotado: ya se le escribió hoy.');
   }
-  // 13-nov: últimos mensajes de Kommo dentro de la cita (no se guardan; se piden al abrir).
-  const vc = t.closest('[data-chat-lead]');
-  if (vc) {
-    const caja = $('#cita-chat'); caja.hidden = false; caja.textContent = 'Trayendo los mensajes de Kommo…';
-    if (DEMO) { caja.textContent = 'En modo práctica no se leen los chats.'; return; }
-    try {
-      const r = await fetch(N8N + 'chat-vt', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout?.(90000), headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ clave, lead_id: vc.dataset.chatLead }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok) { caja.textContent = j.motivo || 'No se pudieron traer los mensajes. Intenta en un minuto.'; return; }
-      const hora = t => new Date(t * 1000 - 5 * 36e5).toISOString(), quien = m => m.de === 'paciente' ? 'Paciente' : m.de === 'bot' ? 'Bot' : (m.quien || 'Equipo');
-      caja.innerHTML = j.mensajes.length ? j.mensajes.map(m => `<div class="msg ${m.de === 'paciente' ? 'entra' : 'sale'}"><span class="meta">${esc(quien(m))} · ${fechaCorta(hora(m.t).slice(0, 10))} ${hora(m.t).slice(11, 16)}</span>${m.texto ? esc(m.texto) : '<i>(' + esc(m.adjunto || 'archivo') + ')</i>'}</div>`).join('')
-        : 'No hay mensajes de esta paciente en Kommo.';
-      caja.scrollTop = caja.scrollHeight;
-    } catch (e) { caja.textContent = 'Sin conexión con Kommo. Intenta en un minuto.'; }
-    return;
-  }
+  const ci = t.closest('[data-chat-ir]'); if (ci) { abrirChat(ci.dataset.chatIr, ci.dataset.nombre); return; }
+  if (t.closest('[data-chat-plantillas]')) { $('#plantillas').click(); return; }
   const bo = t.closest('[data-borrar]');
   if (bo) {
     const c = buscarCita(bo.dataset.borrar);
