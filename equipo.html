@@ -103,6 +103,7 @@ main{padding:16px 0 60px}
 .mas summary{list-style:none;cursor:pointer}.mas summary::-webkit-details-marker{display:none}
 .mas-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:6px;min-width:220px;padding:8px;background:#fff;border:1px solid var(--b);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .mas-menu .btn,.mas-menu .tab{justify-content:flex-start;text-align:left;width:100%;text-decoration:none}
+.gcal{background:#F3F3EF;border-left:3px solid #9A9B8F;border-radius:6px;padding:4px 8px;margin:4px 0 8px;font-size:12.5px;color:#5C5D52}.gcal p{margin:2px 0}.gcal-n{display:block;font-size:11px;color:#5C5D52}
 .chats{grid-template-columns:300px minmax(0,1fr)}
 .chats .menu input[type=search]{width:100%;margin:4px 0 6px}
 #chats-lista{max-height:68vh;overflow:auto}
@@ -353,7 +354,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
         <button type="button" class="btn" data-bloquear>Bloquear agenda</button>
         <input id="f-texto" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente">
       </div>
-      <p class="leyenda"><i class="e-por"></i>Por confirmar <i class="e-conf"></i>Confirmada <i class="e-asis"></i>Asistió <i class="e-no"></i>No asistió · <b>P</b> presencial · <b>V</b> virtual</p>
+      <p class="leyenda">📅 Google Calendar de Vanessa · <i class="e-por"></i>Por confirmar <i class="e-conf"></i>Confirmada <i class="e-asis"></i>Asistió <i class="e-no"></i>No asistió · <b>P</b> presencial · <b>V</b> virtual</p>
       <div id="lista"></div>
     </section>
 
@@ -542,7 +543,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-15b';
+const VERSION_PORTAL = '2026-12-15c';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -1131,8 +1132,21 @@ const MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
 const visibles = () => D.citas.filter(c => !['Cancelada', 'Reprogramada'].includes(c.estado) && (!C.prof || c.profesional === C.prof));
 const chipCita = c => `<button type="button" class="chip-cita ${c.estado === 'No asistió' ? 'No-asistio' : esc(c.estado)}" data-abrir="${c.id}" title="${esc(c.paciente + ' · ' + c.modalidad + ' · ' + c.estado + ' · ' + c.pago)}"><b>${esc(horaMensaje(c.hora))}</b>${esc(String(c.paciente).split(' ').slice(0, 2).join(' '))} · ${c.modalidad === 'Presencial' ? 'P' : 'V'}${esEquipo(c) ? ' · Eq' : ''}</button>`;
 
+// 15-dic: eventos del Google Calendar de Vanessa (solo lectura, no bloquean la reserva web).
+const GC = { mes: {}, cargando: {} };
+function gcalMes(f) {
+  const k = f.slice(0, 7); if (DEMO || GC.mes[k] || GC.cargando[k]) return; GC.cargando[k] = 1;
+  const desde = sumar(k + '-01', -7), hasta = sumar(sumar(sumar(k + '-01', 40).slice(0, 7) + '-01', -1), 7);
+  fetch(N8N + 'gcal-vt', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ clave, desde, hasta }) })
+    .then(r => r.json()).then(j => { if (j.ok) { GC.mes[k] = j.eventos; if (vista === 'agenda') pintar(); } }).catch(() => {}).finally(() => delete GC.cargando[k]);
+}
+const gcalDe = d => Object.values(GC.mes).flat().filter(e => e.dia_completo ? e.inicio <= d && e.fin > d : e.inicio.slice(0, 10) === d)
+  .filter((e, i, a) => a.findIndex(x => x.inicio === e.inicio && x.titulo === e.titulo) === i);
+const gcalHtml = d => { if (C.prof && C.prof !== 'Lic. Vanessa Tello') return ''; const ev = gcalDe(d);
+  return ev.length ? `<div class="gcal" title="Google Calendar de Vanessa">${ev.map(e => `<p>📅 ${e.dia_completo ? 'Todo el día' : e.inicio.slice(11) + '–' + e.fin.slice(11)} · ${esc(e.titulo)}</p>`).join('')}</div>` : ''; };
 function pintarAgenda() {
   C.fecha = C.fecha || D.hoy;
+  gcalMes(C.fecha);
   document.querySelector(`[name=cal-modo][value=${C.modo}]`).checked = true;
   document.querySelector(`[name=cal-prof][value="${C.prof}"]`).checked = true;
   const texto = sinTildes(F.texto), dig = String(F.texto).replace(/\D/g, '');
@@ -1161,7 +1175,7 @@ function pintarDia() {
     if (tapado || f < D.hoy || (f === D.hoy && h < horaLima())) return '';
     return filaLibre({ clase: 'libre', cuando: [horaMensaje(h), ''], quien: ['Libre', ''], acciones: [`<button type="button" class="btn chico" data-nueva-en="${f}T${h}">+ Agendar aquí</button>`] });
   }).join('');
-  $('#lista').innerHTML = aperturasDia(f) + (D.bloqueos || []).filter(b => b.inicio < sumar(f, 1) + 'T00:00' && b.fin > f + 'T00:00' && (!C.prof || C.prof === b.profesional)).map(b => `<p class="nota">Bloqueado: ${esc(b.profesional)} · ${esc(fechaLarga(b.inicio.slice(0,10)))} ${esc(horaMensaje(b.inicio.slice(11,16)))} a ${esc(fechaLarga(b.fin.slice(0,10)))} ${esc(horaMensaje(b.fin.slice(11,16)))} · ${esc(b.motivo)} ${b.repeticion && b.repeticion !== 'no' ? ' · ' + esc(b.repeticion) + ' hasta ' + esc(b.repetir_hasta) : ''} ${botonesBloqueo(b)}</p>`).join('') + `<div class="lista dia-vista">${filas || `<p class="vacio">${C.prof === 'Nutricionista del equipo' ? 'Sin citas del equipo este día.' : horario.length ? 'Sin citas.' : 'Vanessa no atiende este día.'}</p>`}</div>`;
+  $('#lista').innerHTML = gcalHtml(f) + aperturasDia(f) + (D.bloqueos || []).filter(b => b.inicio < sumar(f, 1) + 'T00:00' && b.fin > f + 'T00:00' && (!C.prof || C.prof === b.profesional)).map(b => `<p class="nota">Bloqueado: ${esc(b.profesional)} · ${esc(fechaLarga(b.inicio.slice(0,10)))} ${esc(horaMensaje(b.inicio.slice(11,16)))} a ${esc(fechaLarga(b.fin.slice(0,10)))} ${esc(horaMensaje(b.fin.slice(11,16)))} · ${esc(b.motivo)} ${b.repeticion && b.repeticion !== 'no' ? ' · ' + esc(b.repeticion) + ' hasta ' + esc(b.repetir_hasta) : ''} ${botonesBloqueo(b)}</p>`).join('') + `<div class="lista dia-vista">${filas || `<p class="vacio">${C.prof === 'Nutricionista del equipo' ? 'Sin citas del equipo este día.' : horario.length ? 'Sin citas.' : 'Vanessa no atiende este día.'}</p>`}</div>`;
 }
 
 function pintarSemana() {
@@ -1175,7 +1189,7 @@ function pintarSemana() {
     const del = citas.filter(c => c.fecha === d);
     const atiende = turnosDia(d,'Virtual',C.prof || 'Lic. Vanessa Tello').length || turnosDia(d,'Presencial',C.prof || 'Lic. Vanessa Tello').length;
     return `<div class="col"><button type="button" class="col-cab ${d === D.hoy ? 'hoy' : ''}" data-ir-dia="${d}">${DSEM[(diaSemana(d) + 6) % 7]}<b>${new Date(d + 'T12:00:00Z').getUTCDate()}</b>${del.length ? del.length + ' cita' + (del.length > 1 ? 's' : '') : ''}</button>
-      <div class="col-cuerpo">${aperturasDia(d)}${(D.bloqueos || []).filter(b => b.inicio < sumar(d, 1) + 'T00:00' && b.fin > d + 'T00:00' && (!C.prof || C.prof === b.profesional)).map(b => `<p class="nota">Bloqueado · ${esc(b.motivo)}</p>`).join('')}${del.map(chipCita).join('') || `<p class="libre">${atiende || C.prof === 'Nutricionista del equipo' ? 'Sin citas' : 'No atiende'}</p>`}</div></div>`;
+      <div class="col-cuerpo">${gcalHtml(d)}${aperturasDia(d)}${(D.bloqueos || []).filter(b => b.inicio < sumar(d, 1) + 'T00:00' && b.fin > d + 'T00:00' && (!C.prof || C.prof === b.profesional)).map(b => `<p class="nota">Bloqueado · ${esc(b.motivo)}</p>`).join('')}${del.map(chipCita).join('') || `<p class="libre">${atiende || C.prof === 'Nutricionista del equipo' ? 'Sin citas' : 'No atiende'}</p>`}</div></div>`;
   }).join('') + '</div>';
 }
 
@@ -1189,7 +1203,7 @@ function pintarMes() {
     if (k >= 35 && d.slice(5, 7) !== f.slice(5, 7)) break;
     const del = citas.filter(c => c.fecha === d);
     html += `<div class="celda ${d.slice(5, 7) !== f.slice(5, 7) ? 'fuera' : ''} ${d === D.hoy ? 'hoy' : ''}" data-ir-dia="${d}" role="button" tabindex="0">
-      <span class="num">${new Date(d + 'T12:00:00Z').getUTCDate()}</span>${del.slice(0, 3).map(chipCita).join('')}${del.length > 3 ? `<span class="mas-dia">+${del.length - 3} más</span>` : ''}${del.length ? `<span class="cuenta">${del.length} cita${del.length > 1 ? 's' : ''}</span>` : ''}</div>`;
+      <span class="num">${new Date(d + 'T12:00:00Z').getUTCDate()}</span>${gcalDe(d).length && (!C.prof || C.prof === 'Lic. Vanessa Tello') ? `<span class="gcal-n" title="Eventos en el Google Calendar de Vanessa">📅 ${gcalDe(d).length}</span>` : ''}${del.slice(0, 3).map(chipCita).join('')}${del.length > 3 ? `<span class="mas-dia">+${del.length - 3} más</span>` : ''}${del.length ? `<span class="cuenta">${del.length} cita${del.length > 1 ? 's' : ''}</span>` : ''}</div>`;
   }
   $('#lista').innerHTML = `<div class="mes">${html}</div>`;
 }
