@@ -58,7 +58,7 @@ async function cargar(clave) {
     const d = await r.json().catch(() => ({}));
     if (!d.ok) { guardar(''); return pedirClave(d.motivo || 'No se pudo abrir el informe.'); }
     const doc = new DOMParser().parseFromString(d.html, 'text/html');
-    $v.innerHTML = `<div class="barra"><a href="equipo.html">← Portal del equipo</a><a href="#" id="salir">Salir</a></div>` + doc.body.innerHTML;
+    $v.innerHTML = `<div class="barra"><a href="equipo.html?v=20261215">← Portal del equipo</a><a href="#" id="salir">Salir</a></div>` + doc.body.innerHTML;
     document.querySelector('.barra').insertAdjacentHTML('afterend', `<div class="excel" id="filtros-excel"><b>Reporte de citas en Excel</b> (formato de Sheilla)
       <label>Desde <input type="date" id="f-desde" value="${mesActual()}-01"></label>
       <label>Hasta <input type="date" id="f-hasta" value="${finDeMes(mesActual())}"></label>
