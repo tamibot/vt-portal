@@ -542,7 +542,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-15a';
+const VERSION_PORTAL = '2026-12-15b';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -650,7 +650,8 @@ const parte = (monto, f) => monto == null ? null : Number(monto) * f;
 // El tipo de cita decide si se cobra; no convertir un pago histórico en cortesía.
 const sinCobro = c => /^(pre|post)(operacion|operatori[oa])?$/.test(sinTildes(c.tipo).replace(/[ -]/g,'')) ||
   /^cita (pre|post) operacion$/.test(sinTildes(c.servicio)) ||
-  /^(pre|pos|post)\s*-/.test(sinTildes(c.tipo_paciente ?? (c.paciente ? fichaDe(c).tipo_paciente : '')));
+  // 15-dic (Sheilla): el tipo PRE/POS solo quita el cobro si no se eligió un servicio con precio; si se eligió uno, se cobra.
+  (/^(pre|pos|post)\s*-/.test(sinTildes(c.tipo_paciente ?? (c.paciente ? fichaDe(c).tipo_paciente : ''))) && !(SERVICIOS.find(x => x[0] === c.servicio)?.[1] > 0));
 const conDeuda = c => !sinCobro(c) && ['Por pagar','Adelanto 25%'].includes(c.pago);
 const pagoVisible = c => sinCobro(c) && ['Por pagar','Adelanto 25%'].includes(c.pago) ? 'Solo recordatorio' : c.pago;
 const ordenCitas = (a,b,orden='proximas') => ((a.fecha+(a.hora || '')).localeCompare(b.fecha+(b.hora || '')) || Number(a.id || 0)-Number(b.id || 0)) * (orden==='recientes' ? -1 : 1);
@@ -1561,7 +1562,7 @@ function pintarPaquete() {
   } else { caja.hidden = true; caja.innerHTML = ''; }
 }
 function notaTipo() {
-  if(sinCobro({tipo:fc.tipo.value,servicio:fc.servicio.value,tipo_paciente:fc.tipo_paciente.value})) { $('#nota-tipo').textContent='Pre y post operación: solo recordatorios de la cita; no aparece en Cobrar ni se envían datos de pago.';return; }
+  if(sinCobro({tipo:fc.tipo.value,servicio:fc.servicio.value,tipo_paciente:fc.tipo_paciente.value})) { $('#nota-tipo').textContent='Pre y post operación sin servicio pagado: solo recordatorios; no aparece en Cobrar. Si eliges un servicio con precio, sí se cobra.';return; }
   const recurrente = fc.tipo.value && fc.tipo.value !== 'Primera cita';
   $('#nota-tipo').textContent = fc.tipo.value ? (recurrente ? 'Recurrente: paga el 25 % para reservar y el saldo antes de la cita.' : 'Paciente nueva: paga el 100 % para reservar.') : '';
 }
