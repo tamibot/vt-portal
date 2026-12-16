@@ -543,7 +543,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-16a';
+const VERSION_PORTAL = '2026-12-16b';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -649,6 +649,9 @@ const horaLima = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Ameri
 const soles = n => n == null || n === '' || isNaN(n) ? '…' : Number(n).toLocaleString('es-PE', Number.isInteger(Number(n)) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const parte = (monto, f) => monto == null ? null : Number(monto) * f;
 // El tipo de cita decide si se cobra; no convertir un pago histórico en cortesía.
+// 16-dic (Vanessa): una cita de paquete toma el «ya pagado» de SU paquete (bariátrico, embarazo…), no uno elegido a mano.
+const servicioDelPaquete = nombre => { const fam = sinTildes(nombre).replace(/ (virtual|presencial|semipresencial|· ya pagado|· pagado|· dolares)$/g, '').replace(/ \(.*$/, '');
+  return (SERVICIOS.find(x => x[1] === 0 && /pagad/.test(x[0]) && sinTildes(x[0]).startsWith(fam)) || [])[0] || null; };
 const sinCobro = c => /^(pre|post)(operacion|operatori[oa])?$/.test(sinTildes(c.tipo).replace(/[ -]/g,'')) ||
   /^cita (pre|post) operacion$/.test(sinTildes(c.servicio)) ||
   // 15-dic (Sheilla): el tipo PRE/POS solo quita el cobro si no se eligió un servicio con precio; si se eligió uno, se cobra.
@@ -1686,7 +1689,7 @@ fc.addEventListener('submit', async e => {
   } else {
     Object.assign(p, { accion: 'crear', origen_id: fc.dataset.origenId });
     const usar = $('#usar-paquete'), total = $('#paquete-total');
-    if (usar?.checked && paqueteActivo()) p.paquete_id = paqueteActivo().id;
+    if (usar?.checked && paqueteActivo()) { p.paquete_id = paqueteActivo().id; p.servicio = servicioDelPaquete(paqueteActivo().servicio) || p.servicio; }
     else if (total && !$('#caja-paquete').hidden) p.paquete_total = total.value;
   }
   if (['Pagado','Adelanto 25%'].includes(p.pago) && Number(p.monto || editando?.monto)>0 && !p.fecha_pago) { $('#cita-error').textContent='Indica la fecha real del pago.'; $('#cita-error').hidden=false; return; }
