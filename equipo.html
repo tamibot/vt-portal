@@ -327,7 +327,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
           <div class="chat" id="chat-msgs" hidden></div>
           <form id="chat-form" hidden><textarea id="chat-texto" placeholder="Escribe tu respuesta…" aria-label="Tu respuesta"></textarea><button class="btn pri" type="submit">Enviar</button></form>
           <p class="error" id="chat-error" hidden></p>
-          <p class="nota">La lista se actualiza cada 3 horas; los mensajes se leen de WhatsApp al abrir el chat y no se guardan en el portal.</p>
+          <p class="nota">Los mensajes nuevos aparecen en la lista en 1 a 2 minutos; el texto se lee de WhatsApp al abrir el chat y no se guarda en el portal.</p>
         </div>
       </div>
     </section>
@@ -543,7 +543,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-15c';
+const VERSION_PORTAL = '2026-12-16a';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -882,7 +882,8 @@ function entrar() {
   vista = vista || INICIO_POR_CARGO[$('#cargo').value] || 'hoy';
   pintar();
 }
-setInterval(() => { if (!document.hidden && D && !DEMO && !document.querySelector('dialog[open]')) cargar(); }, 10 * 60e3);
+// 16-dic: en Chats cada 2 minutos (los mensajes entrantes llegan al instante a la lista); en el resto, cada 10.
+setInterval(() => { if (!document.hidden && D && !DEMO && !document.querySelector('dialog[open]') && Date.now() - D.cargado > (vista === 'chats' ? 2 : 10) * 60e3) cargar(); }, 30e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && D && !DEMO && Date.now() - D.cargado > 5 * 60e3 && !document.querySelector('dialog[open]')) cargar(); });
 
 async function enviar(pedido) {
