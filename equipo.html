@@ -99,6 +99,7 @@ main{padding:16px 0 60px}
 .chat{flex-basis:100%;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:10px;background:#fff;border:1px solid var(--b);border-radius:10px;font-size:14px;white-space:pre-wrap}
 .chat .msg{max-width:80%;padding:6px 10px;border-radius:10px;background:#F1F3EA}
 .chat .msg.sale{align-self:flex-end;background:#E3EBD3}
+.chat .msg.bot{background:#EEF0F7}
 .mas{position:relative}
 .mas summary{list-style:none;cursor:pointer}.mas summary::-webkit-details-marker{display:none}
 .mas-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:6px;min-width:220px;padding:8px;background:#fff;border:1px solid var(--b);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
@@ -543,7 +544,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-18a';
+const VERSION_PORTAL = '2026-12-18b';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -1426,7 +1427,7 @@ function pintarChats() {
 }
 function pintarMensajes(caja, mensajes) {
   const hora = t => new Date(t * 1000 - 5 * 36e5).toISOString(), quien = m => m.de === 'paciente' ? 'Paciente' : m.de === 'bot' ? 'Asistente' : (m.quien || 'Equipo');
-  caja.innerHTML = mensajes.length ? mensajes.map(m => `<div class="msg ${m.de === 'paciente' ? 'entra' : 'sale'}"><span class="meta">${esc(quien(m))} · ${fechaCorta(hora(m.t).slice(0, 10))} ${hora(m.t).slice(11, 16)}</span>${m.texto ? esc(m.texto) : '<i>(' + esc(m.adjunto || 'archivo') + ')</i>'}</div>`).join('')
+  caja.innerHTML = mensajes.length ? mensajes.map(m => `<div class="msg ${m.de === 'paciente' ? 'entra' : m.de === 'bot' ? 'sale bot' : 'sale'}"><span class="meta">${esc(quien(m))} · ${fechaCorta(hora(m.t).slice(0, 10))} ${hora(m.t).slice(11, 16)}</span>${m.texto ? esc(m.texto) : '<i>(' + esc(m.adjunto || 'archivo') + ')</i>'}</div>`).join('')
     : 'Todavía no hay mensajes con esta persona.';
   caja.scrollTop = caja.scrollHeight;
 }
