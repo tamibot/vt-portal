@@ -543,7 +543,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-16b';
+const VERSION_PORTAL = '2026-12-18a';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -1565,7 +1565,7 @@ function pintarPaquete() {
   caja.dataset.llave = llave;
   if (editando) {      // citas ya creadas: sólo informa a qué paquete pertenecen
     caja.hidden = !editando.paquete_id;
-    caja.innerHTML = editando.paquete_id ? `Cita <b>${editando.nro_paquete} de ${editando.paquete_total}</b> de su paquete · no se cobra aparte.` : '';
+    caja.innerHTML = editando.paquete_id ? `<label>Cita n.º <select id="nro-paquete" style="width:auto">${Array.from({ length: Number(editando.paquete_total) || 1 }, (_, k) => `<option ${k + 1 == editando.nro_paquete ? 'selected' : ''}>${k + 1}</option>`).join('')}</select> de ${editando.paquete_total} de su paquete · no se cobra aparte.</label>` : '';
     return;
   }
   const activo = paqueteActivo(), n = Number(fc.servicio.selectedOptions[0]?.dataset.citas || 1);
@@ -1683,6 +1683,7 @@ fc.addEventListener('submit', async e => {
     const antes = { ...fichaDe(editando), ...editando, inicio: editando.fecha + 'T' + editando.hora, monto: editando.monto == null ? '' : String(Number(editando.monto)),
       precio_lista: editando.precio_lista == null ? '' : String(Number(editando.precio_lista)), descuento_pct: String(Number(editando.descuento_pct) || 0) };
     if (p.descuento_pct === '') p.descuento_pct = '0';
+    if ($('#nro-paquete') && !$('#caja-paquete').hidden) p.nro_paquete = $('#nro-paquete').value;  // 18-dic: corregir el n.º de cita del paquete
     p = Object.fromEntries(Object.entries(p).filter(([k, v]) => String(antes[k] ?? '') !== v));
     if (!Object.keys(p).length) { $('#dlg-cita').close(); return; }
     Object.assign(p, { accion: 'editar', id: editando.id });
