@@ -544,25 +544,19 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-18c';
+const VERSION_PORTAL = '2026-12-18d';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
 }).catch(() => {});
-const KOMMO_LEAD = 'https://vanetello.kommo.com/leads/detail/';
-// 13-nov: chat de Kommo para todas las pacientes. Con lead vinculado abre su ficha (ahí está el chat);
-// sin lead, busca en Kommo por su teléfono o nombre.
-const kommoUrl = c => /^\d+$/.test(String(c.lead_id || '')) ? KOMMO_LEAD + c.lead_id
-  : 'https://vanetello.kommo.com/leads/list/?term=' + encodeURIComponent(String(c.telefono || '').replace(/\D/g, '').slice(-9) || c.paciente || c.nombre || '');
-// 14-dic: el chat se abre dentro del portal (pestaña Chats). Sin lead vinculado, queda la búsqueda en Kommo.
+// 14-dic: el chat se abre dentro del portal (pestaña Chats).
 // Cita sin lead: se busca su chat por teléfono (9 dígitos) o por nombre exacto.
 const leadDe = c => {
   if (/^\d+$/.test(String(c.lead_id || ''))) return Number(c.lead_id);
   const t = String(c.telefono || '').replace(/\D/g, '').slice(-9), n = sinTildes(String(c.paciente || c.nombre || '').trim());
   return (D.chats || []).find(x => (t.length === 9 && String(x.telefono || '').replace(/\D/g, '').slice(-9) === t) || (n && sinTildes(String(x.nombre || '').trim()) === n))?.lead_id || null;
 };
-const chatBtn = (c, txt = 'Ver chat') => { const l = leadDe(c); return l ? `<button type="button" class="btn chico" data-chat-ir="${l}" data-nombre="${esc(c.paciente || c.nombre || '')}">${txt}</button>`
-  : `<a class="btn chico" href="${kommoUrl(c)}" target="_blank" rel="noopener">${txt} en Kommo</a>`; };
+const chatBtn = (c, txt = 'Ver chat') => { const l = leadDe(c); return l ? `<button type="button" class="btn chico" data-chat-ir="${l}" data-nombre="${esc(c.paciente || c.nombre || '')}">${txt}</button>` : ''; };
 // Quién escribió último en Kommo (revisión cada 3 h). D.ultimos[lead] = [último entrante, último saliente] en segundos.
 function ultimoMensaje(c) {
   const u = D.ultimos?.[c.lead_id]; if (!u) return null;
@@ -710,7 +704,8 @@ function wa(c, tipo, etiqueta = 'WhatsApp') {
   const abrir = (texto, clase, rotulo, ayuda) => DEMO
     ? `<button type="button" class="btn chico ${clase}" data-demo-wa>${esc(rotulo)}</button>`
     : `<a class="btn chico ${clase}" href="${waUrl(c.telefono, texto)}" target="_blank" rel="noopener" title="${esc(ayuda)}">${esc(rotulo)}</a>`;
-  const chat = abrir('', tipo ? '' : 'wa', tipo ? 'Chat' : 'WhatsApp', 'Abrir WhatsApp sin mensaje, para escribir a mano');
+  // 18-dic: un solo botón de chat. Si la persona tiene chat en el portal va «Ver chat»; si no, WhatsApp sin mensaje.
+  const chat = tipo && leadDe(c) ? '' : abrir('', tipo ? '' : 'wa', tipo ? 'Chat' : 'WhatsApp', 'Abrir WhatsApp sin mensaje, para escribir a mano');
   if (!tipo) return chat;
   const clave = plantilla(c, tipo);
   if (/\{(precio|adelanto|saldo)\}/.test(D.plantillas?.[clave]?.texto || '') && !Number(c.monto) && c.fecha && c.hora) return `<button type="button" class="btn chico" data-abrir-ficha="${c.id}" title="Elige el servicio en la ficha">Falta el precio</button>` + chat;
@@ -1624,7 +1619,7 @@ function abrirCita(c, base = {}) {
       `<button type="button" class="btn chico" data-liberar="${c.id}">Cancelar cita</button>`,
       `<button type="button" class="btn chico" data-medir="${c.id}">${c.medicion ? 'Ver resultados' : 'Registrar resultados'}</button>`,
       `<button type="button" class="btn chico" data-borrar="${c.id}" title="Borra el registro (si se cargó por error)">Borrar registro</button>`].join('')
-      + `<span class="titulo" style="margin-top:.3rem">Chat</span>${chatBtn(c, 'Abrir chat')}`
+      + (leadDe(c) ? `<span class="titulo" style="margin-top:.3rem">Chat</span>${chatBtn(c, 'Abrir chat')}` : '')
       + (ultimoMensaje(c) ? `<span class="pill ${ultimoMensaje(c).ella ? 'naranja' : 'gris'}">${esc(ultimoMensaje(c).texto)}</span>` : '')
       + `<span class="titulo" style="margin-top:.3rem">Enviar por WhatsApp</span>` + [
       wa(c, 'confirmar', 'Pedir confirmación (5–7 días)'), wa(c, 'recordatorio', 'Recordatorio (1 día antes)'),
