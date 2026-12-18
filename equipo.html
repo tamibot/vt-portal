@@ -544,7 +544,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-18b';
+const VERSION_PORTAL = '2026-12-18c';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -1446,6 +1446,10 @@ async function abrirChat(lead, nombre) {
     if (CH.lead !== Number(lead)) return;  // eligió otro chat mientras cargaba
     if (!r.ok || !j.ok) { caja.textContent = j.motivo || 'No se pudieron traer los mensajes. Intenta en un minuto.'; return; }
     CH.talk = j.talk_id || null; CH.mensajes = j.mensajes; pintarMensajes(caja, j.mensajes);
+    // 18-dic: la lista toma la hora real del último mensaje (Sheilla pudo contestar desde su celular).
+    if (fila) { const auto = /^(hola!! te saluda sheilla novoa|gracias por tu mensaje\. en este momento estoy fuera)/i;
+      const m = f => Math.max(0, ...j.mensajes.filter(f).map(x => Number(x.t) || 0));
+      fila.ent = Math.max(fila.ent, m(x => x.de === 'paciente')); fila.sal = Math.max(fila.sal, m(x => x.de !== 'paciente' && !auto.test(x.texto || ''))); pintar(); }
   } catch (e) { caja.textContent = 'Sin conexión con Kommo. Intenta en un minuto.'; }
 }
 $('#chats-buscar').addEventListener('input', pintarChats);
