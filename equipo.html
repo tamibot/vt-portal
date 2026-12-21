@@ -273,7 +273,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
     <select id="cargo-acceso" required></select>
     <p class="error" id="error-acceso" role="alert" hidden></p>
     <button class="btn pri" type="submit">Entrar</button>
-    <p class="nota" style="margin-top:1rem"><a href="manual.html">Manual de uso</a> · <a href="https://descubre.vanessatello.com.pe/reservar.html">Página de reservas</a></p>
+    <p class="nota" style="margin-top:1rem"><a href="guia.html">Guía de uso</a> · <a href="https://descubre.vanessatello.com.pe/reservar.html">Página de reservas</a></p>
   </form>
 </div>
 
@@ -544,7 +544,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-18d';
+const VERSION_PORTAL = '2026-12-21a';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -557,7 +557,7 @@ const leadDe = c => {
   return (D.chats || []).find(x => (t.length === 9 && String(x.telefono || '').replace(/\D/g, '').slice(-9) === t) || (n && sinTildes(String(x.nombre || '').trim()) === n))?.lead_id || null;
 };
 const chatBtn = (c, txt = 'Ver chat') => { const l = leadDe(c); return l ? `<button type="button" class="btn chico" data-chat-ir="${l}" data-nombre="${esc(c.paciente || c.nombre || '')}">${txt}</button>` : ''; };
-// Quién escribió último en Kommo (revisión cada 3 h). D.ultimos[lead] = [último entrante, último saliente] en segundos.
+// Quién escribió último en Kommo (revisión 8:20 y 20:20). D.ultimos[lead] = [último entrante, último saliente] en segundos.
 function ultimoMensaje(c) {
   const u = D.ultimos?.[c.lead_id]; if (!u) return null;
   const [ent, sal] = u.map(Number), dia = t => fechaCorta(new Date(t * 1000 - 5 * 36e5).toISOString().slice(0, 10));
@@ -1426,6 +1426,8 @@ function pintarMensajes(caja, mensajes) {
     : 'Todavía no hay mensajes con esta persona.';
   caja.scrollTop = caja.scrollHeight;
 }
+// 21-dic: pasadas 24 h la API no deja enviar; desde la app de WhatsApp sí. Teléfono del chat, de su cita o de su ficha.
+const telDeLead = l => { const x = [...(D.chats || []), ...D.citas, ...D.pacientes].find(c => c.telefono && leadDe(c) === Number(l)); return x ? x.telefono : ''; };
 async function abrirChat(lead, nombre) {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   const fila = (D.chats || []).find(c => c.lead_id == lead);
@@ -1458,7 +1460,7 @@ $('#chat-form').addEventListener('submit', async e => {
   try {
     const r = await fetch(N8N + 'responder-vt', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout?.(90000), headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ clave, lead_id: lead, talk_id: CH.talk, texto }) });
     const j = await r.json().catch(() => ({}));
-    if (!j.ok) { er.innerHTML = esc(j.motivo || 'No se pudo enviar.') + ' <button type="button" class="btn chico" data-chat-plantillas>Ver plantillas</button>'; er.hidden = false; return; }
+    if (!j.ok) { er.innerHTML = esc(j.motivo || 'No se pudo enviar.') + (telDeLead(lead) ? ` <a class="btn chico wa" href="${waUrl(telDeLead(lead), texto)}" target="_blank" rel="noopener">Escribir desde WhatsApp</a>` : ' Escríbele desde el WhatsApp del celular.'); er.hidden = false; return; }
     ta.value = '';
     const fila = (D.chats || []).find(c => c.lead_id == lead); if (fila) fila.sal = j.cuando;
     if (CH.lead === lead) { CH.mensajes = [...(CH.mensajes || []), { t: j.cuando, de: 'equipo', quien: 'Tú', texto }]; pintarMensajes($('#chat-msgs'), CH.mensajes); }
@@ -1866,7 +1868,6 @@ document.addEventListener('click', async e => {
       campos.estado ? 'Marcada: ' + campos.estado : campos.pago ? 'Pago: ' + campos.pago : campos.contacto_estado === 'No respondió' ? 'Listo: sale de las listas por 30 días.' : 'Anotado: ya se le escribió hoy.');
   }
   const ci = t.closest('[data-chat-ir]'); if (ci) { abrirChat(ci.dataset.chatIr, ci.dataset.nombre); return; }
-  if (t.closest('[data-chat-plantillas]')) { $('#plantillas').click(); return; }
   const bo = t.closest('[data-borrar]');
   if (bo) {
     const c = buscarCita(bo.dataset.borrar);
@@ -1908,7 +1909,10 @@ document.addEventListener('click', async e => {
   const st = t.closest('[data-seg-toca]'); if (st) { S.toca = st.dataset.segToca; S.limite = 30; S.texto = ''; pintarSeguimiento(); return; }
   const med = t.closest('[data-medir]'); if (med) { $('#dlg-cita').close(); abrirMedicion(buscarCita(med.dataset.medir)); return; }
   const re = t.closest('[data-reagendar]');
-  if (re) { const c = buscarCita(re.dataset.reagendar); abrirCita(null, { paciente: c.paciente, telefono: c.telefono, email: c.email, lead_id: c.lead_id, modalidad: c.modalidad, tipo: 'Control' }); return; }
+  if (re) { const c = buscarCita(re.dataset.reagendar);
+    // 21-dic: si ya pagó (o es de un paquete) se cambia la fecha en la misma cita: conserva pago y número. Si no, cita nueva.
+    if (c.estado === 'Reprogramada' && ['Pagado', 'Adelanto 25%', 'Paquete', 'Cortesía', 'Pendiente clínica'].includes(c.pago)) { abrirCita(c); $('#cita-sub').textContent = 'Cambia la fecha y la hora, y guarda. Conserva su pago.'; fc.fecha.scrollIntoView({ block: 'center' }); return; }
+    abrirCita(null, { paciente: c.paciente, telefono: c.telefono, email: c.email, lead_id: c.lead_id, modalidad: c.modalidad, tipo: 'Control' }); return; }
   const ag = t.closest('[data-agendar-nombre]'); if (ag) { abrirCita(null, { paciente: ag.dataset.agendarNombre, telefono: ag.dataset.agendarTel, tipo: 'Post operación' }); return; }
   if (t.id === 'seg-agendar') { const x = siguiendo; $('#dlg-seg').close(); abrirCita(null, { paciente: x.paciente, telefono: x.telefono, tipo: 'Control' }); return; }
   const sa = t.closest('[data-seg-abrir]'); if (sa) { abrirSeg(D.seguimiento[sa.dataset.segAbrir],sa.dataset.segNro); return; }

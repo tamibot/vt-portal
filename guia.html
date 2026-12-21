@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Manual de uso · VT Nutrición</title>
+<title>Guía de uso · VT Nutrición</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
 <style>
   :root{--verde:#1F3A2B;--lima:#4E6B1E;--fondo:#F6F4EE;--hoja:#FBFBF8;--linea:#E4E8D6;--texto:#2C2E26;--suave:#5A5D50;--okf:#E9F2D8;--malf:#FBEDE6}
@@ -53,23 +53,47 @@
   .b{align-self:flex-end;background:#DDEBC4}
   footer{padding-block:24px 40px;color:var(--suave);font-size:15px}
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  .marco-guia{display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px;max-width:1180px;margin-inline:auto;padding-inline:16px;align-items:start}
+  nav.lado{position:sticky;top:0;max-height:100vh;overflow:auto;padding-block:20px;font-size:15px}
+  nav.lado p{font-size:13px;font-weight:900;color:var(--verde);margin:16px 0 4px}
+  nav.lado a{display:block;padding:4px 8px;border-radius:7px;text-decoration:none;color:var(--texto)}
+  nav.lado a:hover,nav.lado a:focus-visible{background:var(--okf)}
+  #busca{width:100%;font:inherit;padding:9px 11px;border:1px solid #C9D1B4;border-radius:9px;background:#fff}
+  #nada{display:none;padding:16px 0;color:var(--suave)}
+  details.menu-cel{display:none}
+  td:first-child{min-width:130px}
+  @media (max-width:900px){.marco-guia{grid-template-columns:minmax(0,1fr);gap:0}nav.lado{position:static;max-height:none;padding-bottom:0}nav.lado .links{display:none}details.menu-cel{display:block;margin-top:10px}details.menu-cel summary{cursor:pointer;font-weight:700;padding:8px 0}}
 </style>
 </head>
 <body>
-<header class="tope"><div class="wrap">
-  <h1>Manual de uso</h1>
-  <p>Actualizada el 18 de diciembre · <a href="novedades.html">Novedades de noviembre →</a></p>
-  <p>Qué tiene tu sistema, para qué sirve cada parte y cómo se usa. <a href="equipo.html?v=20261218">Ir al portal</a></p>
+<header class="tope"><div class="wrap" style="max-width:1180px">
+<h1>Guía de uso</h1>
+<p>Dónde está cada cosa, para qué sirve y cómo se actualiza. Al 21 de diciembre de 2026.</p>
 </div></header>
-
-<main class="wrap">
-<div class="indice">
-  <div class="caja"><h3>Para empezar</h3><ul><li><a href="#rutina">La rutina de cada mañana</a></li><li><a href="#quien">Quién hace qué</a></li><li><a href="#estado">Qué está listo y qué sigue</a></li><li><a href="#links">Todos tus links</a></li></ul></div>
-  <div class="caja"><h3>Comercial</h3><ul><li><a href="#test">Test «Descubre tu plan»</a></li><li><a href="#reservas">Reserva online</a></li><li><a href="#kommo">Kommo (respaldo)</a></li><li><a href="#link">Link de WhatsApp para ManyChat</a></li><li><a href="#redes">Bot de redes</a></li><li><a href="#asistente">Asistente de WhatsApp</a></li><li><a href="#mensajes">Mensajes de seguimiento</a></li></ul></div>
-  <div class="caja"><h3>Administrativo</h3><ul><li><a href="#portal">Portal del equipo</a></li><li><a href="#chats">Chats</a></li><li><a href="#paquetes">Paquetes</a></li><li><a href="#excel">Descargar el Excel</a></li><li><a href="#reportes">Reportes</a></li><li><a href="#correos">Correos automáticos</a></li><li><a href="#pacientes">Plataforma de pacientes</a></li></ul></div>
-</div>
-
-<p class="eti">Para empezar</p>
+<div class="marco-guia"><nav class="lado" aria-label="Índice"><input id="busca" type="search" placeholder="Buscar: pago, bloquear, DNI…" aria-label="Buscar en la guía"><details class="menu-cel"><summary>Ver el índice</summary><p>Empieza aquí</p><a href="#entrar">Entrar al portal</a><a href="#pantalla">La pantalla principal</a><a href="#mas">El menú Más</a><a href="#rutina">La rutina de cada mañana</a><a href="#quien">Quién hace qué</a><p>Encuentra y actualiza</p><a href="#donde">¿Dónde está cada cosa?</a><a href="#actualizar">Cómo actualizar la información</a><p>El portal, pantalla por pantalla</p><a href="#tareas">Tareas</a><a href="#chats">Chats</a><a href="#calendario">Calendario</a><a href="#cita">Crear y editar una cita</a><a href="#paquetes">Paquetes</a><a href="#pacientes-ficha">Pacientes</a><a href="#cobros">Cobros</a><a href="#excel">Descargar el Excel</a><a href="#seguimiento">Seguimiento</a><a href="#reportes">Reportes</a><a href="#asistente">Asistente de WhatsApp (bot)</a><a href="#plantillas">Plantillas de WhatsApp</a><p>Fuera del portal</p><a href="#reservas">Reserva online</a><a href="#test">Test «Descubre tu plan»</a><a href="#pacientes">Plataforma de pacientes</a><a href="#redes">Bot de redes</a><a href="#link">Link de WhatsApp para ManyChat</a><a href="#mensajes">Mensajes de seguimiento</a><a href="#kommo">Kommo (respaldo)</a><a href="#correos">Correos automáticos</a><p>Para consultar</p><a href="#automatico">Qué se actualiza solo</a><a href="#reglas">Reglas de la agenda</a><a href="#problemas">Si algo falla</a><a href="#links">Todos tus links</a></details><div class="links"><p>Empieza aquí</p><a href="#entrar">Entrar al portal</a><a href="#pantalla">La pantalla principal</a><a href="#mas">El menú Más</a><a href="#rutina">La rutina de cada mañana</a><a href="#quien">Quién hace qué</a><p>Encuentra y actualiza</p><a href="#donde">¿Dónde está cada cosa?</a><a href="#actualizar">Cómo actualizar la información</a><p>El portal, pantalla por pantalla</p><a href="#tareas">Tareas</a><a href="#chats">Chats</a><a href="#calendario">Calendario</a><a href="#cita">Crear y editar una cita</a><a href="#paquetes">Paquetes</a><a href="#pacientes-ficha">Pacientes</a><a href="#cobros">Cobros</a><a href="#excel">Descargar el Excel</a><a href="#seguimiento">Seguimiento</a><a href="#reportes">Reportes</a><a href="#asistente">Asistente de WhatsApp (bot)</a><a href="#plantillas">Plantillas de WhatsApp</a><p>Fuera del portal</p><a href="#reservas">Reserva online</a><a href="#test">Test «Descubre tu plan»</a><a href="#pacientes">Plataforma de pacientes</a><a href="#redes">Bot de redes</a><a href="#link">Link de WhatsApp para ManyChat</a><a href="#mensajes">Mensajes de seguimiento</a><a href="#kommo">Kommo (respaldo)</a><a href="#correos">Correos automáticos</a><p>Para consultar</p><a href="#automatico">Qué se actualiza solo</a><a href="#reglas">Reglas de la agenda</a><a href="#problemas">Si algo falla</a><a href="#links">Todos tus links</a></div></nav>
+<main>
+<p id="nada">No hay nada con esas palabras. Prueba con otra.</p>
+<p class="eti">Empieza aquí</p>
+<section id="entrar">
+<h2>Entrar al portal</h2>
+<p class="para">Funciona en la computadora y en el celular.</p>
+<a class="btn" href="equipo.html?v=20261221">portal.vanessatello.com.pe/equipo.html</a>
+<ol><li>Escribe la clave del equipo.</li><li>Elige tu cargo en el menú <b>Más</b>. Sheilla empieza en Tareas y Ximena en Seguimiento.</li><li>Para practicar sin guardar nada, usa el <a href="equipo.html?demo=1&amp;v=20261221">modo práctica</a>. Las capturas de esta guía son de ese modo, con pacientes inventados.</li></ol>
+<p>Toca cualquier imagen para verla en grande.</p><p>Los cambios de otra persona aparecen solos cada 10 minutos, y cada 2 en la pestaña Chats. Para verlos al momento toca <b>↻</b>.</p>
+</section>
+<section id="pantalla">
+<h2>La pantalla principal</h2>
+<p class="para">Cada número de la imagen está explicado abajo.</p>
+<img src="guia/g-inicio.jpg?v=2" alt="Pantalla principal con números en cada parte" loading="lazy">
+<ol><li><b>Tareas:</b> a quién escribir, cobrar o marcar hoy.</li><li><b>Chats:</b> los WhatsApp de las pacientes. El número rojo son los que falta responder.</li><li><b>Calendario:</b> la agenda por día, semana o mes.</li><li><b>Cobros:</b> pagos, paquetes, ventas y Excel.</li><li><b>+ Nueva cita:</b> agendar.</li><li><b>Pacientes:</b> corregir los datos de una persona o crearla sin cita.</li><li><b>↻:</b> traer los últimos cambios.</li><li><b>Más:</b> todo lo que se usa menos.</li><li><b>Listas:</b> eliges una y a la derecha salen sus pacientes. El número rojo es urgente.</li><li><b>Buscar paciente</b> dentro de la lista.</li><li><b>Botones de cada paciente:</b> el verde abre WhatsApp con el mensaje escrito; los demás marcan lo que pasó.</li></ol>
+</section>
+<section id="mas">
+<h2>El menú Más</h2>
+<p class="para">Toca «Más ▾», arriba a la derecha.</p>
+<img src="guia/g-mas.jpg?v=2" alt="Menú Más abierto con números" loading="lazy">
+<div class="tabla"><table><tr><th>N.º</th><th>Opción</th><th>Para qué</th></tr><tr><td>1</td><td><a href="#seguimiento">Seguimiento</a></td><td>Pacientes en control: a quién le toca escribir y cómo va</td></tr><tr><td>2</td><td><a href="#reportes">Reportes</a></td><td>Números del mes</td></tr><tr><td>3</td><td><a href="#asistente">Asistente (bot)</a></td><td>Prenderlo, apagarlo y cambiar el horario de Sheilla</td></tr><tr><td>4</td><td><a href="#plantillas">Plantillas de WhatsApp</a></td><td>Crear mensajes para que Meta los apruebe</td></tr><tr><td>5</td><td>Igualar con Kommo</td><td>Pasa a Kommo los cambios de citas en ese momento. También se hace solo cada día a las 7:00</td></tr><tr><td>6</td><td>Ayuda</td><td>Esta guía</td></tr><tr><td>7</td><td>Tu cargo</td><td>Queda anotado en cada cambio que guardas</td></tr></table></div>
+</section>
 <section id="rutina">
   <h2>La rutina de cada mañana</h2>
   <p class="para">Objetivo: que ninguna paciente quede sin atender. Toma unos minutos, en el portal, pestaña Tareas.</p>
@@ -77,33 +101,164 @@
   <li><b>Confirmar citas:</b> toca «Pedir confirmación» o «Enviar recordatorio». Se abre WhatsApp con el mensaje escrito.</li>
   <li><b>¿Vino a su cita?:</b> marca «Asistió» o «No asistió».</li>
   <li><b>Cobrar:</b> toca «Enviar datos de pago». Cuando llegue la foto, marca «Pagó».</li>
-  <li><b>Seguimiento → Le toca hoy:</b> escribe a los pacientes en control.</li></ol>
+  <li><b>Más → Seguimiento → Le toca hoy:</b> escribe a los pacientes en control.</li></ol>
   <div class="marco"><div class="listo"><b>Listo cuando</b>Los números rojos de esas listas llegan a cero.</div>
   <div class="falla"><b>Si un número no baja</b>Falta tocar el botón final de esa paciente. Enviar el WhatsApp no la saca de la lista: hay que marcar lo que pasó.</div></div>
 </section>
-
 <section id="quien">
   <h2>Quién hace qué</h2>
-  <p class="para">Propuesta para confirmar en la capacitación.</p>
+  
   <div class="tabla"><table>
     <tr><th>Quién</th><th>Dónde</th><th>Qué hace</th></tr>
     <tr><td>Sheilla</td><td>Tareas, Chats, Calendario, Cobros</td><td>Responde chats, confirma citas, cobra y marca asistencia</td></tr>
     <tr><td>Ximena</td><td>Seguimiento</td><td>Escribe a los pacientes en control y registra su avance</td></tr>
     <tr><td>Vanessa</td><td>Calendario, Reportes, correo diario</td><td>Ve su agenda, abre o bloquea horarios, revisa los números y decide</td></tr>
   </table></div>
+</section><p class="eti">Encuentra y actualiza</p>
+<section id="donde">
+<h2>¿Dónde está cada cosa?</h2>
+<p class="para">Busca lo que quieres hacer y sigue el camino.</p>
+<div class="tabla"><table><tr><th>Quiero…</th><th>Voy a…</th></tr><tr><td>Responder un WhatsApp</td><td>Chats → toca a la persona → escribe → Enviar</td></tr><tr><td>Ver a quién falta responder</td><td>Chats → «Solo los que falta responder»</td></tr><tr><td>Agendar una cita</td><td>+ Nueva cita, o Calendario → Día → «+ Agendar aquí»</td></tr><tr><td>Cambiar la fecha u hora de una cita</td><td>Calendario → toca la cita → Fecha y Hora → Guardar</td></tr><tr><td>Mover una cita sin fecha nueva todavía</td><td>Toca la cita → «Por reagendar». Cuando la sepas: Tareas → Por reagendar (o Pagaron y falta fecha) → «Agendar»</td></tr><tr><td>Cancelar una cita</td><td>Toca la cita → «Cancelar cita»</td></tr><tr><td>Pedir confirmación o mandar recordatorio</td><td>Tareas → Confirmar citas, o Recordatorio de mañana</td></tr><tr><td>Cobrar</td><td>Tareas → Cobrar → «Enviar datos de pago»</td></tr><tr><td>Registrar un pago</td><td>Tareas → Cobrar → «Pagó ✓», con su fecha real y el medio</td></tr><tr><td>Marcar si vino</td><td>Tareas → ¿Vino a su cita?</td></tr><tr><td>Ver todas las citas de una paciente</td><td>Calendario → Buscar paciente, o abre una cita: abajo salen las otras</td></tr><tr><td>Corregir teléfono, correo o DNI</td><td>Pacientes → búscala → corrige → Guardar paciente</td></tr><tr><td>Ver cuántas citas le quedan de un paquete</td><td>Cobros → Paquetes</td></tr><tr><td>Corregir el número de cita del paquete</td><td>Toca la cita → «Cita n.º __ de 4» → Guardar</td></tr><tr><td>Registrar peso y medidas</td><td>Toca la cita → «Registrar resultados»</td></tr><tr><td>Bloquear un día o una hora</td><td>Calendario → «Bloquear agenda»</td></tr><tr><td>Atender un día fuera del horario</td><td>Calendario → «Abrir horario»</td></tr><tr><td>Descargar el Excel de ventas</td><td>Cobros → Informe de ventas → Descargar Excel</td></tr><tr><td>Ver lo que paga una clínica</td><td>Cobros → Clínicas por cobrar</td></tr><tr><td>Cuadrar pagos con el banco</td><td>Cobros → Conciliación de pagos</td></tr><tr><td>Apagar el bot</td><td>Más → Asistente (bot) → interruptor → Guardar cambios</td></tr><tr><td>Que el bot no le escriba a alguien</td><td>En Kommo, ponle la etiqueta <b>sin-bot</b></td></tr><tr><td>Sacar de los chats a quien no es paciente</td><td>Tareas → Nos escribieron → «No es paciente»</td></tr></table></div>
 </section>
-
-<p class="eti">Comercial</p>
-<section id="test">
-  <h2>Test «Descubre tu plan»</h2>
-  <p class="para">Objetivo: atraer a quien aún no sabe qué necesita. Responde dos pasos y recibe una recomendación y la guía de recetas.</p>
-  <a class="btn" href="https://descubre.vanessatello.com.pe">descubre.vanessatello.com.pe</a>
-  <ol><li>Pon este link en tu biografía y en tus historias.</li><li>La persona deja sus datos y responde.</li><li>Al final ve su plan, abre la guía de recetas y puede reservar o escribir por WhatsApp.</li></ol>
-  <img src="guia/test-final.jpg" alt="Resultado del test con los botones Ver mi guía, WhatsApp y Reservar mi cita" loading="lazy">
-  <div class="marco"><div class="listo"><b>Listo cuando</b>La persona aparece en Kommo, en el embudo Comercial VT.</div>
-  <div class="falla"><b>Si escribe también por WhatsApp</b>Kommo crea otro lead. El sistema los junta dos veces al día y cierra el del test con la etiqueta «juntado».</div></div>
+<section id="actualizar">
+<h2>Cómo actualizar la información</h2>
+<p class="para">Dónde se cambia cada dato y dónde se ve después.</p>
+<div class="tabla"><table><tr><th>Dato</th><th>Dónde se cambia</th><th>Qué pasa al guardar</th></tr><tr><td>Nombre, teléfono, correo, DNI, nacimiento, sexo, cómo llegó, tipo de paciente</td><td><b>Pacientes</b>, o en su cita «Editar datos de paciente»</td><td>Cambia en todas sus citas</td></tr><tr><td>Fecha, hora, presencial o virtual</td><td>En la cita</td><td>Libera la hora anterior y actualiza el Google Calendar de Vanessa en unos 10 minutos. Conserva pago y paquete</td></tr><tr><td>Estado de la cita</td><td>Botones de Tareas o de la cita</td><td>Pasa a la lista que corresponde</td></tr><tr><td>Servicio, precio y descuento</td><td>En la cita, parte Pago</td><td>El precio final se calcula solo; puedes corregirlo</td></tr><tr><td>Pago</td><td>«Pagó ✓» o en la cita</td><td>Pide la fecha real. Sale de Cobrar y entra al informe</td></tr><tr><td>Número de cita del paquete</td><td>En la cita</td><td>Solo cambia ese número</td></tr><tr><td>Enlace de Zoom y notas</td><td>En la cita → Más datos</td><td>El Zoom sale en el recordatorio</td></tr><tr><td>Peso, medidas y recomendaciones</td><td>En la cita → Registrar resultados</td><td>La cita queda «Asistió» y la paciente lo ve en su página</td></tr><tr><td>Días y horas de atención</td><td>Calendario → Abrir horario o Bloquear agenda</td><td>La reserva online cambia sola</td></tr><tr><td>Horario de Sheilla</td><td>Más → Asistente (bot)</td><td>El bot responde fuera de ese horario</td></tr><tr><td>Fecha del próximo seguimiento</td><td>Más → Seguimiento → Agendar seguimiento</td><td>No ocupa una cita</td></tr></table></div>
+<h3>Si te equivocaste</h3>
+<ul><li>Abre la cita, corrige y guarda. Arriba dice quién hizo el último cambio.</li><li><b>Cancelar cita</b> es para quien ya no viene: queda en el historial.</li><li><b>Borrar registro</b> es solo para citas creadas por error: desaparece de la agenda y de los reportes.</li></ul>
+<div class="marco"><div class="falla"><b>Lo que no se cambia desde el portal</b><ul><li>La lista de servicios y sus precios.</li><li>Los textos de los mensajes de WhatsApp.</li><li>Lo que sabe responder el bot.</li><li>Los textos y precios de las páginas web.</li></ul>Escríbelo en el grupo de WhatsApp y lo cambiamos.</div><div class="listo"><b>Una sola regla</b>El dato se corrige en el portal. Kommo y el Google Calendar se actualizan desde aquí; no los cambies allá.</div></div>
+</section><p class="eti">El portal, pantalla por pantalla</p>
+<section id="tareas">
+<h2>Tareas</h2>
+<p class="para">Lo que toca hacer hoy. Una lista solo aparece cuando tiene pacientes.</p>
+<h3>Siempre son tres pasos</h3>
+<ol><li>Toca el botón verde: se abre WhatsApp con el mensaje escrito. Revísalo y envíalo.</li><li>Si ya respondió, marca lo que pasó: Confirmó, Pagó, Asistió…</li><li>Si aún no responde, toca <b>Ya le escribí</b>: pasa a «Pendiente de respuesta».</li></ol>
+<h3>Urgente hoy</h3>
+<div class="tabla"><table><tr><th>Lista</th><th>Quién sale</th><th>Qué haces</th></tr><tr><td>Nos escribieron y falta responder</td><td>El último mensaje es de ella</td><td>«Responder» abre su chat. «No es paciente» la saca</td></tr><tr><td>Confirmar citas</td><td>Citas de 5 a 7 días y de mañana</td><td>«Pedir confirmación» o «Enviar recordatorio» y luego «Confirmó ✓»</td></tr><tr><td>Cobrar</td><td>Citas sin pagar. Tienen 48 horas</td><td>«Enviar datos de pago», y al llegar el comprobante «Pagó ✓»</td></tr><tr><td>¿Vino a su cita?</td><td>Citas confirmadas que ya pasaron</td><td>«Asistió ✓» o «No asistió»</td></tr><tr><td>Recordatorio de mañana</td><td>Ya confirmaron</td><td>«Enviar recordatorio»: lleva la dirección o el Zoom</td></tr></table></div>
+<h3>Seguimiento de citas</h3>
+<div class="tabla"><table><tr><th>Lista</th><th>Quién sale</th><th>Qué haces</th></tr><tr><td>Pendiente de respuesta</td><td>Ya se les escribió</td><td>«Insistir», «Respondió» o lo que haya pasado</td></tr><tr><td>Sin confirmar</td><td>No respondieron o su cita pasó sin confirmarse</td><td>«Insistir», «Confirmó ✓» o marcar si vino</td></tr><tr><td>Pagaron y falta fecha</td><td>Pagaron y pidieron mover su cita</td><td>«Agendar»: se abre la misma cita. Cambia fecha y hora, y conserva el pago</td></tr><tr><td>Por reagendar</td><td>Pidieron otra fecha o no vinieron</td><td>«Escribir», «Agendar» o «No respondió» (sale por 30 días)</td></tr><tr><td>Cancelaron</td><td>Cancelaron y no tienen otra cita</td><td>«Escribir» o «Por reagendar»</td></tr><tr><td>Interesados que no respondieron</td><td>Preguntaron y nunca tuvieron cita</td><td>«Abrir chat» y retomar</td></tr></table></div>
+<h3>Recuperar pacientes y ventas</h3>
+<div class="tabla"><table><tr><th>Lista</th><th>Quién sale</th><th>Qué haces</th></tr><tr><td>Invitar a su control</td><td>Vinieron en los últimos 4 meses y no tienen otra cita</td><td>«Escribir» y «Agendar»</td></tr><tr><td>Reactivar pacientes</td><td>Vinieron hace 4 a 12 meses</td><td>Igual. «No volverá» la saca de estas listas</td></tr><tr><td>Ventas sin cerrar</td><td>Llenaron el test o reservaron y no pagaron</td><td>«Abrir chat»</td></tr><tr><td>Filtrar por estado</td><td>Las citas del estado que elijas</td><td>Para buscar un grupo</td></tr></table></div>
 </section>
-
+<section id="chats">
+<h2>Chats</h2>
+<p class="para">Responder WhatsApp sin salir del portal.</p>
+<img src="guia/g-chats.jpg?v=2" alt="Pestaña Chats con números" loading="lazy">
+<ol><li><b>Buscar</b> por nombre o teléfono.</li><li><b>Solo los que falta responder.</b></li><li><b>La lista:</b> el punto rojo dice que el último mensaje es de ella.</li><li><b>La conversación.</b> Los mensajes de Sheilla llevan su nombre; los del bot dicen «Asistente» y tienen otro color.</li><li><b>Escribe</b> tu respuesta.</li><li><b>Enviar:</b> sale desde el WhatsApp de Sheilla.</li></ol>
+<h3>Bueno saber</h3>
+<ul><li>Un mensaje nuevo aparece en la lista en 1 o 2 minutos.</li><li>Si Sheilla respondió desde su celular, el punto rojo se quita al abrir ese chat. Si nadie lo abre, se corrige solo a las 8:20 a. m. y 8:20 p. m.</li><li>La lista muestra los 400 chats más recientes de los últimos 30 días.</li><li>En Tareas y en cada cita, «Ver chat» abre la conversación aquí mismo.</li><li>Los audios, fotos y archivos se ven como «(voice)» o «(picture)»: ábrelos en el celular.</li></ul>
+<div class="marco"><div class="falla"><b>Si no deja enviar</b>Pasaron más de 24 horas desde su último mensaje. Toca «Escribir desde WhatsApp»: se abre con tu texto y lo mandas desde ahí.</div></div>
+</section>
+<section id="calendario">
+<h2>Calendario</h2>
+<p class="para">La agenda de Vanessa y del equipo.</p>
+<img src="guia/g-calendario.jpg?v=2" alt="Calendario semanal con números" loading="lazy">
+<ol><li><b>‹ Hoy ›</b> para moverte.</li><li><b>Día, Semana o Mes.</b></li><li><b>De quién:</b> todas, Lic. Vanessa o el equipo.</li><li><b>Abrir horario:</b> atender un día u hora extra.</li><li><b>Bloquear agenda:</b> cerrar un turno, un día o algo que se repite.</li><li><b>Buscar paciente</b> por nombre o teléfono.</li><li><b>📅</b> Eventos del Google Calendar de Vanessa. Solo se ven: no bloquean la reserva online.</li></ol>
+<p>Colores: amarillo por confirmar, azul confirmada, verde asistió, rojo no asistió. <b>P</b> es presencial y <b>V</b> virtual. Toca una cita para abrirla.</p>
+<h3>Agendar desde el día</h3><p>En la vista Día salen todos los turnos. Toca <b>+ Agendar aquí</b> en uno libre.</p>
+<img src="guia/g-dia.jpg?v=2" alt="Vista Día con turnos libres y ocupados" loading="lazy">
+<h3>Bloquear agenda</h3><p>Elige profesional, motivo, desde y hasta. Puede repetirse cada semana o cada mes. Si hay citas, primero reagéndalas. Para quitarlo, abre ese día y toca <b>Desbloquear</b>.</p>
+<img src="guia/g-bloqueo.jpg?v=2" alt="Ventana Bloquear agenda" loading="lazy">
+<h3>Abrir horario</h3><p>Ofrece turnos de 45 minutos en la reserva online para esa fecha.</p>
+<img src="guia/g-apertura.jpg?v=2" alt="Ventana Abrir horario" loading="lazy">
+<h3>En el Google Calendar de Vanessa</h3><p>Las citas de la Lic. Vanessa aparecen en el calendario <b>«Citas del portal VT»</b> y se actualizan cada 10 minutos. Se puede ocultar desde Google Calendar. No edites las citas ahí: el cambio no vuelve al portal.</p>
+</section>
+<section id="cita">
+<h2>Crear y editar una cita</h2>
+<p class="para">La misma ventana sirve para las dos cosas.</p>
+<h3>Crear</h3>
+<img src="guia/g-nueva.jpg?v=2" alt="Nueva cita, primera parte, con números" loading="lazy">
+<ol><li><b>Nombre:</b> escribe y elígela de la lista si ya es paciente; se llenan sus datos.</li><li><b>Teléfono:</b> sin él no se puede abrir WhatsApp.</li><li><b>Tipo de paciente:</b> particular, o antes y después de una operación.</li><li><b>Fecha:</b> salen los horarios. Los tachados están ocupados.</li></ol>
+<img src="guia/g-nueva2.jpg?v=2" alt="Nueva cita, parte de pago, con números" loading="lazy">
+<ol><li><b>Servicio:</b> pone el precio de lista.</li><li><b>Descuento:</b> en porcentaje. 100 es cortesía.</li><li><b>Precio final:</b> se calcula solo y se puede corregir.</li><li><b>Pago:</b> ver la tabla.</li><li><b>Medio de pago</b> y al lado la fecha real del pago.</li><li><b>Guardar.</b> Después puedes enviarle los datos de la cita y del pago.</li></ol>
+<h3>Qué significa cada pago</h3>
+<div class="tabla"><table><tr><th>Pago</th><th>Cuándo</th></tr><tr><td>Por pagar</td><td>Todavía no paga. Sale en Cobrar</td></tr><tr><td>Adelanto 25%</td><td>Pagó una parte. Sigue en Cobrar hasta el saldo</td></tr><tr><td>Pagado</td><td>Pagó todo</td></tr><tr><td>Paquete</td><td>Va incluida en su paquete</td></tr><tr><td>Cortesía</td><td>No se cobra</td></tr><tr><td>Pendiente clínica</td><td>La paga una clínica. Escribe cuál</td></tr></table></div>
+<h3>Editar</h3><p>Toca la cita desde cualquier pantalla. Arriba están los botones rápidos y abajo todos los datos.</p>
+<img src="guia/g-ficha.jpg?v=2" alt="Ficha de una cita con números" loading="lazy">
+<ol><li><b>Por reagendar:</b> pidió otra fecha y aún no la sabe.</li><li><b>Editar datos de paciente.</b></li><li><b>Asistió</b> o <b>No asistió.</b></li><li><b>Cancelar cita:</b> libera el horario.</li><li><b>Registrar resultados:</b> peso, medidas y recomendaciones.</li><li><b>Borrar registro:</b> solo si se creó por error.</li></ol>
+<h3>Registrar resultados</h3>
+<img src="guia/g-resultados.jpg?v=2" alt="Ventana Registrar resultados" loading="lazy">
+<p>Las recomendaciones van una por línea y la paciente las ve en su página.</p>
+<h3>Pacientes antes y después de operarse</h3><p>Si el tipo es PRE o POS y no eliges un servicio con precio, solo recibe recordatorios. Si eliges un servicio con precio, se cobra. Los servicios «Cita pre operación» y «Cita post operación» no se cobran a la paciente.</p>
+</section>
+<section id="paquetes">
+<h2>Paquetes</h2>
+<p class="para">Varias citas con un solo pago.</p>
+<ol><li>Agenda la primera cita con el servicio del paquete: esa lleva el pago.</li><li>En las siguientes sale «Esta es su cita 2 de 4». Déjalo marcado: no se cobra y el servicio se pone solo.</li><li>Si cambias la fecha o la reprogramas, conserva su número.</li><li>Para corregirlo, abre la cita y cambia <b>«Cita n.º __ de 4»</b>.</li></ol>
+<img src="guia/equipo-paquete.jpg?v=2" alt="Cita de paquete con el selector de número" loading="lazy">
+<p>En <b>Cobros → Paquetes</b> ves a quién le faltan citas y le agendas la siguiente.</p>
+</section>
+<section id="pacientes-ficha">
+<h2>Pacientes</h2>
+<p class="para">Para corregir datos sin tocar las citas.</p>
+<img src="guia/g-paciente.jpg?v=2" alt="Ventana Pacientes" loading="lazy">
+<ol><li>Toca <b>Pacientes</b>, arriba.</li><li>Busca por nombre, DNI o teléfono.</li><li>Corrige y toca <b>Guardar paciente</b>.</li><li>Para alguien nuevo sin cita, elige <b>+ Crear paciente nueva</b>.</li></ol>
+<p>El DNI es importante: con él la paciente entra a su página.</p>
+</section>
+<section id="cobros">
+<h2>Cobros</h2>
+<p class="para">Pagos, paquetes e informes.</p>
+<img src="guia/g-cobros.jpg?v=2" alt="Pestaña Cobros con números" loading="lazy">
+<ol><li><b>Por cobrar:</b> citas sin pagar o con el 25 %.</li><li><b>Pagaron el 25 %:</b> falta el saldo.</li><li><b>Pagadas.</b></li><li><b>Clínicas por cobrar:</b> cuando depositen, toca «Clínica pagó».</li><li><b>Paquetes:</b> quién tiene citas por usar.</li><li><b>Informe de ventas:</b> filtra y descarga el Excel.</li><li><b>Conciliación de pagos:</b> por fecha real de pago, para cuadrar con el banco.</li></ol>
+<h3>Informe de ventas</h3>
+<img src="guia/g-ventas.jpg?v=2" alt="Informe de ventas con filtros" loading="lazy">
+</section>
+<section id="excel">
+  <h2>Descargar el Excel</h2>
+  <p class="para">Objetivo: tener tu reporte de citas y ventas en Excel cuando lo necesites.</p>
+  <ol><li>Entra a <b>Cobros → Informe de ventas</b>.</li><li>Filtra por fechas, pago, modalidad, profesional, estado o servicio. Los botones «Esta semana» y «Este mes» ayudan.</li><li>Toca <b>Descargar Excel</b>.</li><li>Abre el archivo con doble clic.</li></ol>
+  <img src="guia/equipo-excel.jpg" alt="Informe de ventas con el botón Descargar Excel" loading="lazy">
+  <div class="marco"><div class="listo"><b>Listo cuando</b>El archivo «ventas-vt-fecha» se abre con una columna por dato.</div>
+  <div class="falla"><b>Si falla</b>Sale vacío: revisa las fechas de «Desde» y «Hasta». En el celular se guarda en Descargas.</div></div>
+  <h3>Tu reporte mensual, hoja por hoja</h3>
+  <div class="tabla"><table>
+    <tr><th>Hoja de tu Excel</th><th>Dónde está ahora</th></tr>
+    <tr><td>Reporte de citas</td><td>Cobros → Informe de ventas → Descargar Excel</td></tr>
+    <tr><td>Resumen del mes</td><td>Pestaña Reportes</td></tr>
+    <tr><td>Citas Dr. Salazar - Ximena</td><td>En el Excel, filtra por «Llega por» y «Profesional»</td></tr>
+    <tr><td>Citas Avendaño y pre/post Avendaño</td><td>En el Excel, filtra por «Quién paga» o «Llega por». <span class="falta">Falta</span> el formato que pide la clínica (factura, diagnóstico, médico tratante).</td></tr>
+  </table></div>
+</section>
+<section id="seguimiento">
+<h2>Seguimiento</h2>
+<p class="para">Pacientes en control. Está en el menú Más.</p>
+<img src="guia/g-seguimiento.jpg?v=2" alt="Pantalla de Seguimiento" loading="lazy">
+<p>Cada consulta atendida crea tres seguimientos: a los 3, 7 y 14 días.</p>
+<ol><li>Elige una lista: Le toca hoy, Próximos 7 días, En riesgo, Adherencia baja…</li><li>Toca <b>Escribir / anotar</b>, ajusta el texto y abre WhatsApp.</li><li>Anota si respondió, qué contó, su adherencia y si está en riesgo.</li><li>Toca <b>Anotar seguimiento</b>. Abrir WhatsApp no lo marca como hecho.</li></ol>
+<p><b>Agendar seguimiento</b> cambia la fecha o crea uno extra. <b>Consultas por validar</b> son citas en las que falta marcar si vino. <b>Operados</b> avisa a los 6 meses y al año de la cirugía.</p>
+</section>
+<section id="reportes">
+  <h2>Reportes</h2>
+  <p class="para">Objetivo: ver cómo va el mes y decidir qué hacer, sin pedírselo a nadie.</p>
+  <a class="btn" href="informes.html">portal.vanessatello.com.pe/informes.html</a>
+  <ol><li>Abre la pestaña <b>Reportes</b> del portal, con la misma clave.</li><li>Elige 7 días, 30 días o un mes.</li><li>Lee de arriba abajo.</li></ol>
+  <img src="guia/reportes.jpg" alt="Página de reportes con el resumen y el embudo, números ocultos" loading="lazy">
+  <p class="pie">Los números están ocultos en esta guía.</p>
+  <div class="tabla"><table>
+    <tr><th>Si ves esto</th><th>Qué hacer</th></tr>
+    <tr><td>Muchas conversaciones, pocas respondidas</td><td>Revisar el correo de conversaciones sin responder</td></tr>
+    <tr><td>Muchos reciben el link, pocos lo llenan</td><td>Activar los mensajes de seguimiento</td></tr>
+    <tr><td>Muchas citas agendadas, pocas atendidas</td><td>Marcar «¿Vino a su cita?» y reagendar a quienes faltaron</td></tr>
+    <tr><td>Monto alto por cobrar</td><td>Tareas → Cobrar</td></tr>
+    <tr><td>Muchos pacientes «Sin dato» en cómo llegaron</td><td>Llenar «Llega por» en la ficha</td></tr>
+  </table></div>
+</section>
+<section id="asistente">
+<h2>Asistente de WhatsApp (bot)</h2>
+<p class="para">Responde en el 991 137 288 cuando Sheilla no atiende.</p>
+<img src="guia/g-bot.jpg?v=2" alt="Página del asistente con números" loading="lazy">
+<ol><li><b>Prender o apagar.</b></li><li><b>Horario de Sheilla:</b> fuera de esas horas responde el bot. Un día sin horario, responde todo el día.</li><li><b>+ Agregar horario</b> si atiende en dos turnos.</li><li><b>Guardar cambios</b>, al final. Sin eso no se aplica.</li></ol>
+<h3>Qué hace y qué no</h3>
+<div class="tabla"><table><tr><th>Sí</th><th>No</th></tr><tr><td>Da precios de citas y paquetes y el link de reserva</td><td>No confirma citas ni pagos, ni da números de cuenta</td></tr><tr><td>Responde preguntas frecuentes</td><td>No da consejos médicos</td></tr><tr><td>Si es paciente con cita, la orienta sin venderle</td><td>No se mete si alguien del equipo escribió en las últimas 3 horas</td></tr><tr><td>Recibe el aviso de pago y lo deja para Sheilla</td><td>No responde Instagram, Facebook ni TikTok: eso lo hace el bot de redes</td></tr></table></div>
+<p>Para ver qué respondió, abre el chat en la pestaña Chats. Para probarlo sin escribirle a nadie: <a href="probar-asistente.html">probar el asistente</a>.</p>
+<div class="marco"><div class="falla"><b>Si le llegan dos respuestas</b>WhatsApp Business tiene prendido su propio mensaje automático. Apágalo en Ajustes → Herramientas para la empresa → Mensaje de bienvenida y Mensaje de ausencia.</div><div class="listo"><b>Si responde algo mal</b>Copia la pregunta y la respuesta y pásalas por el grupo.</div></div>
+</section>
+<section id="plantillas">
+<h2>Plantillas de WhatsApp</h2>
+<p class="para">Mensajes aprobados por Meta para escribir después de 24 horas.</p>
+<ol><li>Más → Plantillas de WhatsApp.</li><li>Escribe el nombre, el tipo y el texto. «+ Nombre de la paciente» pone su nombre.</li><li>Toca <b>Enviar a aprobación de Meta</b>. Tarda de minutos a un día.</li><li>Cuando diga «Aprobada», se envía desde el chat de Kommo.</li></ol>
+<p>Todavía no hay plantillas creadas. Cada conversación que se abre con una tiene un costo de Meta, que se paga con la tarjeta de la cuenta de WhatsApp. Para escribirle a una sola persona es más simple usar WhatsApp en el celular.</p>
+</section><p class="eti">Fuera del portal</p>
 <section id="reservas">
   <h2>Reserva online</h2>
   <p class="para">Objetivo: que la paciente elija su cita sin esperar a que le respondan.</p>
@@ -114,7 +269,53 @@
   <div class="marco"><div class="listo"><b>Listo cuando</b>La cita aparece en el portal como «Por confirmar» y «Por pagar». Sheilla la cobra desde Tareas.</div>
   <div class="falla"><b>Si falla</b><ul><li>Puede tardar hasta un minuto: no reservar dos veces.</li><li>Si no paga en 48 horas, Sheilla puede liberar el horario.</li></ul></div></div>
 </section>
-
+<section id="test">
+  <h2>Test «Descubre tu plan»</h2>
+  <p class="para">Objetivo: atraer a quien aún no sabe qué necesita. Responde dos pasos y recibe una recomendación y la guía de recetas.</p>
+  <a class="btn" href="https://descubre.vanessatello.com.pe">descubre.vanessatello.com.pe</a>
+  <ol><li>Pon este link en tu biografía y en tus historias.</li><li>La persona deja sus datos y responde.</li><li>Al final ve su plan, abre la guía de recetas y puede reservar o escribir por WhatsApp.</li></ol>
+  <img src="guia/test-final.jpg" alt="Resultado del test con los botones Ver mi guía, WhatsApp y Reservar mi cita" loading="lazy">
+  <div class="marco"><div class="listo"><b>Listo cuando</b>La persona aparece en Kommo, en el embudo Comercial VT.</div>
+  <div class="falla"><b>Si escribe también por WhatsApp</b>Kommo crea otro lead. El sistema los junta dos veces al día y cierra el del test con la etiqueta «juntado».</div></div>
+</section>
+<section id="pacientes">
+  <h2>Plataforma de pacientes</h2>
+  <p class="para">Objetivo: que cada paciente vea su próxima cita y su seguimiento sin preguntarle a nadie.</p>
+  <a class="btn" href="cliente.html">portal.vanessatello.com.pe/cliente.html</a>
+  <ol><li>Abre el link.</li><li>Escribe su DNI, solo números.</li><li>Toca «Ingresar a mi seguimiento».</li></ol>
+  <img src="guia/paciente-acceso.jpg" alt="Acceso con DNI" loading="lazy">
+  <img src="guia/paciente-ficha.jpg" alt="Ficha de ejemplo de una paciente inventada" loading="lazy">
+  <p class="pie">Ejemplo con una paciente inventada.</p>
+  <div class="marco"><div class="listo"><b>Listo cuando</b>La paciente ve su nombre y su información.</div>
+  <div class="falla"><b>Si no la encuentra</b>Aún no tiene ficha o su DNI no está cargado: complétalo en el portal, botón Pacientes. El peso no se muestra porque bastaría el DNI para verlo.</div></div>
+</section>
+<section id="redes">
+  <h2>Bot de redes</h2>
+  <p class="para">Objetivo: responder al instante los mensajes directos de Instagram, Facebook y TikTok.</p>
+  <ul><li>Responde solo mensajes directos. No responde comentarios ni historias.</li><li>Usa tu texto y tus preguntas frecuentes.</li><li>Si alguien del equipo está conversando con esa persona, no interrumpe.</li><li>Dudas clínicas, pagos y reclamos no los responde: quedan para el equipo.</li></ul>
+  <div class="marco"><div class="listo"><b>Tú no haces nada</b>Funciona solo. Lo que respondió aparece en el chat de Kommo.</div>
+  <div class="falla"><b>Si no quieres que le responda a alguien</b>Ponle la etiqueta <b>sin-bot</b> en Kommo.</div></div>
+</section>
+<section id="link">
+  <h2>Link de WhatsApp para ManyChat</h2>
+  <p class="para">Objetivo: que un post o un anuncio lleve al chat del número API. Lo probamos: el mensaje entra a Kommo con la etiqueta numero-api.</p>
+  <h3>La forma simple</h3>
+  <a class="btn" href="https://wa.me/51914791486">wa.me/51914791486</a>
+  <p>Copia este link y pégalo como botón en ManyChat. Abre el chat vacío. No hay que entrar a ningún panel.</p>
+  <h3>Con un mensaje ya escrito</h3>
+  <p>Este abre el chat con «Hola estoy interesado en sus servicios»: <a href="https://wa.me/message/PGZSJAUROL4IH1">wa.me/message/PGZSJAUROL4IH1</a></p>
+  <p>Para crear otro con un texto distinto, desde la configuración de tu negocio en Meta:</p>
+  <ol><li>Configuración → <b>WhatsApp accounts</b> → elige el 914 791 486.</li><li>Pestaña <b>Messaging accounts</b> → tres puntitos → administrar la cuenta.</li><li><b>Phone numbers</b> → toca tu número.</li><li><b>Message links</b> → <b>Create Message Link</b> → escribe el texto → copia el link.</li></ol>
+  <div class="marco"><div class="listo"><b>Listo cuando</b>Lo abres en tu celular y se abre el chat del 914 791 486.</div>
+  <div class="falla"><b>Si te sale diferente</b>Puede faltarte permiso sobre esa cuenta en Meta. Usa la forma simple, que no necesita panel.</div></div>
+</section>
+<section id="mensajes">
+  <h2>Mensajes de seguimiento <span class="prueba">· en prueba</span></h2>
+  <p class="para">Objetivo: volver a escribir a quien recibió el link por redes y no siguió.</p>
+  <ul><li>Primer mensaje a las 3 horas y segundo a las 20 horas.</li><li>El tercero solo si la persona vuelve a escribir: Meta permite escribir hasta 24 horas después de su último mensaje.</li><li>Se detiene si responde, si tiene cita o si la atiende el equipo.</li></ul>
+  <div class="marco"><div class="listo"><b>Se prende cuando</b>Apruebes los 3 textos. Hoy solo registra lo que enviaría, sin enviar nada.</div>
+  <div class="falla"><b>Para sacar a alguien</b>Ponle la etiqueta <b>sin-bot</b> o <b>no-contactar</b>.</div></div>
+</section>
 <section id="kommo">
   <h2>Kommo (respaldo)</h2>
   <p class="para">El día a día se hace en el portal: los chats de WhatsApp se leen y responden en la pestaña <a href="#chats">Chats</a>. Kommo guarda todo por detrás y sirve para los mensajes de Instagram, Facebook y TikTok y para ver el embudo.</p>
@@ -138,128 +339,6 @@
   <div class="marco"><div class="listo"><b>Listo cuando</b>Al filtrar por una etiqueta ves solo las tarjetas de ese número.</div>
   <div class="falla"><b>Si falta alguien</b>Un mensaje recién llegado se etiqueta en la siguiente hora.</div></div>
 </section>
-
-<section id="link">
-  <h2>Link de WhatsApp para ManyChat</h2>
-  <p class="para">Objetivo: que un post o un anuncio lleve al chat del número API. Lo probamos: el mensaje entra a Kommo con la etiqueta numero-api.</p>
-  <h3>La forma simple</h3>
-  <a class="btn" href="https://wa.me/51914791486">wa.me/51914791486</a>
-  <p>Copia este link y pégalo como botón en ManyChat. Abre el chat vacío. No hay que entrar a ningún panel.</p>
-  <h3>Con un mensaje ya escrito</h3>
-  <p>Este abre el chat con «Hola estoy interesado en sus servicios»: <a href="https://wa.me/message/PGZSJAUROL4IH1">wa.me/message/PGZSJAUROL4IH1</a></p>
-  <p>Para crear otro con un texto distinto, desde la configuración de tu negocio en Meta:</p>
-  <ol><li>Configuración → <b>WhatsApp accounts</b> → elige el 914 791 486.</li><li>Pestaña <b>Messaging accounts</b> → tres puntitos → administrar la cuenta.</li><li><b>Phone numbers</b> → toca tu número.</li><li><b>Message links</b> → <b>Create Message Link</b> → escribe el texto → copia el link.</li></ol>
-  <div class="marco"><div class="listo"><b>Listo cuando</b>Lo abres en tu celular y se abre el chat del 914 791 486.</div>
-  <div class="falla"><b>Si te sale diferente</b>Puede faltarte permiso sobre esa cuenta en Meta. Usa la forma simple, que no necesita panel.</div></div>
-</section>
-
-<section id="redes">
-  <h2>Bot de redes</h2>
-  <p class="para">Objetivo: responder al instante los mensajes directos de Instagram, Facebook y TikTok.</p>
-  <ul><li>Responde solo mensajes directos. No responde comentarios ni historias.</li><li>Usa tu texto y tus preguntas frecuentes.</li><li>Si alguien del equipo está conversando con esa persona, no interrumpe.</li><li>Dudas clínicas, pagos y reclamos no los responde: quedan para el equipo.</li></ul>
-  <div class="marco"><div class="listo"><b>Tú no haces nada</b>Funciona solo. Lo que respondió aparece en el chat de Kommo.</div>
-  <div class="falla"><b>Si no quieres que le responda a alguien</b>Ponle la etiqueta <b>sin-bot</b> en Kommo.</div></div>
-</section>
-
-<section id="asistente">
-  <h2>Asistente de WhatsApp</h2>
-  <p class="para">Objetivo: que nadie se quede sin respuesta cuando Sheilla no está. Responde en el 991 137 288 lunes, miércoles y viernes fuera de 9:30 a 11:30, martes y jueves fuera de 8 a 18, y fines de semana.</p>
-  <ul><li>Da precios de citas y paquetes, resuelve dudas con tus preguntas frecuentes y pasa el link de reserva.</li><li>No confirma citas ni pagos, ni da números de cuenta: eso sigue con Sheilla.</li><li>El programa integral y los casos delicados los deja para Sheilla.</li><li>Si alguien del equipo escribió en ese chat en las últimas 3 horas, no se mete.</li><li>A quien ya tiene cita no le ofrece precios ni reservar de nuevo.</li></ul>
-  <div class="chat" aria-label="Respuesta real del asistente en WhatsApp"><p class="m p">Soy paciente bariátrica, tienen paquetes?</p><p class="m b">Claro! 💚 El paquete bariátrico incluye 5 citas (una al mes) y 5 planes: virtual S/ 870, semipresencial S/ 990 y presencial S/ 1,100. Si prefieres una cita suelta, es S/ 240 presencial o S/ 200 virtual. Aquí reservas: [link]</p><p class="m p">Cuánto sale el programa integral?</p><p class="m b">Sheilla te cuenta el detalle del programa apenas retome su horario 💚</p></div>
-  <p class="pie">Respuestas reales de una prueba por WhatsApp.</p>
-  <h3>Cómo probarlo</h3>
-  <a class="btn" href="probar-asistente.html">Probar el asistente</a>
-  <ol><li>Entra con la clave del equipo.</li><li>Escríbele como lo haría una paciente.</li><li>Anota el número de lo que cambiarías y nos lo pasas.</li></ol>
-  <img src="guia/asistente.jpg" alt="Página para conversar con el asistente" loading="lazy">
-  <div class="marco"><div class="listo"><b>Prenderlo, apagarlo o cambiar su horario</b>En el portal, menú <b>Más → Asistente (bot)</b>. Para que no le responda a una persona, ponle la etiqueta <b>sin-bot</b> en Kommo.</div>
-  <div class="falla"><b>Si responde algo mal</b>Copia la pregunta y la respuesta. Lo corregimos y vuelves a probar.</div></div>
-</section>
-
-<section id="mensajes">
-  <h2>Mensajes de seguimiento <span class="prueba">· en prueba</span></h2>
-  <p class="para">Objetivo: volver a escribir a quien recibió el link por redes y no siguió.</p>
-  <ul><li>Primer mensaje a las 3 horas y segundo a las 20 horas.</li><li>El tercero solo si la persona vuelve a escribir: Meta permite escribir hasta 24 horas después de su último mensaje.</li><li>Se detiene si responde, si tiene cita o si la atiende el equipo.</li></ul>
-  <div class="marco"><div class="listo"><b>Se prende cuando</b>Apruebes los 3 textos. Hoy solo registra lo que enviaría, sin enviar nada.</div>
-  <div class="falla"><b>Para sacar a alguien</b>Ponle la etiqueta <b>sin-bot</b> o <b>no-contactar</b>.</div></div>
-</section>
-
-<p class="eti">Administrativo</p>
-<section id="portal">
-  <h2>Portal del equipo</h2>
-  <p class="para">Objetivo: manejar el día a día de citas, cobros y seguimiento en un solo lugar.</p>
-  <a class="btn" href="equipo.html?v=20261218">portal.vanessatello.com.pe/equipo.html</a>
-  <p>Entra con la clave del equipo y elige tu cargo. Para practicar, usa el <a href="equipo.html?demo=1&v=20261218">modo práctica</a>: nada se guarda. Las capturas son de ese modo, con pacientes inventados.</p>
-
-  <p>Arriba están las cuatro pestañas del día a día: <b>Tareas, Chats, Calendario y Cobros</b>. Lo demás (Seguimiento, Reportes, Asistente, Plantillas, Ayuda y tu cargo) está en el menú <b>Más ▾</b>. Cuando hay una versión nueva, el portal se actualiza solo.</p>
-
-  <h3>Tareas</h3><p>Lo que toca hacer hoy. Elige una lista, toca el botón, y la paciente sale de la lista.</p>
-  <img src="guia/equipo-tareas.jpg" alt="Pestaña Tareas" loading="lazy">
-
-  <h3>¿Vino a su cita?</h3><p>Son citas confirmadas que ya pasaron y nadie marcó. Si no se marcan, los reportes y el seguimiento quedan incompletos. Quien no vino pasa a «Por reagendar».</p>
-  <img src="guia/equipo-vino.jpg" alt="Lista ¿Vino a su cita? con botones Asistió y No asistió" loading="lazy">
-
-  <h3>Calendario</h3><p>La agenda por día, semana o mes. Con «Abrir horario» y «Bloquear agenda» manejas tu disponibilidad; lo que bloqueas deja de ofrecerse en la reserva online. Los eventos del Google Calendar de Vanessa se ven con 📅, y las citas del portal aparecen en su Google Calendar, en el calendario «Citas del portal VT» (se actualiza cada 10 minutos).</p>
-  <img src="guia/equipo-calendario.jpg" alt="Calendario semanal" loading="lazy">
-
-  <h3>Nueva cita</h3><p>Botón verde arriba. Busca a la paciente o crea una nueva, elige modalidad, fecha, hora y servicio, y guarda.</p>
-  <img src="guia/equipo-nueva-cita.jpg" alt="Formulario Nueva cita" loading="lazy">
-
-  <h3 id="paquetes">Paquetes</h3><p>Al agendar a una paciente con paquete, marca «Esta es su cita 2 de 4»: no se cobra y el servicio se pone solo. Si reprogramas una cita del paquete, conserva su número. Para corregirlo, abre la cita y cambia «Cita n.º __ de 4».</p>
-  <img src="guia/equipo-paquete.jpg" alt="Cita de paquete con el selector de número" loading="lazy">
-
-  <h3>Seguimiento</h3><p>En el menú Más. Pacientes en control: a quién le toca hoy, los próximos 7 días y quién está en riesgo. Botones «Escribir / anotar» y «Agendar seguimiento».</p>
-  <img src="guia/equipo-seguimiento.jpg" alt="Pestaña Seguimiento" loading="lazy">
-
-  <h3>Cobros</h3><p>Por cobrar, pagaron el 25 %, pagadas, clínicas por cobrar, paquetes, informe de ventas y conciliación de pagos.</p>
-  <img src="guia/equipo-cobros.jpg" alt="Pestaña Cobros" loading="lazy">
-  <div class="marco"><div class="listo"><b>Más detalle</b>Cada lista y cada botón están explicados en el <a href="manual.html">manual del portal</a>.</div>
-  <div class="falla"><b>Si falla</b><ul><li>«Falta el precio» o «Falta el teléfono»: abre la ficha, completa y guarda.</li><li>No ves un cambio: toca el botón ↻.</li><li>Clave incorrecta: pídela de nuevo a Vanessa.</li></ul></div></div>
-</section>
-
-<section id="chats">
-  <h2>Chats</h2>
-  <p class="para">Objetivo: responder a las pacientes sin entrar a Kommo.</p>
-  <ol><li>Abre la pestaña <b>Chats</b>. El número rojo son los que falta responder.</li><li>Busca por nombre o marca «Solo los que falta responder».</li><li>Toca a la persona: se ven sus mensajes de WhatsApp.</li><li>Escribe y toca <b>Enviar</b>. Sale desde el WhatsApp de Sheilla.</li></ol>
-  <img src="guia/equipo-chats.jpg" alt="Pestaña Chats con una conversación abierta" loading="lazy">
-  <ul><li>Los mensajes nuevos aparecen en la lista en 1 o 2 minutos. El texto se lee de WhatsApp al abrir el chat y no se guarda en el portal.</li><li>Los mensajes de Sheilla salen con su nombre y los del bot dicen «Asistente», en otro color.</li><li>En Tareas y en cada cita, el botón «Ver chat» abre la conversación aquí mismo.</li></ul>
-  <div class="marco"><div class="listo"><b>Listo cuando</b>El contador rojo de Chats llega a cero.</div>
-  <div class="falla"><b>Si no deja enviar</b>Pasaron más de 24 horas desde su último mensaje: usa «Ver plantillas» y elige una aprobada. Cada conversación que abre una plantilla tiene un costo de Meta.</div></div>
-</section>
-
-<section id="excel">
-  <h2>Descargar el Excel</h2>
-  <p class="para">Objetivo: tener tu reporte de citas y ventas en Excel cuando lo necesites.</p>
-  <ol><li>Entra a <b>Cobros → Informe de ventas</b>.</li><li>Filtra por fechas, pago, modalidad, profesional, estado o servicio. Los botones «Esta semana» y «Este mes» ayudan.</li><li>Toca <b>Descargar Excel</b>.</li><li>Abre el archivo con doble clic.</li></ol>
-  <img src="guia/equipo-excel.jpg" alt="Informe de ventas con el botón Descargar Excel" loading="lazy">
-  <div class="marco"><div class="listo"><b>Listo cuando</b>El archivo «ventas-vt-fecha» se abre con una columna por dato.</div>
-  <div class="falla"><b>Si falla</b>Sale vacío: revisa las fechas de «Desde» y «Hasta». En el celular se guarda en Descargas.</div></div>
-  <h3>Tu reporte mensual, hoja por hoja</h3>
-  <div class="tabla"><table>
-    <tr><th>Hoja de tu Excel</th><th>Dónde está ahora</th></tr>
-    <tr><td>Reporte de citas</td><td>Cobros → Informe de ventas → Descargar Excel</td></tr>
-    <tr><td>Resumen del mes</td><td>Pestaña Reportes</td></tr>
-    <tr><td>Citas Dr. Salazar - Ximena</td><td>En el Excel, filtra por «Llega por» y «Profesional»</td></tr>
-    <tr><td>Citas Avendaño y pre/post Avendaño</td><td>En el Excel, filtra por «Quién paga» o «Llega por». <span class="falta">Falta</span> el formato que pide la clínica (factura, diagnóstico, médico tratante).</td></tr>
-  </table></div>
-</section>
-
-<section id="reportes">
-  <h2>Reportes</h2>
-  <p class="para">Objetivo: ver cómo va el mes y decidir qué hacer, sin pedírselo a nadie.</p>
-  <a class="btn" href="informes.html">portal.vanessatello.com.pe/informes.html</a>
-  <ol><li>Abre la pestaña <b>Reportes</b> del portal, con la misma clave.</li><li>Elige 7 días, 30 días o un mes.</li><li>Lee de arriba abajo.</li></ol>
-  <img src="guia/reportes.jpg" alt="Página de reportes con el resumen y el embudo, números ocultos" loading="lazy">
-  <p class="pie">Los números están ocultos en esta guía.</p>
-  <div class="tabla"><table>
-    <tr><th>Si ves esto</th><th>Qué hacer</th></tr>
-    <tr><td>Muchas conversaciones, pocas respondidas</td><td>Revisar el correo de conversaciones sin responder</td></tr>
-    <tr><td>Muchos reciben el link, pocos lo llenan</td><td>Activar los mensajes de seguimiento</td></tr>
-    <tr><td>Muchas citas agendadas, pocas atendidas</td><td>Marcar «¿Vino a su cita?» y reagendar a quienes faltaron</td></tr>
-    <tr><td>Monto alto por cobrar</td><td>Tareas → Cobrar</td></tr>
-    <tr><td>Muchos pacientes «Sin dato» en cómo llegaron</td><td>Llenar «Llega por» en la ficha</td></tr>
-  </table></div>
-</section>
-
 <section id="correos">
   <h2>Correos automáticos</h2>
   <div class="tabla"><table>
@@ -269,46 +348,31 @@
   </table></div>
   <div class="marco"><div class="listo"><b>Dónde llegan</b>A vanetello@vanessatello.com.pe, enviados por Tami Bot.</div>
   <div class="falla"><b>Si no los ves</b>Revisa spam y márcalos como «no es spam».</div></div>
+</section><p class="eti">Para consultar</p>
+<section id="automatico">
+<h2>Qué se actualiza solo</h2>
+<p class="para">No tienes que hacer nada.</p>
+<div class="tabla"><table><tr><th>Qué</th><th>Cada cuánto</th></tr><tr><td>Mensajes nuevos en Chats</td><td>1 a 2 minutos</td></tr><tr><td>Citas en el Google Calendar de Vanessa</td><td>10 minutos</td></tr><tr><td>Eventos de Google Calendar en el portal</td><td>Al abrir el Calendario</td></tr><tr><td>Reservas de la web en el portal</td><td>Al momento</td></tr><tr><td>Citas del portal en Kommo</td><td>7:00 a. m., o al tocar «Igualar con Kommo»</td></tr><tr><td>Estado de los chats que se respondieron desde el celular</td><td>8:20 a. m. y 8:20 p. m.</td></tr><tr><td>Unir el test con el WhatsApp de la misma persona</td><td>8:20 a. m. y 8:20 p. m.</td></tr><tr><td>Correo del reporte diario</td><td>8:00 a. m.</td></tr><tr><td>Correo de conversaciones sin responder</td><td>8:30 a. m. y 8:30 p. m.</td></tr></table></div>
 </section>
-
-<section id="pacientes">
-  <h2>Plataforma de pacientes</h2>
-  <p class="para">Objetivo: que cada paciente vea su próxima cita y su seguimiento sin preguntarle a nadie.</p>
-  <a class="btn" href="cliente.html">portal.vanessatello.com.pe/cliente.html</a>
-  <ol><li>Abre el link.</li><li>Escribe su DNI, solo números.</li><li>Toca «Ingresar a mi seguimiento».</li></ol>
-  <img src="guia/paciente-acceso.jpg" alt="Acceso con DNI" loading="lazy">
-  <img src="guia/paciente-ficha.jpg" alt="Ficha de ejemplo de una paciente inventada" loading="lazy">
-  <p class="pie">Ejemplo con una paciente inventada.</p>
-  <div class="marco"><div class="listo"><b>Listo cuando</b>La paciente ve su nombre y su información.</div>
-  <div class="falla"><b>Si no la encuentra</b>Aún no tiene ficha o su DNI no está cargado: complétalo en el portal, botón Pacientes. El peso no se muestra porque bastaría el DNI para verlo.</div></div>
+<section id="reglas">
+<h2>Reglas de la agenda</h2>
+<p class="para">El portal ya las aplica.</p>
+<ul><li><b>Horario:</b> lunes virtual de 9:30 a 12:30; martes y jueves presencial o virtual de 8:15 a 5:30; miércoles virtual de 2:15 a 6:00. Son las horas de inicio de las citas.</li><li>Cada cita dura 45 minutos.</li><li><b>Paciente nueva</b> paga el 100 %; <b>paciente antigua</b> adelanta el 25 %.</li><li>Tiene 48 horas para pagar. Después, Sheilla puede liberar el horario.</li><li>No se pueden poner dos citas de Vanessa a la misma hora, salvo que marques «Permitir horario compartido» en Más datos.</li></ul>
 </section>
-
-<section id="estado">
-  <h2>Qué está listo y qué sigue</h2>
-  <div class="tabla"><table>
-    <tr><th>Qué</th><th>Estado</th><th>Siguiente paso</th></tr>
-    <tr><td>Portal, chats, reportes y correos</td><td class="ok">Funcionando</td><td>Capacitación final</td></tr>
-    <tr><td>Test y reserva online</td><td class="ok">Funcionando</td><td>Poner los links en historias y biografía</td></tr>
-    <tr><td>Plataforma de pacientes</td><td class="ok">Funcionando</td><td>Decidir si se muestra el peso con una clave</td></tr>
-    <tr><td>Bot de redes</td><td class="ok">Funcionando</td><td>Revisar sus respuestas cada semana</td></tr>
-    <tr><td>Juntar el test con el chat de WhatsApp</td><td class="ok">Funcionando</td><td>Ninguno</td></tr>
-    <tr><td>Filtrar en Kommo por número</td><td class="ok">Funcionando</td><td>Practicarlo en la capacitación</td></tr>
-    <tr><td>Asistente de WhatsApp</td><td class="ok">Funcionando</td><td>Revisar sus respuestas cada semana; apagar los automáticos de WhatsApp Business de Sheilla</td></tr>
-    <tr><td>Mensajes de seguimiento</td><td class="prueba">En prueba</td><td>Vanessa aprueba los 3 textos</td></tr>
-    <tr><td>Links en tu página web</td><td class="falta">Falta</td><td>Quien maneja tu web los coloca</td></tr>
-    <tr><td>Formato de reporte para Avendaño</td><td class="falta">Falta</td><td>Definir qué datos se registran</td></tr>
-    <tr><td>Google Calendar de Vanessa (en los dos sentidos)</td><td class="ok">Funcionando</td><td>Ninguno</td></tr>
-  </table></div>
+<section id="problemas">
+<h2>Si algo falla</h2>
+<p class="para">Prueba esto antes de escribirnos.</p>
+<div class="tabla"><table><tr><th>Qué ves</th><th>Qué hacer</th></tr><tr><td>Un cambio no aparece</td><td>Toca ↻. Si sigue igual, recarga con Ctrl + Shift + R</td></tr><tr><td>«Falta el teléfono»</td><td>Tócalo, complétalo y guarda</td></tr><tr><td>«Falta el precio»</td><td>Tócalo, elige el servicio y guarda</td></tr><tr><td>Una paciente no sale</td><td>Búscala en Calendario → Buscar paciente. Si no está, créala en Pacientes</td></tr><tr><td>Una pagada sigue en Cobrar</td><td>Toca «Pagó ✓» y pon la fecha del pago</td></tr><tr><td>Un horario sale tachado y debería estar libre</td><td>Mira ese día en Calendario: puede haber una cita o un bloqueo</td></tr><tr><td>La reserva online no ofrece un día</td><td>Está bloqueado o fuera de horario. Usa «Abrir horario»</td></tr><tr><td>El número de Tareas no baja</td><td>Falta marcar lo que pasó. Enviar el WhatsApp no la saca de la lista</td></tr><tr><td>Un chat no sale</td><td>La lista guarda 30 días. Búscala en Pacientes → Abrir chat</td></tr><tr><td>«Clave incorrecta»</td><td>Pídesela a Vanessa</td></tr><tr><td>«No se pudo conectar»</td><td>Revisa tu internet y toca ↻</td></tr></table></div>
+<p>Si no se resuelve, manda una captura al grupo de WhatsApp con el nombre de la paciente y la hora.</p>
 </section>
-
 <section id="links">
   <h2>Todos tus links</h2>
   <div class="tabla"><table>
     <tr><th>Para qué</th><th>Link</th></tr>
-    <tr><td>Portal del equipo</td><td><a href="equipo.html?v=20261218">portal.vanessatello.com.pe/equipo.html</a></td></tr>
+    <tr><td>Portal del equipo</td><td><a href="equipo.html?v=20261221">portal.vanessatello.com.pe/equipo.html</a></td></tr>
     <tr><td>Reportes</td><td><a href="informes.html">portal.vanessatello.com.pe/informes.html</a></td></tr>
     <tr><td>Probar el asistente</td><td><a href="probar-asistente.html">portal.vanessatello.com.pe/probar-asistente.html</a></td></tr>
-    <tr><td>Manual del portal</td><td><a href="manual.html">portal.vanessatello.com.pe/manual.html</a></td></tr>
+    <tr><td>Asistente (bot)</td><td><a href="bot-noche.html">portal.vanessatello.com.pe/bot-noche.html</a></td></tr>
     <tr><td>Pacientes</td><td><a href="cliente.html">portal.vanessatello.com.pe/cliente.html</a></td></tr>
     <tr><td>Reservar cita</td><td><a href="https://descubre.vanessatello.com.pe/reservar.html">descubre.vanessatello.com.pe/reservar.html</a></td></tr>
     <tr><td>Test Descubre</td><td><a href="https://descubre.vanessatello.com.pe">descubre.vanessatello.com.pe</a></td></tr>
@@ -317,7 +381,18 @@
     <tr><td>Kommo</td><td><a href="https://vanetello.kommo.com">vanetello.kommo.com</a></td></tr>
   </table></div>
 </section>
-</main>
-<footer class="wrap">VT Nutrición · Lic. Vanessa Tello</footer>
-</body>
-</html>
+</main></div>
+<script>
+// Buscador: deja solo las secciones que tienen todas las palabras.
+const lim = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const S = [...document.querySelectorAll('main section')].map(e => [e, lim(e.textContent)]);
+document.getElementById('busca').addEventListener('input', e => {
+  const p = lim(e.target.value).split(/\s+/).filter(Boolean); let n = 0;
+  for (const [s, t] of S) { const ok = p.every(x => t.includes(x)); s.hidden = !ok; n += ok; }
+  document.querySelectorAll('main .eti').forEach(x => x.hidden = p.length > 0);
+  document.getElementById('nada').style.display = n ? 'none' : 'block';
+});
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const b = document.getElementById('busca'); if (b.value) { b.value = ''; b.dispatchEvent(new Event('input')); } a.closest('details')?.removeAttribute('open'); });
+document.querySelectorAll('main img').forEach(i => { i.style.cursor = 'zoom-in'; i.title = 'Ver en grande'; i.addEventListener('click', () => open(i.src, '_blank')); });
+</script>
+</body></html>
