@@ -544,7 +544,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-21a';
+const VERSION_PORTAL = '2026-12-21b';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -981,6 +981,8 @@ const resuelta = c => (!['reagendar', 'seguimiento'].includes(c.contacto_motivo)
 const esperando = c => c.contacto_estado === 'Pendiente' && !resuelta(c);
 // 13-nov (reunión): «No respondió» la saca de las listas por 30 días; después vuelve para escribirle otra vez.
 const enPausa = c => c.contacto_estado === 'No respondió' && diasEntre(String(c.actualizado || '').slice(0, 10) || D.hoy, D.hoy) < 30;
+// 21-dic: la paciente escribió sobre su pago (o mandó una imagen) y nadie le ha escrito después: revisar antes de cobrarle.
+const avisoPago = c => !!c.aviso_pago && !(c.contacto_desde && new Date(c.contacto_desde) > new Date(c.aviso_pago));
 const libre = c => !esperando(c) && !enPausa(c);
 const contactar = (c, motivo) => `<button type="button" class="btn chico" data-contactar="${c.id}" data-motivo="${motivo}">Ya le escribí</button>`;
 // 23-nov: nunca sobre una cita que ya ocurrió (la borraba de los reportes); para esa paciente está «Invitar a su control».
@@ -997,10 +999,10 @@ function seccionesHoyBase() {
   // 7-nov: una cita confirmada ya no figura en «Confirmar citas»; si es de mañana, solo falta el recordatorio con indicaciones.
   const recordar = vivasFuturas.filter(c => c.estado === 'Confirmada' && proximos.includes(c.fecha) && !escritoHoy(c));
   // Vista mensual: incluye los saldos del mes. La vista semanal conserva el aviso a tres días.
-  const cobrar = D.citas.filter(c => permite(c) && !esperando(c) && conDeuda(c) && (
+  const cobrar = D.citas.filter(c => permite(c) && (!esperando(c) || avisoPago(c)) && conDeuda(c) && (
       (futura(c) && viva(c) && c.fecha <= hastaConfirmar && (H.periodo === 'mes' || c.pago === 'Por pagar' || c.fecha <= sumar(D.hoy, 3))) ||
       (c.estado === 'Asistió' && c.fecha >= (H.periodo === 'mes' ? D.hoy.slice(0, 7) + '-01' : sumar(D.hoy, -30)))))
-    .sort((a,b)=>ordenCitas(a,b,H.orden));
+    .sort((a,b)=>avisoPago(b) - avisoPago(a) || ordenCitas(a,b,H.orden));
   const hoy = D.citas.filter(c => permite(c) && c.fecha === D.hoy && !['Cancelada', 'Reprogramada'].includes(c.estado));
   const recientes = D.sin_proxima.filter(c => permite(c) && !esperando(c) && diasEntre(c.fecha, D.hoy) >= 1 && diasEntre(c.fecha, D.hoy) <= 120);
   const antiguos = D.sin_proxima.filter(c => permite(c) && !esperando(c) && diasEntre(c.fecha, D.hoy) > 120);
@@ -1075,6 +1077,8 @@ function seccionesHoyBase() {
           : nueva ? [`Nueva · paga el 100 %: S/${soles(c.monto)}`, 'pago', [boton('Pagó ✓', c.id, { pago: 'Pagado' }, 'hecho')]]
           : [`Seguimiento · falta el pago: S/${soles(c.monto)}`, 'pago', [boton('Pagó todo ✓', c.id, { pago: 'Pagado' }, 'hecho'), boton('Pagó el 25 %', c.id, { pago: 'Adelanto 25%' })]];
         const extra = c.estado === 'Asistió' ? ' · ya asistió' : '';
+        if (avisoPago(c)) return tarjeta(c, { fechaExacta:true, motivo: `<span class="pill rojo">Escribió sobre su pago el ${new Date(c.aviso_pago).toLocaleDateString('es-PE', { timeZone: 'America/Lima', day: 'numeric', month: 'short' })}</span> Revisa su chat antes de cobrarle · S/${soles(saldoCita(c) || c.monto)}`,
+          acciones: [leadDe(c) ? '' : wa(c, ''), ...acciones, contactar(c, 'cobrar')] });
         return tarjeta(c, { fechaExacta:true, motivo: motivo + extra, acciones: [wa(c, plantillaPago, 'Enviar datos de pago'), ...acciones, contactar(c, 'cobrar'), porReagendar(c),
           vencida(c) && viva(c) ? `<button type="button" class="btn chico" data-liberar="${c.id}">Liberar horario</button>` : ''] });
       }) },
