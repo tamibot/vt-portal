@@ -259,6 +259,8 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
   input[type=search],.cargo{font-size:16px}
   details.filtros-mas .caja{width:min(320px,calc(100vw - 32px))}
 }
+  .msg .adj{display:block;max-width:min(260px,100%);max-height:320px;border-radius:8px;margin:4px 0}
+  .msg .adj-ver{display:block;font-size:14px}
 </style>
 </head>
 <body>
@@ -544,7 +546,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-21b';
+const VERSION_PORTAL = '2026-12-21c';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -982,6 +984,11 @@ const esperando = c => c.contacto_estado === 'Pendiente' && !resuelta(c);
 // 13-nov (reunión): «No respondió» la saca de las listas por 30 días; después vuelve para escribirle otra vez.
 const enPausa = c => c.contacto_estado === 'No respondió' && diasEntre(String(c.actualizado || '').slice(0, 10) || D.hoy, D.hoy) < 30;
 // 21-dic: la paciente escribió sobre su pago (o mandó una imagen) y nadie le ha escrito después: revisar antes de cobrarle.
+const ADJ = { picture: 'foto', voice: 'audio', audio: 'audio', video: 'video', file: 'archivo', sticker: 'sticker' };
+// 21-dic: fotos y audios dentro del chat. Si no cargan, queda el enlace para abrirlos.
+const adjuntoHtml = m => { if (!/^https:\/\//.test(m.enlace || '')) return ''; const u = esc(m.enlace), t = ADJ[m.adjunto] || 'archivo';
+  return (t === 'foto' ? `<a href="${u}" target="_blank" rel="noopener noreferrer"><img class="adj" src="${u}" alt="Foto enviada" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></a>`
+    : t === 'audio' ? `<audio class="adj" controls preload="none" src="${u}"></audio>` : '') + `<a class="adj-ver" href="${u}" target="_blank" rel="noopener noreferrer">Abrir ${t}</a>`; };
 const avisoPago = c => !!c.aviso_pago && !(c.contacto_desde && new Date(c.contacto_desde) > new Date(c.aviso_pago));
 const libre = c => !esperando(c) && !enPausa(c);
 const contactar = (c, motivo) => `<button type="button" class="btn chico" data-contactar="${c.id}" data-motivo="${motivo}">Ya le escribí</button>`;
@@ -1426,7 +1433,7 @@ function pintarChats() {
 }
 function pintarMensajes(caja, mensajes) {
   const hora = t => new Date(t * 1000 - 5 * 36e5).toISOString(), quien = m => m.de === 'paciente' ? 'Paciente' : m.de === 'bot' ? 'Asistente' : (m.quien || 'Equipo');
-  caja.innerHTML = mensajes.length ? mensajes.map(m => `<div class="msg ${m.de === 'paciente' ? 'entra' : m.de === 'bot' ? 'sale bot' : 'sale'}"><span class="meta">${esc(quien(m))} · ${fechaCorta(hora(m.t).slice(0, 10))} ${hora(m.t).slice(11, 16)}</span>${m.texto ? esc(m.texto) : '<i>(' + esc(m.adjunto || 'archivo') + ')</i>'}</div>`).join('')
+  caja.innerHTML = mensajes.length ? mensajes.map(m => `<div class="msg ${m.de === 'paciente' ? 'entra' : m.de === 'bot' ? 'sale bot' : 'sale'}"><span class="meta">${esc(quien(m))} · ${fechaCorta(hora(m.t).slice(0, 10))} ${hora(m.t).slice(11, 16)}</span>${adjuntoHtml(m)}${m.texto ? esc(m.texto) : m.enlace ? '' : '<i>(' + esc(ADJ[m.adjunto] || 'archivo') + ')</i>'}</div>`).join('')
     : 'Todavía no hay mensajes con esta persona.';
   caja.scrollTop = caja.scrollHeight;
 }
