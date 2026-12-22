@@ -6,6 +6,16 @@
 <link rel="icon" href="brand/VT-Verde.png">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
+/* 22-dic: Mensajes | Comentarios, y resumen de venta */
+.seg-chats{display:flex;gap:4px;background:var(--l);border-radius:10px;padding:3px;margin:0 0 8px}
+.seg-chats button{flex:1;border:0;background:none;border-radius:8px;padding:7px 6px;font:inherit;font-size:14px;color:var(--s);cursor:pointer}
+.seg-chats button[aria-pressed=true]{background:#fff;color:var(--t);font-weight:600}
+.seg-chats b{background:var(--n);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:5px}
+#chats-lista .cm{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--t);font-size:13px;margin:2px 0}
+.venta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.venta div{background:#fff;border:1px solid var(--b);border-radius:10px;padding:8px 14px;min-width:120px}
+.venta b{display:block;font-size:21px}.venta span{font-size:12.5px;color:var(--s)}
+.aviso-com{background:var(--ap);color:var(--t);border-radius:8px;padding:8px 10px;margin:8px 0 0;font-size:14px}
 /* 22-dic: Embudo en tarjetas */
 .emb-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .emb-filtros input[type=search]{max-width:220px}
@@ -254,7 +264,11 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 @media (max-width:900px){
   .panel{grid-template-columns:minmax(0,1fr)}
   .menu{position:static;display:flex;gap:4px;overflow-x:auto;padding:4px;scrollbar-width:none}
-  .menu .grupo{display:none}
+  .panel.chats .menu{display:block;overflow:visible}
+  .panel.chats .menu .grupo{display:block}
+  .panel.chats .menu .item{width:100%;white-space:normal}
+  .panel.chats #chats-lista{max-height:46vh}
+  .panel:not(.chats) .menu .grupo{display:none}
   .item{width:auto;flex:0 0 auto;white-space:nowrap}
   .item.vacia{display:none}
 }
@@ -355,7 +369,8 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
     </section>
 
     <section id="vista-embudo" role="tabpanel" hidden>
-      <div class="titular"><h1>Embudo</h1><p class="nota">Personas que escribieron en los últimos 60 días, por etapa de Kommo. «Pago pendiente» y «Cita agendada» salen de las citas del portal. Toca una tarjeta para abrir su chat.</p></div>
+      <div class="titular"><h1>Embudo</h1><p class="nota">Últimos 60 días. Toca una tarjeta para abrir su chat. «Comentó en redes»: solo comentó en público.</p></div>
+      <div class="venta" id="emb-venta"></div>
       <div class="emb-filtros"><input id="emb-buscar" type="search" placeholder="Buscar nombre" aria-label="Buscar en el embudo"><span id="emb-canales"></span>
         <label class="nota"><input type="checkbox" id="emb-pend"> Solo los que falta responder</label></div>
       <div class="emb" id="emb-cols"></div>
@@ -364,6 +379,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
     <section id="vista-chats" role="tabpanel" hidden>
       <div class="panel chats">
         <div class="menu">
+          <div class="seg-chats" role="group" aria-label="Qué ver"><button type="button" data-chats-modo="mensajes">Mensajes</button><button type="button" data-chats-modo="comentarios">Comentarios</button></div>
           <input id="chats-buscar" type="search" placeholder="Buscar nombre o teléfono" aria-label="Buscar chat">
           <label class="nota" style="display:block;padding:0 6px 6px"><input type="checkbox" id="chats-pend"> Solo los que falta responder</label>
           <div id="chats-canales" style="padding:0 6px 8px;display:flex;flex-wrap:wrap;gap:5px"></div>
@@ -619,7 +635,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-22d';
+const VERSION_PORTAL = '2026-12-22e';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -830,7 +846,7 @@ function datosDemo() {
     { id: 12, paciente: 'Clínica Avendaño · Raúl Soto', telefono: '900000012', fecha: sumar(hoy, -3), hora: '11:00', duracion_min: 45, modalidad: 'Presencial', profesional: 'Lic. Vanessa Tello', tipo: 'Primera cita', servicio: 'Cita presencial', estado: 'Asistió', pago: 'Pendiente clínica', pagador: 'Clínica Avendaño', monto: 240, precio_lista: 240, descuento_pct: 0, recurrente: false, creado: sumar(hoy, -9) + ' 10:00', origen: 'Demo', medicion: null, notas: '' },
     { id: 13, paciente: 'Ana Salas', telefono: '987000103', fecha: sumar(hoy, 9), hora: '10:15', duracion_min: 45, modalidad: 'Presencial', profesional: 'Lic. Vanessa Tello', tipo: 'Paquete', servicio: 'Paquete Vane Tello presencial', estado: 'Por confirmar', pago: 'Paquete', monto: 0, paquete_id: 1, nro_paquete: 2, paquete_total: 4, recurrente: true, creado: sumar(hoy, -5) + ' 10:00', origen: 'Demo', medicion: null, notas: '' });
   citas.sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
-  return { hoy, citas, seguimiento: seg, plantillas, paquetes: [{ id: 1, paciente: 'Ana Salas', telefono: '987000103', servicio: 'Paquete Vane Tello presencial', total: 4, usadas: 2 }], bloqueos: [], conversaciones: [], embudo: { total: { 'Escribió por redes': 3, 'Conversando en WhatsApp': 2, 'Reserva provisional': 1, 'Cita agendada': 1 }, tarjetas: [['Ana Salas', 'Conversando en WhatsApp', 'WhatsApp', 'Agendar una cita', 1], ['Lucía Pérez', 'Escribió por redes', 'Instagram', 'Preguntar el precio', 0], ['Rosa Díaz', 'Escribió por redes', 'TikTok', null, 0], ['Carla Ruiz', 'Escribió por redes', 'Facebook', null, 1], ['Marta Gil', 'Conversando en WhatsApp', 'WhatsApp', 'Preguntar la modalidad', 0], ['Elena Ríos', 'Reserva provisional', 'Web', null, 0], ['Sofía Vela', 'Cita agendada', 'Instagram', null, 0]].map(([nombre, etapa, canal, interes, falta], i) => ({ lead_id: i + 1, nombre, etapa, canal, interes, falta: !!falta, ult: Math.floor(Date.now() / 1000) - i * 5400 })) }, chats: [{ lead_id: 1, canal: 'WhatsApp', etapa: 'Conversando en WhatsApp', nombre: 'Ana Salas', telefono: '987000103', ent: Math.floor(Date.now() / 1000) - 1800, sal: Math.floor(Date.now() / 1000) - 7200 }, { lead_id: 2, canal: 'Instagram', etapa: 'Escribió por redes', nombre: 'Lucía Pérez', telefono: '987000104', ent: Math.floor(Date.now() / 1000) - 90000, sal: Math.floor(Date.now() / 1000) - 86000 }], pacientes: nombres.map((n, i) => ({ id: i + 1, nombre: n, telefono: '98700010' + i, recurrente: i % 2 === 0 })),
+  return { hoy, citas, seguimiento: seg, plantillas, paquetes: [{ id: 1, paciente: 'Ana Salas', telefono: '987000103', servicio: 'Paquete Vane Tello presencial', total: 4, usadas: 2 }], bloqueos: [], conversaciones: [], venta: { comentaron: 24, escribieron: 60, nuevas: 9, nuevas_web: 3, pagaron: 6 }, comentarios: [['Rosa Díaz', 'Instagram', '¿Cuánto cuesta la consulta?', true], ['Carla Ruiz', 'Instagram', '¿Qué marca de omega recomiendas?', false], ['Marta Gil', 'TikTok', '👏👏', false]].map(([nombre, canal, texto, pide], i) => ({ lead_id: 90 + i, talk_id: 900 + i, nombre, canal, texto, pide, sal: 0, ent: Math.floor(Date.now() / 1000) - (i + 1) * 7000 })), embudo: { total: { 'Escribió por redes': 3, 'Conversando en WhatsApp': 2, 'Reserva provisional': 1, 'Cita agendada': 1 }, tarjetas: [['Ana Salas', 'Conversando en WhatsApp', 'WhatsApp', 'Agendar una cita', 1], ['Lucía Pérez', 'Escribió por redes', 'Instagram', 'Preguntar el precio', 0], ['Rosa Díaz', 'Escribió por redes', 'TikTok', null, 0], ['Carla Ruiz', 'Escribió por redes', 'Facebook', null, 1], ['Marta Gil', 'Conversando en WhatsApp', 'WhatsApp', 'Preguntar la modalidad', 0], ['Elena Ríos', 'Reserva provisional', 'Web', null, 0], ['Sofía Vela', 'Cita agendada', 'Instagram', null, 0]].map(([nombre, etapa, canal, interes, falta], i) => ({ lead_id: i + 1, nombre, etapa, canal, interes, falta: !!falta, ult: Math.floor(Date.now() / 1000) - i * 5400 })) }, chats: [{ lead_id: 1, canal: 'WhatsApp', etapa: 'Conversando en WhatsApp', nombre: 'Ana Salas', telefono: '987000103', ent: Math.floor(Date.now() / 1000) - 1800, sal: Math.floor(Date.now() / 1000) - 7200 }, { lead_id: 2, canal: 'Instagram', etapa: 'Escribió por redes', nombre: 'Lucía Pérez', telefono: '987000104', ent: Math.floor(Date.now() / 1000) - 90000, sal: Math.floor(Date.now() / 1000) - 86000 }], pacientes: nombres.map((n, i) => ({ id: i + 1, nombre: n, telefono: '98700010' + i, recurrente: i % 2 === 0 })),
     sin_proxima: [citas[0], citas[8]], no_asistio: [citas[1]], sin_marcar: [citas[2]],
     operados: [{ id: 1, paciente: 'Carmen Vega', telefono: '987000111', fecha: sumar(hoy, -182), procedimiento: 'GTM', hito: '6m', fecha_hito: sumar(hoy, 1), avisado: null }],
     por_cerrar: [{ lead_id: 1, nombre: 'Andrea Flores', etapa: 'Llenó el formulario', desde: sumar(hoy, -2), servicio: null }] };
@@ -1502,11 +1518,23 @@ const hace = t => { const d = new Date(t * 1000 - 5 * 36e5).toISOString(); retur
 const chatsPorResponder = () => (D.chats || []).filter(c => c.ent > c.sal && c.ent > Date.now() / 1000 - 14 * 86400);
 // 22-dic: canal (Instagram, TikTok, Facebook, WhatsApp, Web) y etapa de Kommo en Chats, con filtro por canal.
 const badgeCanal = c => c ? `<span class="canal canal-${esc(String(c).split(' ')[0])}">${esc(c)}</span>` : '';
-const CHF = { canal: '' };
+const CHF = { canal: '', modo: 'mensajes' };
+// 22-dic: los comentarios públicos van aparte. Arriba, los que piden cita, precio o información y nadie contestó.
+const comentariosPiden = () => (D.comentarios || []).filter(c => c.pide && c.ent > c.sal);
+function pintarComentarios(q, pend) {
+  const lista = (D.comentarios || []).filter(c => (!CHF.canal || c.canal === CHF.canal) && (!pend || c.ent > c.sal) && (!q || sinTildes([c.nombre, c.texto].join(' ')).includes(q)));
+  const item = c => `<button type="button" class="item" aria-current="${c.talk_id == CH.comentario}" data-chat-ir="${c.lead_id}" data-comentario="${c.talk_id || ''}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}<span class="cm">${esc(c.texto || 'Ábrelo para leerlo')}</span><small>${badgeCanal(c.canal)} ${hace(c.ent)}</small></span>${c.pide && c.ent > c.sal ? '<b title="Falta responder">●</b>' : ''}</button>`;
+  const a = lista.filter(c => c.pide && c.ent > c.sal), b = lista.filter(c => !(c.pide && c.ent > c.sal));
+  $('#chats-lista').innerHTML = (a.length ? `<p class="grupo">Piden cita, precio o información</p>${a.map(item).join('')}` : '') + (b.length ? `<p class="grupo">Otros comentarios</p>${b.map(item).join('')}` : '') || '<p class="nota" style="padding:8px">No hay comentarios con ese filtro.</p>';
+}
 function pintarChats() {
   const q = sinTildes($('#chats-buscar').value.trim()), pend = $('#chats-pend').checked;
-  const canales = [...new Set((D.chats || []).map(c => c.canal).filter(Boolean))].sort();
+  const com = CHF.modo === 'comentarios', nm = chatsPorResponder().length, nc = comentariosPiden().length;
+  document.querySelectorAll('[data-chats-modo]').forEach(b => { const c = b.dataset.chatsModo === 'comentarios'; b.setAttribute('aria-pressed', c === com); b.innerHTML = (c ? 'Comentarios' : 'Mensajes') + ((c ? nc : nm) ? `<b>${c ? nc : nm}</b>` : ''); });
+  const canales = [...new Set(((com ? D.comentarios : D.chats) || []).map(c => c.canal).filter(Boolean))].sort();
+  if (CHF.canal && !canales.includes(CHF.canal)) CHF.canal = '';
   $('#chats-canales').innerHTML = ['', ...canales].map(c => `<button type="button" class="chip" data-chats-canal="${esc(c)}" aria-pressed="${CHF.canal === c}">${c ? esc(c) : 'Todos'}</button>`).join('');
+  if (com) return pintarComentarios(q, pend);
   const lista = (D.chats || []).filter(c => (!CHF.canal || c.canal === CHF.canal) && (!pend || c.ent > c.sal) && (!q || sinTildes([c.nombre, c.telefono].join(' ')).includes(q)));
   $('#chats-lista').innerHTML = lista.map(c => `<button type="button" class="item" aria-current="${c.lead_id == CH.lead}" data-chat-ir="${c.lead_id}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}<small>${c.ent > c.sal ? 'Escribió' : 'Respondimos'} · ${hace(Math.max(c.ent, c.sal))}</small><small style="margin-top:3px">${badgeCanal(c.canal)} ${esc(c.etapa || '')}</small></span>${c.ent > c.sal ? '<b title="Falta responder">●</b>' : ''}</button>`).join('')
     || '<p class="nota" style="padding:8px">No hay chats con ese filtro.</p>';
@@ -1519,21 +1547,24 @@ function pintarMensajes(caja, mensajes) {
 }
 // 21-dic: pasadas 24 h la API no deja enviar; desde la app de WhatsApp sí. Teléfono del chat, de su cita o de su ficha.
 const telDeLead = l => { const x = [...(D.chats || []), ...D.citas, ...D.pacientes].find(c => c.telefono && leadDe(c) === Number(l)); return x ? x.telefono : ''; };
-async function abrirChat(lead, nombre) {
+async function abrirChat(lead, nombre, comentario) {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   const fila = (D.chats || []).find(c => c.lead_id == lead) || (D.embudo?.tarjetas || []).find(c => c.lead_id == lead);
-  Object.assign(CH, { lead: Number(lead), talk: null, nombre: fila?.nombre || nombre || 'Paciente' });
+  const com = comentario ? (D.comentarios || []).find(c => c.talk_id == comentario) : null;
+  Object.assign(CH, { lead: Number(lead), talk: null, comentario: comentario || null, nombre: fila?.nombre || nombre || 'Paciente' });
+  CHF.modo = com ? 'comentarios' : 'mensajes';
   vista = 'chats'; pintar(); scrollTo(0, 0);
-  $('#chat-cab').innerHTML = `<h2 style="margin:0">${esc(CH.nombre)}</h2>${fila?.telefono ? `<span class="nota">${esc(fmtTel(fila.telefono))}</span>` : ''}${fila?.canal || fila?.etapa ? `<p class="nota" style="margin:4px 0 0">${badgeCanal(fila.canal)} ${esc(fila.etapa || '')}</p>` : ''}`;
+  $('#chat-cab').innerHTML = `<h2 style="margin:0">${esc(CH.nombre)}</h2>${fila?.telefono ? `<span class="nota">${esc(fmtTel(fila.telefono))}</span>` : ''}${fila?.canal || fila?.etapa ? `<p class="nota" style="margin:4px 0 0">${badgeCanal(com ? com.canal : fila.canal)} ${esc(com ? 'Comentario público' : fila.etapa || '')}</p>` : ''}<div id="chat-aviso"></div>`;
+  const publico = si => { $('#chat-form').hidden = si; $('#chat-aviso').innerHTML = si ? '<p class="aviso-com"><b>Es un comentario público.</b> Contéstale desde la publicación o escríbele por privado en la app de la red. Desde aquí no se responde, para no publicar algo sin querer.</p>' : ''; };
   const caja = $('#chat-msgs'); caja.hidden = false; caja.textContent = 'Trayendo los mensajes…';
-  $('#chat-form').hidden = false; $('#chat-error').hidden = true;
+  publico(!!com); $('#chat-error').hidden = true;
   if (DEMO) { CH.mensajes = [{ t: Date.now() / 1000 - 7200, de: 'equipo', quien: 'Sheilla', texto: 'Hola, ¿te ayudo a reservar tu cita?' }, { t: Date.now() / 1000 - 1800, de: 'paciente', texto: '¿Tienen horario el sábado?' }]; pintarMensajes(caja, CH.mensajes); return; }
   try {
     const r = await fetch(N8N + 'chat-vt', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout?.(90000), headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ clave, lead_id: CH.lead }) });
     const j = await r.json().catch(() => ({}));
     if (CH.lead !== Number(lead)) return;  // eligió otro chat mientras cargaba
     if (!r.ok || !j.ok) { caja.textContent = j.motivo || 'No se pudieron traer los mensajes. Intenta en un minuto.'; return; }
-    CH.talk = j.talk_id || null; CH.mensajes = j.mensajes; pintarMensajes(caja, j.mensajes);
+    CH.talk = j.talk_id || null; publico((D.comentarios || []).some(c => c.talk_id == CH.talk)); CH.mensajes = j.mensajes; pintarMensajes(caja, j.mensajes);
     // 18-dic: la lista toma la hora real del último mensaje (Sheilla pudo contestar desde su celular).
     if (fila) { const auto = /^(hola!! te saluda sheilla novoa|gracias por tu mensaje\. en este momento estoy fuera)/i;
       const m = f => Math.max(0, ...j.mensajes.filter(f).map(x => Number(x.t) || 0));
@@ -1542,6 +1573,7 @@ async function abrirChat(lead, nombre) {
 }
 $('#chats-buscar').addEventListener('input', pintarChats);
 $('#chats-pend').addEventListener('change', pintarChats);
+document.querySelector('.seg-chats').addEventListener('click', e => { const b = e.target.closest('[data-chats-modo]'); if (b) { CHF.modo = b.dataset.chatsModo; pintar(); } });
 $('#chats-canales').addEventListener('click', e => { const b = e.target.closest('[data-chats-canal]'); if (b) { CHF.canal = b.dataset.chatsCanal; pintarChats(); } });
 $('#chat-form').addEventListener('submit', async e => {
   e.preventDefault();
@@ -1563,11 +1595,13 @@ $('#chat-form').addEventListener('submit', async e => {
 $('#chat-texto').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('#chat-form').requestSubmit(); });
 
 // ---------- 22-dic: Embudo (etapas de Kommo en tarjetas, con canal). Datos: vt_embudo() en citas-datos-vt.
-const ETAPAS = [['Escribió por redes', '#9AA0A6'], ['Conversando en WhatsApp', '#187A43'], ['Llenó el formulario', '#7A5F00'], ['En seguimiento', '#1D5FA8'],
+const ETAPAS = [['Comentó en redes', '#C9CBC0'], ['Escribió por redes', '#9AA0A6'], ['Conversando en WhatsApp', '#187A43'], ['Llenó el formulario', '#7A5F00'], ['En seguimiento', '#1D5FA8'],
   ['Quiere retomar', '#6B6C62'], ['Reserva provisional', '#B8480F'], ['Pago pendiente', '#B42318'], ['Cita agendada', '#617618'], ['Perdido', '#C9CBC0']];
 const EMB = { canal: '' };
 function pintarEmbudo() {
   const E = D.embudo || { total: {}, tarjetas: [] }, txt = sinTildes($('#emb-buscar').value), pend = $('#emb-pend').checked;
+  const V = D.venta;
+  $('#emb-venta').innerHTML = V ? [[V.comentaron, 'comentaron'], [V.escribieron, 'escribieron por privado'], [V.nuevas, `pacientes nuevas con cita (${V.nuevas_web} por la web)`], [V.pagaron, 'de ellas ya pagaron']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('') + '<p class="nota" style="align-self:center;margin:0">Últimos 30 días</p>' : '';
   const canales = [...new Set(E.tarjetas.map(t => t.canal).filter(Boolean))].sort();
   $('#emb-canales').innerHTML = ['', ...canales].map(c => `<button type="button" class="chip" data-emb-canal="${esc(c)}" aria-pressed="${EMB.canal === c}">${c ? esc(c) : 'Todos'}</button>`).join(' ');
   const ok = t => (!EMB.canal || t.canal === EMB.canal) && (!pend || t.falta) && (!txt || sinTildes(t.nombre || '').includes(txt));
@@ -1592,7 +1626,7 @@ function pintar() {
   const urgentes = seccionesHoy().filter(s => s.urge).reduce((n, s) => n + s.items.length, 0);
   document.querySelectorAll('button.tab').forEach(t => {
     t.setAttribute('aria-selected', t.dataset.vista === vista);
-    const n = { hoy: urgentes, seguimiento: segHoy, chats: chatsPorResponder().length }[t.dataset.vista];
+    const n = { hoy: urgentes, seguimiento: segHoy, chats: chatsPorResponder().length + comentariosPiden().length }[t.dataset.vista];
     t.innerHTML = { hoy: 'Tareas', chats: 'Chats', embudo: 'Embudo', agenda: 'Calendario', seguimiento: 'Seguimiento', cobros: 'Cobros' }[t.dataset.vista] + (n ? `<b>${n}</b>` : '');
   });
   ({ hoy: pintarHoy, chats: pintarChats, embudo: pintarEmbudo, agenda: pintarAgenda, seguimiento: pintarSeguimiento, cobros: pintarCobros })[vista]();
@@ -1983,7 +2017,7 @@ document.addEventListener('click', async e => {
     return accion(ed, { accion: 'editar', id: Number(ed.dataset.editar), ...campos },
       campos.estado ? 'Marcada: ' + campos.estado : campos.pago ? 'Pago: ' + campos.pago : campos.contacto_estado === 'No respondió' ? 'Listo: sale de las listas por 30 días.' : 'Anotado: ya se le escribió hoy.');
   }
-  const ci = t.closest('[data-chat-ir]'); if (ci) { abrirChat(ci.dataset.chatIr, ci.dataset.nombre); return; }
+  const ci = t.closest('[data-chat-ir]'); if (ci) { abrirChat(ci.dataset.chatIr, ci.dataset.nombre, ci.dataset.comentario); return; }
   const bo = t.closest('[data-borrar]');
   if (bo) {
     const c = buscarCita(bo.dataset.borrar);
