@@ -6,6 +6,30 @@
 <link rel="icon" href="brand/VT-Verde.png">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
+/* 22-dic: Embudo en tarjetas */
+.emb-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.emb-filtros input[type=search]{max-width:220px}
+.chip{border:1px solid var(--b);background:#fff;border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--vo);border-color:var(--vo);color:#fff}
+.emb{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
+.emb-col{flex:0 0 228px;background:var(--l);border-radius:12px;padding:8px}
+.emb-col h3{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;margin:2px 4px 8px}
+.emb-col h3 b{background:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
+.emb-col h3 i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;font-style:normal}
+.emb-cards{display:flex;flex-direction:column;gap:7px;max-height:66vh;overflow-y:auto}
+.emb-card{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--b);border-radius:10px;padding:8px 9px;cursor:pointer;font:inherit;color:var(--t)}
+.emb-card:hover{border-color:var(--v)}
+.emb-card .q{display:flex;gap:7px;align-items:center;font-weight:600;font-size:13.5px}
+.emb-card .q span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.emb-card .q .av{flex:0 0 24px;height:24px;border-radius:50%;background:var(--vp);color:var(--vo);font-size:10.5px;display:grid;place-items:center}
+.emb-card .d{font-size:12px;color:var(--s);margin:3px 0 5px 31px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emb-card .p{display:flex;justify-content:space-between;align-items:center;margin-left:31px;font-size:11.5px;color:var(--s)}
+.canal{border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600}
+.canal-WhatsApp{background:#E3F4EA;color:var(--wa)}.canal-Instagram{background:#FCE7F1;color:#A3195B}
+.canal-TikTok{background:#ECECEC;color:#222}.canal-Facebook{background:var(--azp);color:var(--az)}
+.canal-Web{background:var(--ap);color:var(--a)}.canal-Otro,.canal-Referido{background:var(--vp);color:var(--vo)}
+.emb-card .rojo{color:var(--r);font-weight:700}
+.emb-mas{font-size:12px;color:var(--s);text-align:center;margin:4px}
 :root{--v:#9BB937;--vo:#617618;--vp:#EEF4DE;--p:#F6F7F2;--t:#2F302A;--s:#6B6C62;--b:#E3E6D8;--l:#EEF0E8;
   --n:#B8480F;--np:#FDEEE3;--a:#7A5F00;--ap:#FBF4D9;--r:#B42318;--rp:#FDECEA;--az:#1D5FA8;--azp:#E8F0FA;--wa:#187A43}
 *{box-sizing:border-box}
@@ -295,6 +319,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
     <nav class="tabs" role="tablist" aria-label="Secciones">
       <button class="tab" role="tab" data-vista="hoy">Tareas</button>
       <button class="tab" role="tab" data-vista="chats">Chats</button>
+      <button class="tab" role="tab" data-vista="embudo">Embudo</button>
       <button class="tab" role="tab" data-vista="agenda">Calendario</button>
       <button class="tab" role="tab" data-vista="cobros">Cobros</button>
     </nav>
@@ -327,6 +352,13 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
         <div><label class="nota" style="display:block;padding:12px">Citas por confirmar y por pagar: <select id="confirmaciones-periodo" class="cargo"><option value="mes">Este mes</option><option value="semana">Próximos 7 días</option></select></label>
         <div class="nota" style="padding:0 12px 12px"><label>Orden <select id="tareas-orden"><option value="proximas">Fecha de cita: de menor a mayor</option><option value="recientes">Fecha de cita: de mayor a menor</option></select></label> <input id="tareas-buscar" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente en tareas"></div><div class="lista" id="hoy-lista"></div></div>
       </div>
+    </section>
+
+    <section id="vista-embudo" role="tabpanel" hidden>
+      <div class="titular"><h1>Embudo</h1><p class="nota">Personas que escribieron en los últimos 60 días, por etapa de Kommo. Toca una tarjeta para abrir su chat.</p></div>
+      <div class="emb-filtros"><input id="emb-buscar" type="search" placeholder="Buscar nombre" aria-label="Buscar en el embudo"><span id="emb-canales"></span>
+        <label class="nota"><input type="checkbox" id="emb-pend"> Solo los que falta responder</label></div>
+      <div class="emb" id="emb-cols"></div>
     </section>
 
     <section id="vista-chats" role="tabpanel" hidden>
@@ -586,7 +618,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-21d';
+const VERSION_PORTAL = '2026-12-22a';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -797,7 +829,7 @@ function datosDemo() {
     { id: 12, paciente: 'Clínica Avendaño · Raúl Soto', telefono: '900000012', fecha: sumar(hoy, -3), hora: '11:00', duracion_min: 45, modalidad: 'Presencial', profesional: 'Lic. Vanessa Tello', tipo: 'Primera cita', servicio: 'Cita presencial', estado: 'Asistió', pago: 'Pendiente clínica', pagador: 'Clínica Avendaño', monto: 240, precio_lista: 240, descuento_pct: 0, recurrente: false, creado: sumar(hoy, -9) + ' 10:00', origen: 'Demo', medicion: null, notas: '' },
     { id: 13, paciente: 'Ana Salas', telefono: '987000103', fecha: sumar(hoy, 9), hora: '10:15', duracion_min: 45, modalidad: 'Presencial', profesional: 'Lic. Vanessa Tello', tipo: 'Paquete', servicio: 'Paquete Vane Tello presencial', estado: 'Por confirmar', pago: 'Paquete', monto: 0, paquete_id: 1, nro_paquete: 2, paquete_total: 4, recurrente: true, creado: sumar(hoy, -5) + ' 10:00', origen: 'Demo', medicion: null, notas: '' });
   citas.sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
-  return { hoy, citas, seguimiento: seg, plantillas, paquetes: [{ id: 1, paciente: 'Ana Salas', telefono: '987000103', servicio: 'Paquete Vane Tello presencial', total: 4, usadas: 2 }], bloqueos: [], conversaciones: [], chats: [{ lead_id: 1, nombre: 'Ana Salas', telefono: '987000103', ent: Math.floor(Date.now() / 1000) - 1800, sal: Math.floor(Date.now() / 1000) - 7200 }, { lead_id: 2, nombre: 'Lucía Pérez', telefono: '987000104', ent: Math.floor(Date.now() / 1000) - 90000, sal: Math.floor(Date.now() / 1000) - 86000 }], pacientes: nombres.map((n, i) => ({ id: i + 1, nombre: n, telefono: '98700010' + i, recurrente: i % 2 === 0 })),
+  return { hoy, citas, seguimiento: seg, plantillas, paquetes: [{ id: 1, paciente: 'Ana Salas', telefono: '987000103', servicio: 'Paquete Vane Tello presencial', total: 4, usadas: 2 }], bloqueos: [], conversaciones: [], embudo: { total: { 'Escribió por redes': 3, 'Conversando en WhatsApp': 2, 'Reserva provisional': 1, 'Cita agendada': 1 }, tarjetas: [['Ana Salas', 'Conversando en WhatsApp', 'WhatsApp', 'Agendar una cita', 1], ['Lucía Pérez', 'Escribió por redes', 'Instagram', 'Preguntar el precio', 0], ['Rosa Díaz', 'Escribió por redes', 'TikTok', null, 0], ['Carla Ruiz', 'Escribió por redes', 'Facebook', null, 1], ['Marta Gil', 'Conversando en WhatsApp', 'WhatsApp', 'Preguntar la modalidad', 0], ['Elena Ríos', 'Reserva provisional', 'Web', null, 0], ['Sofía Vela', 'Cita agendada', 'Instagram', null, 0]].map(([nombre, etapa, canal, interes, falta], i) => ({ lead_id: i + 1, nombre, etapa, canal, interes, falta: !!falta, ult: Math.floor(Date.now() / 1000) - i * 5400 })) }, chats: [{ lead_id: 1, nombre: 'Ana Salas', telefono: '987000103', ent: Math.floor(Date.now() / 1000) - 1800, sal: Math.floor(Date.now() / 1000) - 7200 }, { lead_id: 2, nombre: 'Lucía Pérez', telefono: '987000104', ent: Math.floor(Date.now() / 1000) - 90000, sal: Math.floor(Date.now() / 1000) - 86000 }], pacientes: nombres.map((n, i) => ({ id: i + 1, nombre: n, telefono: '98700010' + i, recurrente: i % 2 === 0 })),
     sin_proxima: [citas[0], citas[8]], no_asistio: [citas[1]], sin_marcar: [citas[2]],
     operados: [{ id: 1, paciente: 'Carmen Vega', telefono: '987000111', fecha: sumar(hoy, -182), procedimiento: 'GTM', hito: '6m', fecha_hito: sumar(hoy, 1), avisado: null }],
     por_cerrar: [{ lead_id: 1, nombre: 'Andrea Flores', etapa: 'Llenó el formulario', desde: sumar(hoy, -2), servicio: null }] };
@@ -1523,16 +1555,40 @@ $('#chat-form').addEventListener('submit', async e => {
 });
 $('#chat-texto').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('#chat-form').requestSubmit(); });
 
+// ---------- 22-dic: Embudo (etapas de Kommo en tarjetas, con canal). Datos: vt_embudo() en citas-datos-vt.
+const ETAPAS = [['Escribió por redes', '#9AA0A6'], ['Conversando en WhatsApp', '#187A43'], ['Llenó el formulario', '#7A5F00'], ['En seguimiento', '#1D5FA8'],
+  ['Quiere retomar', '#6B6C62'], ['Reserva provisional', '#B8480F'], ['Pago pendiente', '#B42318'], ['Cita agendada', '#617618'], ['Perdido', '#C9CBC0']];
+const EMB = { canal: '' };
+function pintarEmbudo() {
+  const E = D.embudo || { total: {}, tarjetas: [] }, txt = sinTildes($('#emb-buscar').value), pend = $('#emb-pend').checked;
+  const canales = [...new Set(E.tarjetas.map(t => t.canal).filter(Boolean))].sort();
+  $('#emb-canales').innerHTML = ['', ...canales].map(c => `<button type="button" class="chip" data-emb-canal="${esc(c)}" aria-pressed="${EMB.canal === c}">${c ? esc(c) : 'Todos'}</button>`).join(' ');
+  const ok = t => (!EMB.canal || t.canal === EMB.canal) && (!pend || t.falta) && (!txt || sinTildes(t.nombre || '').includes(txt));
+  const ini = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+  $('#emb-cols').innerHTML = ETAPAS.map(([et, color]) => {
+    const todas = E.tarjetas.filter(t => t.etapa === et), v = todas.filter(ok), tot = E.total[et] || 0;
+    return `<div class="emb-col"><h3><span><i style="background:${color}"></i>${esc(et)}</span><b>${EMB.canal || pend || txt ? v.length : tot}</b></h3><div class="emb-cards">`
+      + v.map(t => `<button type="button" class="emb-card" data-chat-ir="${t.lead_id}" data-nombre="${esc(t.nombre || '')}"><div class="q"><span class="av">${esc(ini(t.nombre))}</span><span>${esc(t.nombre || 'Sin nombre')}</span>${t.falta ? '<b class="rojo" title="Falta responder">●</b>' : ''}</div>`
+        + `<div class="d">${t.cita ? 'Cita ' + esc(t.cita) + (t.pago ? ' · ' + esc(t.pago) : '') : esc(t.interes || '—')}</div>`
+        + `<div class="p">${t.canal ? `<span class="canal canal-${esc(String(t.canal).split(' ')[0])}">${esc(t.canal)}</span>` : '<span></span>'}<span>${hace(t.ult)}</span></div></button>`).join('')
+      + (!EMB.canal && !pend && !txt && tot > todas.length ? `<p class="emb-mas">Se muestran las ${todas.length} más recientes de ${tot}</p>` : '')
+      + (v.length ? '' : '<p class="emb-mas">—</p>') + '</div></div>';
+  }).join('');
+}
+$('#emb-buscar').addEventListener('input', () => pintarEmbudo());
+$('#emb-pend').addEventListener('change', () => pintarEmbudo());
+$('#emb-canales').addEventListener('click', e => { const b = e.target.closest('[data-emb-canal]'); if (b) { EMB.canal = b.dataset.embCanal; pintarEmbudo(); } });
+
 function pintar() {
-  for (const v of ['hoy', 'chats', 'agenda', 'seguimiento', 'cobros']) $('#vista-' + v).hidden = vista !== v;
+  for (const v of ['hoy', 'chats', 'embudo', 'agenda', 'seguimiento', 'cobros']) $('#vista-' + v).hidden = vista !== v;
   const segHoy = D.seguimiento.filter(x => x.estado === 'Activo' && tocaHoy(x)).length + D.operados.filter(o => !o.avisado).length;
   const urgentes = seccionesHoy().filter(s => s.urge).reduce((n, s) => n + s.items.length, 0);
   document.querySelectorAll('button.tab').forEach(t => {
     t.setAttribute('aria-selected', t.dataset.vista === vista);
     const n = { hoy: urgentes, seguimiento: segHoy, chats: chatsPorResponder().length }[t.dataset.vista];
-    t.innerHTML = { hoy: 'Tareas', chats: 'Chats', agenda: 'Calendario', seguimiento: 'Seguimiento', cobros: 'Cobros' }[t.dataset.vista] + (n ? `<b>${n}</b>` : '');
+    t.innerHTML = { hoy: 'Tareas', chats: 'Chats', embudo: 'Embudo', agenda: 'Calendario', seguimiento: 'Seguimiento', cobros: 'Cobros' }[t.dataset.vista] + (n ? `<b>${n}</b>` : '');
   });
-  ({ hoy: pintarHoy, chats: pintarChats, agenda: pintarAgenda, seguimiento: pintarSeguimiento, cobros: pintarCobros })[vista]();
+  ({ hoy: pintarHoy, chats: pintarChats, embudo: pintarEmbudo, agenda: pintarAgenda, seguimiento: pintarSeguimiento, cobros: pintarCobros })[vista]();
 }
 
 // ---------- datos de paciente y excepciones de agenda
