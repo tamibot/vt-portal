@@ -366,6 +366,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
         <div class="menu">
           <input id="chats-buscar" type="search" placeholder="Buscar nombre o teléfono" aria-label="Buscar chat">
           <label class="nota" style="display:block;padding:0 6px 6px"><input type="checkbox" id="chats-pend"> Solo los que falta responder</label>
+          <div id="chats-canales" style="padding:0 6px 8px;display:flex;flex-wrap:wrap;gap:5px"></div>
           <div id="chats-lista"></div>
         </div>
         <div class="lista chat-conv">
@@ -618,7 +619,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-22a';
+const VERSION_PORTAL = '2026-12-22b';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -829,7 +830,7 @@ function datosDemo() {
     { id: 12, paciente: 'Clínica Avendaño · Raúl Soto', telefono: '900000012', fecha: sumar(hoy, -3), hora: '11:00', duracion_min: 45, modalidad: 'Presencial', profesional: 'Lic. Vanessa Tello', tipo: 'Primera cita', servicio: 'Cita presencial', estado: 'Asistió', pago: 'Pendiente clínica', pagador: 'Clínica Avendaño', monto: 240, precio_lista: 240, descuento_pct: 0, recurrente: false, creado: sumar(hoy, -9) + ' 10:00', origen: 'Demo', medicion: null, notas: '' },
     { id: 13, paciente: 'Ana Salas', telefono: '987000103', fecha: sumar(hoy, 9), hora: '10:15', duracion_min: 45, modalidad: 'Presencial', profesional: 'Lic. Vanessa Tello', tipo: 'Paquete', servicio: 'Paquete Vane Tello presencial', estado: 'Por confirmar', pago: 'Paquete', monto: 0, paquete_id: 1, nro_paquete: 2, paquete_total: 4, recurrente: true, creado: sumar(hoy, -5) + ' 10:00', origen: 'Demo', medicion: null, notas: '' });
   citas.sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
-  return { hoy, citas, seguimiento: seg, plantillas, paquetes: [{ id: 1, paciente: 'Ana Salas', telefono: '987000103', servicio: 'Paquete Vane Tello presencial', total: 4, usadas: 2 }], bloqueos: [], conversaciones: [], embudo: { total: { 'Escribió por redes': 3, 'Conversando en WhatsApp': 2, 'Reserva provisional': 1, 'Cita agendada': 1 }, tarjetas: [['Ana Salas', 'Conversando en WhatsApp', 'WhatsApp', 'Agendar una cita', 1], ['Lucía Pérez', 'Escribió por redes', 'Instagram', 'Preguntar el precio', 0], ['Rosa Díaz', 'Escribió por redes', 'TikTok', null, 0], ['Carla Ruiz', 'Escribió por redes', 'Facebook', null, 1], ['Marta Gil', 'Conversando en WhatsApp', 'WhatsApp', 'Preguntar la modalidad', 0], ['Elena Ríos', 'Reserva provisional', 'Web', null, 0], ['Sofía Vela', 'Cita agendada', 'Instagram', null, 0]].map(([nombre, etapa, canal, interes, falta], i) => ({ lead_id: i + 1, nombre, etapa, canal, interes, falta: !!falta, ult: Math.floor(Date.now() / 1000) - i * 5400 })) }, chats: [{ lead_id: 1, nombre: 'Ana Salas', telefono: '987000103', ent: Math.floor(Date.now() / 1000) - 1800, sal: Math.floor(Date.now() / 1000) - 7200 }, { lead_id: 2, nombre: 'Lucía Pérez', telefono: '987000104', ent: Math.floor(Date.now() / 1000) - 90000, sal: Math.floor(Date.now() / 1000) - 86000 }], pacientes: nombres.map((n, i) => ({ id: i + 1, nombre: n, telefono: '98700010' + i, recurrente: i % 2 === 0 })),
+  return { hoy, citas, seguimiento: seg, plantillas, paquetes: [{ id: 1, paciente: 'Ana Salas', telefono: '987000103', servicio: 'Paquete Vane Tello presencial', total: 4, usadas: 2 }], bloqueos: [], conversaciones: [], embudo: { total: { 'Escribió por redes': 3, 'Conversando en WhatsApp': 2, 'Reserva provisional': 1, 'Cita agendada': 1 }, tarjetas: [['Ana Salas', 'Conversando en WhatsApp', 'WhatsApp', 'Agendar una cita', 1], ['Lucía Pérez', 'Escribió por redes', 'Instagram', 'Preguntar el precio', 0], ['Rosa Díaz', 'Escribió por redes', 'TikTok', null, 0], ['Carla Ruiz', 'Escribió por redes', 'Facebook', null, 1], ['Marta Gil', 'Conversando en WhatsApp', 'WhatsApp', 'Preguntar la modalidad', 0], ['Elena Ríos', 'Reserva provisional', 'Web', null, 0], ['Sofía Vela', 'Cita agendada', 'Instagram', null, 0]].map(([nombre, etapa, canal, interes, falta], i) => ({ lead_id: i + 1, nombre, etapa, canal, interes, falta: !!falta, ult: Math.floor(Date.now() / 1000) - i * 5400 })) }, chats: [{ lead_id: 1, canal: 'WhatsApp', etapa: 'Conversando en WhatsApp', nombre: 'Ana Salas', telefono: '987000103', ent: Math.floor(Date.now() / 1000) - 1800, sal: Math.floor(Date.now() / 1000) - 7200 }, { lead_id: 2, canal: 'Instagram', etapa: 'Escribió por redes', nombre: 'Lucía Pérez', telefono: '987000104', ent: Math.floor(Date.now() / 1000) - 90000, sal: Math.floor(Date.now() / 1000) - 86000 }], pacientes: nombres.map((n, i) => ({ id: i + 1, nombre: n, telefono: '98700010' + i, recurrente: i % 2 === 0 })),
     sin_proxima: [citas[0], citas[8]], no_asistio: [citas[1]], sin_marcar: [citas[2]],
     operados: [{ id: 1, paciente: 'Carmen Vega', telefono: '987000111', fecha: sumar(hoy, -182), procedimiento: 'GTM', hito: '6m', fecha_hito: sumar(hoy, 1), avisado: null }],
     por_cerrar: [{ lead_id: 1, nombre: 'Andrea Flores', etapa: 'Llenó el formulario', desde: sumar(hoy, -2), servicio: null }] };
@@ -1499,10 +1500,15 @@ function pintarCobros(soloLista) {
 const CH = { lead: null, talk: null, nombre: '' };
 const hace = t => { const d = new Date(t * 1000 - 5 * 36e5).toISOString(); return d.slice(0, 10) === D.hoy ? d.slice(11, 16) : fechaCorta(d.slice(0, 10)); };
 const chatsPorResponder = () => (D.chats || []).filter(c => c.ent > c.sal && c.ent > Date.now() / 1000 - 14 * 86400);
+// 22-dic: canal (Instagram, TikTok, Facebook, WhatsApp, Web) y etapa de Kommo en Chats, con filtro por canal.
+const badgeCanal = c => c ? `<span class="canal canal-${esc(String(c).split(' ')[0])}">${esc(c)}</span>` : '';
+const CHF = { canal: '' };
 function pintarChats() {
   const q = sinTildes($('#chats-buscar').value.trim()), pend = $('#chats-pend').checked;
-  const lista = (D.chats || []).filter(c => (!pend || c.ent > c.sal) && (!q || sinTildes([c.nombre, c.telefono].join(' ')).includes(q)));
-  $('#chats-lista').innerHTML = lista.map(c => `<button type="button" class="item" aria-current="${c.lead_id == CH.lead}" data-chat-ir="${c.lead_id}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}<small>${c.ent > c.sal ? 'Escribió' : 'Respondimos'} · ${hace(Math.max(c.ent, c.sal))}</small></span>${c.ent > c.sal ? '<b title="Falta responder">●</b>' : ''}</button>`).join('')
+  const canales = [...new Set((D.chats || []).map(c => c.canal).filter(Boolean))].sort();
+  $('#chats-canales').innerHTML = ['', ...canales].map(c => `<button type="button" class="chip" data-chats-canal="${esc(c)}" aria-pressed="${CHF.canal === c}">${c ? esc(c) : 'Todos'}</button>`).join('');
+  const lista = (D.chats || []).filter(c => (!CHF.canal || c.canal === CHF.canal) && (!pend || c.ent > c.sal) && (!q || sinTildes([c.nombre, c.telefono].join(' ')).includes(q)));
+  $('#chats-lista').innerHTML = lista.map(c => `<button type="button" class="item" aria-current="${c.lead_id == CH.lead}" data-chat-ir="${c.lead_id}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}<small>${c.ent > c.sal ? 'Escribió' : 'Respondimos'} · ${hace(Math.max(c.ent, c.sal))}</small><small style="margin-top:3px">${badgeCanal(c.canal)} ${esc(c.etapa || '')}</small></span>${c.ent > c.sal ? '<b title="Falta responder">●</b>' : ''}</button>`).join('')
     || '<p class="nota" style="padding:8px">No hay chats con ese filtro.</p>';
 }
 function pintarMensajes(caja, mensajes) {
@@ -1515,10 +1521,10 @@ function pintarMensajes(caja, mensajes) {
 const telDeLead = l => { const x = [...(D.chats || []), ...D.citas, ...D.pacientes].find(c => c.telefono && leadDe(c) === Number(l)); return x ? x.telefono : ''; };
 async function abrirChat(lead, nombre) {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  const fila = (D.chats || []).find(c => c.lead_id == lead);
+  const fila = (D.chats || []).find(c => c.lead_id == lead) || (D.embudo?.tarjetas || []).find(c => c.lead_id == lead);
   Object.assign(CH, { lead: Number(lead), talk: null, nombre: fila?.nombre || nombre || 'Paciente' });
   vista = 'chats'; pintar(); scrollTo(0, 0);
-  $('#chat-cab').innerHTML = `<h2 style="margin:0">${esc(CH.nombre)}</h2>${fila?.telefono ? `<span class="nota">${esc(fmtTel(fila.telefono))}</span>` : ''}`;
+  $('#chat-cab').innerHTML = `<h2 style="margin:0">${esc(CH.nombre)}</h2>${fila?.telefono ? `<span class="nota">${esc(fmtTel(fila.telefono))}</span>` : ''}${fila?.canal || fila?.etapa ? `<p class="nota" style="margin:4px 0 0">${badgeCanal(fila.canal)} ${esc(fila.etapa || '')}</p>` : ''}`;
   const caja = $('#chat-msgs'); caja.hidden = false; caja.textContent = 'Trayendo los mensajes…';
   $('#chat-form').hidden = false; $('#chat-error').hidden = true;
   if (DEMO) { CH.mensajes = [{ t: Date.now() / 1000 - 7200, de: 'equipo', quien: 'Sheilla', texto: 'Hola, ¿te ayudo a reservar tu cita?' }, { t: Date.now() / 1000 - 1800, de: 'paciente', texto: '¿Tienen horario el sábado?' }]; pintarMensajes(caja, CH.mensajes); return; }
@@ -1536,6 +1542,7 @@ async function abrirChat(lead, nombre) {
 }
 $('#chats-buscar').addEventListener('input', pintarChats);
 $('#chats-pend').addEventListener('change', pintarChats);
+$('#chats-canales').addEventListener('click', e => { const b = e.target.closest('[data-chats-canal]'); if (b) { CHF.canal = b.dataset.chatsCanal; pintarChats(); } });
 $('#chat-form').addEventListener('submit', async e => {
   e.preventDefault();
   const ta = $('#chat-texto'), texto = ta.value.trim(), er = $('#chat-error'), btn = e.submitter || $('#chat-form button'), lead = CH.lead;
