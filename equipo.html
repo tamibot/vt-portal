@@ -355,7 +355,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
     </section>
 
     <section id="vista-embudo" role="tabpanel" hidden>
-      <div class="titular"><h1>Embudo</h1><p class="nota">Personas que escribieron en los últimos 60 días, por etapa de Kommo. Toca una tarjeta para abrir su chat.</p></div>
+      <div class="titular"><h1>Embudo</h1><p class="nota">Personas que escribieron en los últimos 60 días, por etapa de Kommo. «Pago pendiente» y «Cita agendada» salen de las citas del portal. Toca una tarjeta para abrir su chat.</p></div>
       <div class="emb-filtros"><input id="emb-buscar" type="search" placeholder="Buscar nombre" aria-label="Buscar en el embudo"><span id="emb-canales"></span>
         <label class="nota"><input type="checkbox" id="emb-pend"> Solo los que falta responder</label></div>
       <div class="emb" id="emb-cols"></div>
@@ -619,7 +619,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-22b';
+const VERSION_PORTAL = '2026-12-22c';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
