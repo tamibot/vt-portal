@@ -374,7 +374,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
           <div class="chat" id="chat-msgs" hidden></div>
           <form id="chat-form" hidden><textarea id="chat-texto" placeholder="Escribe tu respuesta…" aria-label="Tu respuesta"></textarea><button class="btn pri" type="submit">Enviar</button></form>
           <p class="error" id="chat-error" hidden></p>
-          <p class="nota">Los mensajes nuevos aparecen en la lista en 1 a 2 minutos; el texto se lee de WhatsApp al abrir el chat y no se guarda en el portal.</p>
+          <p class="nota">Los mensajes nuevos aparecen en la lista en 1 a 2 minutos; el texto se lee al abrir el chat, sea de WhatsApp, Instagram, Facebook o TikTok, y no se guarda en el portal.</p>
         </div>
       </div>
     </section>
@@ -619,7 +619,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-22c';
+const VERSION_PORTAL = '2026-12-22d';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -1573,12 +1573,12 @@ function pintarEmbudo() {
   const ok = t => (!EMB.canal || t.canal === EMB.canal) && (!pend || t.falta) && (!txt || sinTildes(t.nombre || '').includes(txt));
   const ini = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
   $('#emb-cols').innerHTML = ETAPAS.map(([et, color]) => {
-    const todas = E.tarjetas.filter(t => t.etapa === et), v = todas.filter(ok), tot = E.total[et] || 0;
-    return `<div class="emb-col"><h3><span><i style="background:${color}"></i>${esc(et)}</span><b>${EMB.canal || pend || txt ? v.length : tot}</b></h3><div class="emb-cards">`
+    const todas = E.tarjetas.filter(t => t.etapa === et), v = todas.filter(ok), tot = (EMB.canal && E.por_canal ? E.por_canal[et]?.[EMB.canal] : E.total[et]) || 0;
+    return `<div class="emb-col"><h3><span><i style="background:${color}"></i>${esc(et)}</span><b>${pend || txt || (EMB.canal && !E.por_canal) ? v.length : tot}</b></h3><div class="emb-cards">`
       + v.map(t => `<button type="button" class="emb-card" data-chat-ir="${t.lead_id}" data-nombre="${esc(t.nombre || '')}"><div class="q"><span class="av">${esc(ini(t.nombre))}</span><span>${esc(t.nombre || 'Sin nombre')}</span>${t.falta ? '<b class="rojo" title="Falta responder">●</b>' : ''}</div>`
         + `<div class="d">${t.cita ? 'Cita ' + esc(t.cita) + (t.pago ? ' · ' + esc(t.pago) : '') : esc(t.interes || '—')}</div>`
         + `<div class="p">${t.canal ? `<span class="canal canal-${esc(String(t.canal).split(' ')[0])}">${esc(t.canal)}</span>` : '<span></span>'}<span>${hace(t.ult)}</span></div></button>`).join('')
-      + (!EMB.canal && !pend && !txt && tot > todas.length ? `<p class="emb-mas">Se muestran las ${todas.length} más recientes de ${tot}</p>` : '')
+      + (!pend && !txt && tot > v.length ? `<p class="emb-mas">Se muestran las ${v.length} más recientes de ${tot}</p>` : '')
       + (v.length ? '' : '<p class="emb-mas">—</p>') + '</div></div>';
   }).join('');
 }
