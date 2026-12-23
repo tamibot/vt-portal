@@ -677,7 +677,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-23g';
+const VERSION_PORTAL = '2026-12-23h';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -1530,10 +1530,16 @@ function ventasFiltradas() {
   return D.citas.filter(c => (!CB.estado ? !['Cancelada', 'Reprogramada'].includes(c.estado) : c.estado === CB.estado) && (!CB.servicio || c.servicio === CB.servicio) && c.fecha >= desde && (CB.hasta ? c.fecha <= CB.hasta : c.fecha < hasta) &&
     (!CB.pago || c.pago === CB.pago) && (!CB.modalidad || c.modalidad === CB.modalidad) && (!CB.prof || c.profesional === CB.prof));
 }
-// Ficha de la paciente de una cita: por teléfono y primer nombre, o por nombre exacto.
+// Ficha de la paciente de una cita: misma regla que informes.html (scripts/revisar-cuentas.cjs las compara). Primero la exacta; lo que le falte
+// se completa con otra ficha de la misma persona: igual teléfono y primer nombre, o igual nombre. Nunca solo por teléfono: puede ser un familiar.
 function fichaDe(c) {
-  const i = indice(D.pacientes, l => { const m = new Map(); for (const x of l) (m.get(x.nombre) || m.set(x.nombre, []).get(x.nombre)).push(x); return m; });
-  return (i.get(c.paciente) || []).find(x => (!c.telefono || !x.telefono || x.telefono === c.telefono)) || {};
+  const orden = n => 'n:' + sinTildes(n).split(' ').sort().join(' ');   // «Pérez Ana» = «Ana Pérez»
+  const i = indice(D.pacientes, l => { const m = new Map(), pon = (k, x) => (m.get(k) || m.set(k, []).get(k)).push(x); for (const x of l) { pon(quien(x.paciente ? x : { paciente: x.nombre, telefono: x.telefono }), x); pon(orden(x.nombre), x); } return m; });
+  const l = [...new Set([...(i.get(quien(c)) || []), ...(i.get(orden(c.paciente)) || []).filter(x => !telNorm(c.telefono) || !telNorm(x.telefono) || telNorm(x.telefono) === telNorm(c.telefono))])];
+  if (l.length < 2) return l[0] || {};
+  const puntos = x => (x.nombre === c.paciente ? 100 : 0) + Object.values(x).filter(Boolean).length; l.sort((a, b) => puntos(b) - puntos(a));
+  const f = { ...l[0] }; for (const x of l.slice(1)) for (const k in x) if (!f[k] && x[k]) f[k] = x[k];
+  return f;
 }
 // 5-nov: .xlsx de verdad. El CSV con «sep=;» hacía que Excel ignorara el UTF-8 y rompiera las tildes.
 // Textos en celda de texto: no ejecutan fórmulas y el teléfono o DNI no pierde ceros.

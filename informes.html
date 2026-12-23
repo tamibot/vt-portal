@@ -143,16 +143,15 @@ const telN = t => String(t || '').replace(/\D/g, '').slice(-9);
 // (la base vino como «Apellidos Nombres» y las citas como «Nombres Apellidos»). Con varias fichas, la más completa.
 const clave = n => sinT(n).split(/\s+/).filter(Boolean).sort().join(' ');
 let INDICE = null;
+// 23-dic: misma regla que fichaDe de equipo.html. Nunca solo por teléfono: puede ser un familiar.
 function fichaDe(c) {
-  if (!INDICE) { INDICE = { tel: new Map(), nom: new Map() };
-    const peso = x => ['dni', 'sexo', 'llega_por', 'fecha_nacimiento', 'tipo_paciente'].filter(k => x[k]).length;
-    for (const x of CITAS.pacientes) for (const [m, k] of [[INDICE.tel, telN(x.telefono)], [INDICE.nom, clave(x.nombre)]])
-      if (k && (!m.has(k) || peso(x) > peso(m.get(k)))) m.set(k, x); }
-  const exacta = CITAS.pacientes.find(x => x.nombre === c.paciente && (!c.telefono || !x.telefono || telN(x.telefono) === telN(c.telefono)));
-  const base = exacta || (telN(c.telefono) && INDICE.tel.get(telN(c.telefono))) || INDICE.nom.get(clave(c.paciente)) || {};
-  // completa los datos que le falten a la ficha exacta con la de igual teléfono/nombre
-  const otra = (telN(c.telefono) && INDICE.tel.get(telN(c.telefono))) || INDICE.nom.get(clave(c.paciente)) || {};
-  return Object.fromEntries([...new Set([...Object.keys(otra), ...Object.keys(base)])].map(k => [k, base[k] || otra[k]]));
+  const de = (n, t) => telN(t) ? telN(t) + '|' + sinT(n).trim().split(/\s+/)[0] : '';
+  if (!INDICE) { INDICE = new Map(); const pon = (k, x) => k && (INDICE.get(k) || INDICE.set(k, []).get(k)).push(x); for (const x of CITAS.pacientes) { pon(de(x.nombre, x.telefono), x); pon('n:' + clave(x.nombre), x); } }
+  const l = [...new Set([...(INDICE.get(de(c.paciente, c.telefono)) || []), ...(INDICE.get('n:' + clave(c.paciente)) || []).filter(x => !telN(c.telefono) || !telN(x.telefono) || telN(x.telefono) === telN(c.telefono))])];
+  if (l.length < 2) return l[0] || {};
+  const puntos = x => (x.nombre === c.paciente ? 100 : 0) + Object.values(x).filter(Boolean).length; l.sort((a, b) => puntos(b) - puntos(a));
+  const f = { ...l[0] }; for (const x of l.slice(1)) for (const k in x) if (!f[k] && x[k]) f[k] = x[k];
+  return f;
 }
 const llegaPor = f => { const v = String(f.llega_por || '').trim(); return /avenda/i.test(v) ? 'Clínica Avendaño' : /tik ?tok/i.test(v) ? 'TikTok' : /referid/i.test(v) ? 'Referido de paciente' : /instagram/i.test(v) ? 'Instagram' : /facebook/i.test(v) ? 'Facebook' : v; };
 const nutri = c => c.profesional === 'Lic. Vanessa Tello' ? 'Vanessa Tello' : 'Nutricionista VT';
