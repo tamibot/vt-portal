@@ -506,6 +506,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 <dialog id="dlg-bloqueo" aria-labelledby="bloqueo-titulo"><form id="form-bloqueo">
   <h3 id="bloqueo-titulo">Bloquear agenda</h3><div class="campos">
     <label>Profesional<select name="profesional"><option>Lic. Vanessa Tello</option><option>Nutricionista del equipo</option></select></label>
+    <label>Qué se bloquea<select name="modalidad"><option value="Ambas">Toda la agenda</option><option value="Presencial">Solo presencial (sigue la virtual)</option><option value="Virtual">Solo virtual (sigue la presencial)</option></select></label>
     <label>Motivo<input name="motivo" value="No disponible" required></label>
     <label>Desde<input name="inicio" type="datetime-local" required></label><label>Hasta<input name="fin" type="datetime-local" required></label>
     <label>Repetición<select name="repeticion"><option value="no">Una sola vez</option><option value="semanal">Cada semana</option><option value="mensual">Mismo día y semana del mes</option></select></label>
@@ -641,7 +642,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-22h';
+const VERSION_PORTAL = '2026-12-23a';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -894,10 +895,12 @@ function intervalosBloqueo(p) {
   }
   return intervalos;
 }
+const soloBloqueo = b => b.modalidad && b.modalidad !== 'Ambas' ? `solo ${b.modalidad.toLowerCase()} · ` : '';
 function botonesBloqueo(b) {
   return `<button class="btn chico" data-editar-bloqueo="${b.id}">Editar</button> <button class="btn chico" data-desbloquear="${b.id}" data-prof="${esc(b.profesional)}">Quitar este bloqueo</button>` + (b.serie_id ? ` <button class="btn chico" data-desbloquear="${b.id}" data-prof="${esc(b.profesional)}" data-serie="true">Quitar serie</button>` : '');
 }
 function demoEnviar(p) {
+  if (p.accion === 'comentario_listo') return { ok: true };
   if (['abrir_horario','editar_apertura'].includes(p.accion)) {
     if (!p.inicio || !p.fin || p.inicio.slice(0,10)!==p.fin.slice(0,10) || aMin(p.fin.slice(11,16))-aMin(p.inicio.slice(11,16))<45) return {ok:false,motivo:'Elige al menos 45 minutos dentro del mismo día.'};
     const a=(D.aperturas ||= []).find(x=>x.id===p.id);if(a)Object.assign(a,p);else D.aperturas.push({...p,id:Date.now()});return {ok:true};
@@ -950,7 +953,7 @@ function demoEnviar(p) {
   if (p.accion === 'contactar') { Object.assign(v, { recordado: D.hoy, contacto_desde: v.contacto_estado === 'Pendiente' && v.contacto_motivo === p.motivo ? v.contacto_desde : D.hoy + 'T' + horaLima() + ':00-05:00', contacto_motivo: p.motivo, contacto_estado: 'Pendiente' }); return { ok: true }; }
   if (p.accion === 'editar' && (['Cancelada', 'Reprogramada', 'Asistió', 'No asistió'].includes(p.estado) || (p.estado === 'Confirmada' && v.contacto_motivo === 'confirmar') || (['Pagado', 'Paquete', 'Cortesía'].includes(p.pago) && v.contacto_motivo === 'cobrar'))) p = { ...p, contacto_estado: 'Resuelto' };
   const [fecha, hora] = (p.inicio || '').split('T');
-  if (fecha && bloqueoEn(fecha, hora, p.profesional || v?.profesional || 'Lic. Vanessa Tello')) return { ok: false, motivo: 'Ese horario está bloqueado. Elige otro turno.' };
+  if (fecha && bloqueoEn(fecha, hora, p.profesional || v?.profesional || 'Lic. Vanessa Tello', p.modalidad || v?.modalidad)) return { ok: false, motivo: 'Ese horario está bloqueado. Elige otro turno.' };
   if (p.accion === 'crear' || (p.accion === 'editar' && p.inicio)) {
     const choque = D.citas.find(c => c.id !== v?.id && c.fecha === fecha && VIVOS.includes(c.estado) && Math.abs(aMin(c.hora) - aMin(hora)) < DURACION);
     if (choque && !p.permitir_cruce) return { ok: false, motivo: `Ese horario ya lo tiene ${choque.paciente} (${choque.hora}).` };
@@ -1191,6 +1194,9 @@ function seccionesHoyBase() {
         acciones: [wa(c, 'recordatorio', 'Enviar recordatorio'), contactar(c, 'confirmar')] })) },
     { id: 'estados', titulo: 'Filtrar por estado', ayuda: filtrosEstado(),
       items: porEstado(permite).map(({ c, e }) => tarjeta(c, { fechaExacta: true, motivo: esc(`Pago: ${e.pago} · Cita: ${e.cita} · ${e.cliente.join(', ')}`), acciones: [wa(c, 'cita')] })) },
+    { id: 'comentarios', titulo: 'Comentarios de redes sin contestar', urge: true, ayuda: 'Personas que pidieron cita, precio o información en un comentario público y nadie les contestó. Toca «Ver y contestar» para saber cómo.',
+      items: comentariosPiden().filter(c => !H.texto || sinTildes(String(c.nombre || '')).includes(sinTildes(H.texto))).map(c => filaLibre({ cuando: [fechaCorta(new Date(c.ent * 1000 - 5 * 36e5).toISOString().slice(0, 10)), ''],
+        quien: [esc(c.nombre || 'Sin nombre'), esc(c.canal)], motivo: '«' + esc(c.texto || '') + '»', acciones: [`<button type="button" class="btn chico" data-chat-ir="${c.lead_id}" data-comentario="${c.talk_id}" data-nombre="${esc(c.nombre || '')}">Ver y contestar</button>`, `<button type="button" class="btn chico hecho" data-com-listo="${c.talk_id}">Ya contesté ✓</button>`] })) },
     { id: 'por-responder', titulo: 'Nos escribieron y falta responder', urge: true, ayuda: 'Su último mensaje está sin respuesta (últimos 14 días; se actualiza a las 8:20 y 20:20). Ábrelo en Kommo y respóndele.',
       items: (D.revision?.por_responder || []).filter(c => !H.texto || sinTildes(String(c.nombre || '')).includes(sinTildes(H.texto))).map(c => filaLibre({
         cuando: [fechaCorta(new Date(c.ultima_entrada * 1000 - 5 * 36e5).toISOString().slice(0, 10)), 'hace ' + (Date.now() / 1000 - c.ultima_entrada < 86400 ? Math.max(1, Math.round((Date.now() / 1000 - c.ultima_entrada) / 3600)) + ' h' : nDias(Math.round((Date.now() / 1000 - c.ultima_entrada) / 86400)))],
@@ -1247,7 +1253,7 @@ function seccionesHoyBase() {
 }
 
 const H = { texto:'', orden:'proximas', sec: null, limite: 30, prof: '', periodo: 'mes', fpago: '', fcita: '', fcli: '' };
-const MENU_HOY = [['Urgente hoy', ['por-responder', 'confirmar', 'cobrar', 'asistencia', 'recordar']], ['Seguimiento de citas', ['pendientes', 'sin-confirmar', 'por-reagendar', 'reagendar-sin-pago', 'canceladas', 'no-responde']], ['Recuperar pacientes', ['no-volvieron', 'reactivar']], ['Ventas', ['por-cerrar']], ['Filtrar', ['estados']]];
+const MENU_HOY = [['Urgente hoy', ['por-responder', 'comentarios', 'confirmar', 'cobrar', 'asistencia', 'recordar']], ['Seguimiento de citas', ['pendientes', 'sin-confirmar', 'por-reagendar', 'reagendar-sin-pago', 'canceladas', 'no-responde']], ['Recuperar pacientes', ['no-volvieron', 'reactivar']], ['Ventas', ['por-cerrar']], ['Filtrar', ['estados']]];
 const URGENTES = ['confirmar', 'cobrar', 'asistencia'];
 function pintarHoy() {
   const secs = Object.fromEntries(seccionesHoy().map(s => [s.id, s]));
@@ -1323,7 +1329,7 @@ function pintarDia() {
     if (tapado || f < D.hoy || (f === D.hoy && h < horaLima())) return '';
     return filaLibre({ clase: 'libre', cuando: [horaMensaje(h), ''], quien: ['Libre', ''], acciones: [`<button type="button" class="btn chico" data-nueva-en="${f}T${h}">+ Agendar aquí</button>`] });
   }).join('');
-  $('#lista').innerHTML = gcalHtml(f) + aperturasDia(f) + (D.bloqueos || []).filter(b => b.inicio < sumar(f, 1) + 'T00:00' && b.fin > f + 'T00:00' && (!C.prof || C.prof === b.profesional)).map(b => `<p class="nota">Bloqueado: ${esc(b.profesional)} · ${esc(fechaLarga(b.inicio.slice(0,10)))} ${esc(horaMensaje(b.inicio.slice(11,16)))} a ${esc(fechaLarga(b.fin.slice(0,10)))} ${esc(horaMensaje(b.fin.slice(11,16)))} · ${esc(b.motivo)} ${b.repeticion && b.repeticion !== 'no' ? ' · ' + esc(b.repeticion) + ' hasta ' + esc(b.repetir_hasta) : ''} ${botonesBloqueo(b)}</p>`).join('') + `<div class="lista dia-vista">${filas || `<p class="vacio">${C.prof === 'Nutricionista del equipo' ? 'Sin citas del equipo este día.' : horario.length ? 'Sin citas.' : 'Vanessa no atiende este día.'}</p>`}</div>`;
+  $('#lista').innerHTML = gcalHtml(f) + aperturasDia(f) + (D.bloqueos || []).filter(b => b.inicio < sumar(f, 1) + 'T00:00' && b.fin > f + 'T00:00' && (!C.prof || C.prof === b.profesional)).map(b => `<p class="nota">Bloqueado: ${esc(b.profesional)} · ${esc(fechaLarga(b.inicio.slice(0,10)))} ${esc(horaMensaje(b.inicio.slice(11,16)))} a ${esc(fechaLarga(b.fin.slice(0,10)))} ${esc(horaMensaje(b.fin.slice(11,16)))} · ${esc(soloBloqueo(b))}${esc(b.motivo)} ${b.repeticion && b.repeticion !== 'no' ? ' · ' + esc(b.repeticion) + ' hasta ' + esc(b.repetir_hasta) : ''} ${botonesBloqueo(b)}</p>`).join('') + `<div class="lista dia-vista">${filas || `<p class="vacio">${C.prof === 'Nutricionista del equipo' ? 'Sin citas del equipo este día.' : horario.length ? 'Sin citas.' : 'Vanessa no atiende este día.'}</p>`}</div>`;
 }
 
 function pintarSemana() {
@@ -1337,7 +1343,7 @@ function pintarSemana() {
     const del = citas.filter(c => c.fecha === d);
     const atiende = turnosDia(d,'Virtual',C.prof || 'Lic. Vanessa Tello').length || turnosDia(d,'Presencial',C.prof || 'Lic. Vanessa Tello').length;
     return `<div class="col"><button type="button" class="col-cab ${d === D.hoy ? 'hoy' : ''}" data-ir-dia="${d}">${DSEM[(diaSemana(d) + 6) % 7]}<b>${new Date(d + 'T12:00:00Z').getUTCDate()}</b>${del.length ? del.length + ' cita' + (del.length > 1 ? 's' : '') : ''}</button>
-      <div class="col-cuerpo">${gcalHtml(d)}${aperturasDia(d)}${(D.bloqueos || []).filter(b => b.inicio < sumar(d, 1) + 'T00:00' && b.fin > d + 'T00:00' && (!C.prof || C.prof === b.profesional)).map(b => `<p class="nota">Bloqueado · ${esc(b.motivo)}</p>`).join('')}${del.map(chipCita).join('') || `<p class="libre">${atiende || C.prof === 'Nutricionista del equipo' ? 'Sin citas' : 'No atiende'}</p>`}</div></div>`;
+      <div class="col-cuerpo">${gcalHtml(d)}${aperturasDia(d)}${(D.bloqueos || []).filter(b => b.inicio < sumar(d, 1) + 'T00:00' && b.fin > d + 'T00:00' && (!C.prof || C.prof === b.profesional)).map(b => `<p class="nota">Bloqueado · ${esc(soloBloqueo(b))}${esc(b.motivo)}</p>`).join('')}${del.map(chipCita).join('') || `<p class="libre">${atiende || C.prof === 'Nutricionista del equipo' ? 'Sin citas' : 'No atiende'}</p>`}</div></div>`;
   }).join('') + '</div>';
 }
 
@@ -1575,7 +1581,7 @@ const comentariosPiden = () => (D.comentarios || []).filter(c => c.pide && c.ent
 function pintarComentarios(lista) {
   const item = c => `<button type="button" class="item" aria-current="${c.talk_id == CH.comentario}" data-chat-ir="${c.lead_id}" data-comentario="${c.talk_id || ''}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}<span class="cm">${esc(c.texto || 'Ábrelo para leerlo')}</span><small>${badgeCanal(c.canal)} ${hace(c.ent)}</small></span>${c.pide && c.ent > c.sal ? '<b title="Falta responder">●</b>' : ''}</button>`;
   const a = lista.filter(c => c.pide && c.ent > c.sal), b = lista.filter(c => !(c.pide && c.ent > c.sal));
-  $('#chats-lista').innerHTML = (a.length ? `<p class="grupo">Piden cita, precio o información</p>${a.map(item).join('')}` : '') + (b.length ? `<p class="grupo">Otros comentarios</p>${b.map(item).join('')}` : '') || '<p class="nota" style="padding:8px">No hay comentarios con ese filtro.</p>';
+  $('#chats-lista').innerHTML = (a.length ? `<p class="grupo">Falta contestar: piden cita, precio o información</p>${a.map(item).join('')}` : '') + (b.length ? `<p class="grupo">Otros comentarios</p>${b.map(item).join('')}` : '') || '<p class="nota" style="padding:8px">No hay comentarios con ese filtro.</p>';
 }
 function pintarChats() {
   const q = sinTildes($('#chats-buscar').value.trim());
@@ -1611,7 +1617,7 @@ async function abrirChat(lead, nombre, comentario) {
   CHF.modo = com ? 'comentarios' : 'mensajes';
   vista = 'chats'; pintar(); scrollTo(0, 0);
   $('#chat-cab').innerHTML = `<h2 style="margin:0">${esc(CH.nombre)}</h2>${fila?.telefono ? `<span class="nota">${esc(fmtTel(fila.telefono))}</span>` : ''}${fila?.canal || fila?.etapa ? `<p class="nota" style="margin:4px 0 0">${badgeCanal(com ? com.canal : fila.canal)} ${esc(com ? 'Comentario público' : fila.etapa || '')}</p>` : ''}<div id="chat-aviso"></div>`;
-  const publico = si => { $('#chat-form').hidden = si; $('#chat-aviso').innerHTML = si ? '<p class="aviso-com"><b>Es un comentario público.</b> Contéstale desde la publicación o escríbele por privado en la app de la red. Desde aquí no se responde, para no publicar algo sin querer.</p>' : ''; };
+  const publico = si => { $('#chat-form').hidden = si; $('#chat-aviso').innerHTML = si ? '<p class="aviso-com"><b>Es un comentario público.</b> Para contestarle:<br>1. En Instagram, abre las notificaciones (el corazón) y busca el comentario de <b>' + esc(CH.nombre) + '</b>' + (com ? ' del ' + esc(fechaCorta(new Date(com.ent * 1000 - 5 * 36e5).toISOString().slice(0, 10))) : '') + '.<br>2. Respóndele ahí o escríbele por privado.<br>3. Vuelve y toca «Ya contesté» para sacarlo de la lista.<br><button type="button" class="btn chico" data-copiar-com>Copiar respuesta sugerida</button> ' + (com && com.ent > com.sal ? '<button type="button" class="btn chico hecho" data-com-listo="' + esc(com.talk_id) + '">Ya contesté ✓</button>' : '') + '</p>' : ''; };
   const caja = $('#chat-msgs'); caja.hidden = false; caja.textContent = 'Trayendo los mensajes…';
   publico(!!com); $('#chat-error').hidden = true;
   if (DEMO) { CH.mensajes = [{ t: Date.now() / 1000 - 7200, de: 'equipo', quien: 'Sheilla', texto: 'Hola, ¿te ayudo a reservar tu cita?' }, { t: Date.now() / 1000 - 1800, de: 'paciente', texto: '¿Tienen horario el sábado?' }]; pintarMensajes(caja, CH.mensajes); return; }
@@ -1632,7 +1638,7 @@ $('#chats-canal').addEventListener('change', e => { CHF.canal = e.target.value; 
 $('#chats-etapa').addEventListener('change', e => { CHF.etapa = e.target.value; pintarChats(); });
 $('#chats-rapidos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.chatsRapido) CHF.rapido = CHF.rapido === b.dataset.chatsRapido ? '' : b.dataset.chatsRapido; else { CHF.canal = CHF.etapa = CHF.rapido = ''; $('#chats-buscar').value = ''; } pintarChats(); });
-document.querySelector('.seg-chats').addEventListener('click', e => { const b = e.target.closest('[data-chats-modo]'); if (b) { CHF.modo = b.dataset.chatsModo; pintar(); } });
+document.querySelector('.seg-chats').addEventListener('click', e => { const b = e.target.closest('[data-chats-modo]'); if (b) { CHF.modo = b.dataset.chatsModo; CHF.rapido = '';  pintar(); } });
 $('#chat-form').addEventListener('submit', async e => {
   e.preventDefault();
   const ta = $('#chat-texto'), texto = ta.value.trim(), er = $('#chat-error'), btn = e.submitter || $('#chat-form button'), lead = CH.lead;
@@ -1730,14 +1736,14 @@ function abrirBloqueo(id) {
   const dia = C.fecha || D.hoy;
   fb.profesional.value = b?.profesional || C.prof || 'Lic. Vanessa Tello';
   fb.inicio.value = b?.inicio || dia + 'T00:00'; fb.fin.value = b?.fin || sumar(dia,1) + 'T00:00';
-  fb.repeticion.value = b?.repeticion || 'no'; fb.repetir_hasta.value = b?.repetir_hasta || ''; fb.motivo.value = b?.motivo || 'No disponible';
+  fb.repeticion.value = b?.repeticion || 'no'; fb.repetir_hasta.value = b?.repetir_hasta || ''; fb.motivo.value = b?.motivo || 'No disponible'; fb.modalidad.value = b?.modalidad || 'Ambas';
   if (b) { fb.dataset.id = b.id; fb.profesional.disabled = true; }
   $('#bloqueo-titulo').textContent = b ? 'Editar bloqueo' : 'Bloquear agenda';
   fb.repetir_hasta.required = fb.repeticion.value !== 'no'; $('#bloqueo-error').hidden = true; $('#dlg-bloqueo').showModal();
 }
 fb.repeticion.addEventListener('change', () => { fb.repetir_hasta.required = fb.repeticion.value !== 'no'; });
 fb.addEventListener('submit', async e => {
-  e.preventDefault(); await guardar({accion:fb.dataset.id ? 'editar_bloqueo' : 'bloquear', id: Number(fb.dataset.id) || undefined, profesional:fb.profesional.value, motivo:fb.motivo.value.trim(), inicio:fb.inicio.value, fin:fb.fin.value, repeticion:fb.repeticion.value, repetir_hasta:fb.repetir_hasta.value}, $('#bloqueo-error'), $('#dlg-bloqueo'), 'Bloqueo guardado.');
+  e.preventDefault(); await guardar({accion:fb.dataset.id ? 'editar_bloqueo' : 'bloquear', id: Number(fb.dataset.id) || undefined, profesional:fb.profesional.value, modalidad:fb.modalidad.value, motivo:fb.motivo.value.trim(), inicio:fb.inicio.value, fin:fb.fin.value, repeticion:fb.repeticion.value, repetir_hasta:fb.repetir_hasta.value}, $('#bloqueo-error'), $('#dlg-bloqueo'), 'Bloqueo guardado.');
 });
 
 // ---------- ficha de la cita
@@ -1745,9 +1751,10 @@ const fc = $('#form-cita');
 const buscarCita = id => [...D.citas, ...D.sin_proxima, ...D.no_asistio, ...D.sin_marcar].find(c => c.id === Number(id));
 const modalidad = () => fc.querySelector('[name=modalidad]:checked')?.value || 'Virtual';
 
-const bloqueoEn = (fecha, hora, prof, duracion = DURACION) => {
+// mod: con una modalidad, cuentan los bloqueos totales y los de esa modalidad; sin ella, solo los totales.
+const bloqueoEn = (fecha, hora, prof, mod = '', duracion = DURACION) => {
   const inicio = `${fecha}T${hora}`, fin = new Date(Date.parse(inicio + ':00-05:00') + duracion * 60000).toLocaleString('sv-SE', { timeZone: 'America/Lima' }).replace(' ', 'T').slice(0, 16);
-  return (D.bloqueos || []).find(b => b.profesional === prof && b.inicio < fin && b.fin > inicio);
+  return (D.bloqueos || []).find(b => b.profesional === prof && b.inicio < fin && b.fin > inicio && (!b.modalidad || b.modalidad === 'Ambas' || b.modalidad === mod));
 };
 function pintarTurnos() {
   const fecha = fc.fecha.value, mod = modalidad(), prof = fc.profesional.value;
@@ -1757,7 +1764,7 @@ function pintarTurnos() {
   const lista = turnosDia(fecha,mod,prof);      // el equipo atiende en el mismo horario que Vanessa
   caja.innerHTML = lista.map(h => {
     const o = ocupadas.find(c => aMin(c.hora) < aMin(h) + DURACION && aMin(h) < aMin(c.hora) + (c.duracion_min || DURACION));
-    const bloqueado = bloqueoEn(fecha, h, prof);
+    const bloqueado = bloqueoEn(fecha, h, prof, mod);
     if (bloqueado) return `<button type="button" class="turno ocupado" disabled title="${esc(bloqueado.motivo)}">${horaMensaje(h)} · bloqueado</button>`;
     return `<button type="button" class="turno ${o ? 'ocupado' : ''}" data-hora="${h}" aria-pressed="${fc.hora.value === h}" title="${o ? esc('Ocupado: ' + o.paciente) : 'Libre'}"${o ? ` aria-label="${horaMensaje(h)}, ocupado"` : ''}>${horaMensaje(h)}</button>`;
   }).join('');
@@ -2085,6 +2092,12 @@ document.addEventListener('click', async e => {
     return accion(ed, { accion: 'editar', id: Number(ed.dataset.editar), ...campos },
       campos.estado ? 'Marcada: ' + campos.estado : campos.pago ? 'Pago: ' + campos.pago : campos.contacto_estado === 'No respondió' ? 'Listo: sale de las listas por 30 días.' : 'Anotado: ya se le escribió hoy.');
   }
+  if (t.closest('[data-copiar-com]')) { const x = '¡Hola! 💚 Gracias por escribirnos. La cita presencial es en Miraflores y también atendemos por Zoom. Escríbenos por privado o al WhatsApp 991 137 288 y te ayudamos a reservar.';
+    navigator.clipboard.writeText(x).then(() => aviso('Copiado. Pégalo en Instagram.'), () => aviso(x)); return; }
+  const cl = t.closest('[data-com-listo]'); if (cl) { const c = (D.comentarios || []).find(x => x.talk_id == cl.dataset.comListo); cl.disabled = true;
+    const r = await enviar({ accion: 'comentario_listo', talk_id: String(cl.dataset.comListo) }).catch(() => ({ ok: false }));
+    if (!r.ok) { cl.disabled = false; aviso(r.motivo || 'No se pudo guardar. Intenta otra vez.'); return; }
+    if (c) c.sal = Math.floor(Date.now() / 1000); cl.remove(); pintar(); aviso('Listo, salió de los que faltan responder.'); return; }
   const ci = t.closest('[data-chat-ir]'); if (ci) { abrirChat(ci.dataset.chatIr, ci.dataset.nombre, ci.dataset.comentario); return; }
   const bo = t.closest('[data-borrar]');
   if (bo) {
