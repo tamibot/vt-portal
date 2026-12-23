@@ -592,7 +592,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
     <div class="campos">
       <label>Estado<select name="estado"></select></label>
       <label>Profesional<select name="profesional"><option value="Lic. Vanessa Tello">Lic. Vanessa Tello</option><option value="Nutricionista del equipo">Nutricionista del equipo</option></select></label>
-      <label class="ancho" id="zoom-campo">Enlace de Zoom<input name="enlace_zoom" type="url" placeholder="https://…"></label>
+      <label class="ancho" id="zoom-campo">Enlace de la videollamada<input name="enlace_zoom" type="url" placeholder="Vacío: con la Lic. Vanessa se crea un Meet solo"></label>
       <label class="ancho">Notas<textarea name="notas" placeholder="Lo que el resto del equipo tiene que saber"></textarea></label>
       <label class="ancho check"><input type="checkbox" name="permitir_cruce"> Permitir horario compartido (ya coordinado, p. ej. dos familiares juntos)</label>
     </div>
@@ -672,7 +672,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-23e';
+const VERSION_PORTAL = '2026-12-23f';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -1275,7 +1275,7 @@ function seccionesHoyBase() {
       items: D.citas.filter(c => permite(c) && libre(c) && c.estado === 'Cancelada' && (H.mcan ? c.fecha.slice(0, 7) === H.mcan : diasEntre(c.fecha, D.hoy) <= 60 && diasEntre(D.hoy, c.fecha) <= 60) && !conCitaNueva(c) && !vistos2.has(quien(c)) && vistos2.add(quien(c)))
         .sort((a, b) => b.fecha.localeCompare(a.fecha)).map(c => tarjeta(c, { fechaExacta: true, motivo: 'Canceló', acciones: [wa(c, 'reagendar', 'Escribir'), contactar(c, 'reagendar'), agendar(c), porReagendar(c)] })) },
     { id: 'recordar', titulo: 'Recordatorio de mañana', ayuda: 'Ya confirmaron. Envía el recordatorio con las indicaciones (y el Zoom si es virtual).',
-      items: recordar.map(c => tarjeta(c, { motivo: `${c.fecha === proximos[0] ? 'Mañana' : 'El ' + DIAS[diaSemana(c.fecha)]} · confirmada` + (c.modalidad === 'Virtual' && !c.enlace_zoom ? ' <span class="pill rojo">Sin enlace de Zoom</span>' : ''),
+      items: recordar.map(c => tarjeta(c, { motivo: `${c.fecha === proximos[0] ? 'Mañana' : 'El ' + DIAS[diaSemana(c.fecha)]} · confirmada` + (c.modalidad === 'Virtual' && !c.enlace_zoom ? ' <span class="pill rojo">Sin enlace</span>' : ''),
         acciones: [wa(c, 'recordatorio', 'Enviar recordatorio'), contactar(c, 'confirmar')] })) },
     { id: 'estados', titulo: 'Filtrar por estado', ayuda: filtrosEstado(),
       items: porEstado(permite).map(({ c, e }) => tarjeta(c, { fechaExacta: true, motivo: esc(`Pago: ${e.pago} · Cita: ${e.cita} · ${e.cliente.join(', ')}`), acciones: [wa(c, 'cita')] })) },
@@ -1295,7 +1295,7 @@ function seccionesHoyBase() {
         const cerca = proximos.includes(c.fecha);
         const faltaZoom = cerca && c.modalidad === 'Virtual' && !c.enlace_zoom;
         return tarjeta(c, { motivo: (cerca ? `${c.fecha === proximos[0] ? 'Mañana' : 'El ' + DIAS[diaSemana(c.fecha)]} · recordatorio` : `En ${nDias(diasEntre(D.hoy, c.fecha))} · pedir confirmación`)
-            + (faltaZoom ? ' <span class="pill rojo">Sin enlace de Zoom</span>' : ''),
+            + (faltaZoom ? ' <span class="pill rojo">Sin enlace</span>' : ''),
           acciones: [cerca ? wa(c, 'recordatorio', 'Enviar recordatorio') : wa(c, 'confirmar', 'Pedir confirmación'),
             // «Confirmó» no marca «escrito»: la de mañana igual necesita su recordatorio con indicaciones.
             c.estado === 'Por confirmar' ? boton('Confirmó ✓', c.id, cerca ? { estado: 'Confirmada' } : { estado: 'Confirmada', recordado: D.hoy }, 'hecho') : '',
@@ -2320,7 +2320,7 @@ $('#nuevo-guardar').addEventListener('click', async () => {
 
 // 21-dic: textos de WhatsApp del portal (vt_plantillas). La base valida los datos y guarda el texto anterior.
 const fms = $('#form-mensajes');
-const DATOS_MSJ = { nombre: 'Nombre', fecha: 'Fecha', hora: 'Hora', modalidad: 'Modalidad', precio: 'Precio', adelanto: 'Adelanto 25 %', saldo: 'Saldo', zoom: 'Link de Zoom', medidas: 'Link de medidas' };
+const DATOS_MSJ = { nombre: 'Nombre', fecha: 'Fecha', hora: 'Hora', modalidad: 'Modalidad', precio: 'Precio', adelanto: 'Adelanto 25 %', saldo: 'Saldo', zoom: 'Link de la videollamada', medidas: 'Link de medidas' };
 const EJEMPLO_MSJ = { nombre: 'Ana', fecha: 'martes 5 ene', hora: '9:00 AM', modalidad: 'presencial', precio: '240', adelanto: '60', saldo: '180', zoom: 'https://zoom.us/j/123', medidas: 'https://portal.vanessatello.com.pe/cliente.html' };
 $('#mensajes-datos').innerHTML = Object.entries(DATOS_MSJ).map(([k, t]) => `<button type="button" class="btn chico" data-dato="${k}">${t}</button>`).join(' ');
 const largos = t => (String(t).match(/\d[\d ]{6,}\d/g) || []).map(x => x.replace(/ /g, '')).sort().join();
