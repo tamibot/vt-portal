@@ -6,6 +6,11 @@
 <link rel="icon" href="brand/VT-Verde.png">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
+/* 22-dic: filtros */
+.filtros{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 7px}
+.filtros.dos select{flex:1;min-width:0}
+.filtros select,.emb-filtros select{border:1px solid var(--b);border-radius:8px;background:#fff;padding:6px 8px;font:inherit;font-size:13px;color:var(--t)}
+.chip.limpiar{border-color:transparent;background:none;color:var(--n)}
 /* 22-dic: Mensajes | Comentarios, y resumen de venta */
 .seg-chats{display:flex;gap:4px;background:var(--l);border-radius:10px;padding:3px;margin:0 0 8px}
 .seg-chats button{flex:1;border:0;background:none;border-radius:8px;padding:7px 6px;font:inherit;font-size:14px;color:var(--s);cursor:pointer}
@@ -369,10 +374,11 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
     </section>
 
     <section id="vista-embudo" role="tabpanel" hidden>
-      <div class="titular"><h1>Embudo</h1><p class="nota">Últimos 60 días. Toca una tarjeta para abrir su chat. «Comentó en redes»: solo comentó en público.</p></div>
+      <div class="titular"><h1>Embudo</h1><p class="nota">Toca una tarjeta para abrir su chat. «Comentó en redes»: solo comentó en público.</p></div>
       <div class="venta" id="emb-venta"></div>
       <div class="emb-filtros"><input id="emb-buscar" type="search" placeholder="Buscar nombre" aria-label="Buscar en el embudo"><span id="emb-canales"></span>
-        <label class="nota"><input type="checkbox" id="emb-pend"> Solo los que falta responder</label></div>
+        <select id="emb-dias" aria-label="Período"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="60" selected>Últimos 60 días</option></select>
+        <label class="nota"><input type="checkbox" id="emb-pend"> Falta responder</label><button type="button" class="chip limpiar" id="emb-limpiar" hidden>✕ Limpiar</button></div>
       <div class="emb" id="emb-cols"></div>
     </section>
 
@@ -381,8 +387,8 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
         <div class="menu">
           <div class="seg-chats" role="group" aria-label="Qué ver"><button type="button" data-chats-modo="mensajes">Mensajes</button><button type="button" data-chats-modo="comentarios">Comentarios</button></div>
           <input id="chats-buscar" type="search" placeholder="Buscar nombre o teléfono" aria-label="Buscar chat">
-          <label class="nota" style="display:block;padding:0 6px 6px"><input type="checkbox" id="chats-pend"> Solo los que falta responder</label>
-          <div id="chats-canales" style="padding:0 6px 8px;display:flex;flex-wrap:wrap;gap:5px"></div>
+          <div id="chats-rapidos" class="filtros"></div>
+          <div class="filtros dos"><select id="chats-canal" aria-label="Canal"></select><select id="chats-etapa" aria-label="Etapa"></select></div>
           <div id="chats-lista"></div>
         </div>
         <div class="lista chat-conv">
@@ -635,17 +641,24 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-22e';
+const VERSION_PORTAL = '2026-12-22g';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
 }).catch(() => {});
 // 14-dic: el chat se abre dentro del portal (pestaña Chats).
 // Cita sin lead: se busca su chat por teléfono (9 dígitos) o por nombre exacto.
+// 22-dic: índices que se arman una vez por carga. Antes se recorrían 400 chats y 3,400 pacientes por cada fila.
+const indices = new WeakMap();
+const indice = (lista, armar) => { let i = indices.get(lista); if (!i) indices.set(lista, i = armar(lista)); return i; };
+const primero = pares => { const m = new Map(); for (const [k, v] of pares) if (k && !m.has(k)) m.set(k, v); return m; };
 const leadDe = c => {
   if (/^\d+$/.test(String(c.lead_id || ''))) return Number(c.lead_id);
   const t = String(c.telefono || '').replace(/\D/g, '').slice(-9), n = sinTildes(String(c.paciente || c.nombre || '').trim());
-  return (D.chats || []).find(x => (t.length === 9 && String(x.telefono || '').replace(/\D/g, '').slice(-9) === t) || (n && sinTildes(String(x.nombre || '').trim()) === n))?.lead_id || null;
+if (!D.chats) return null;
+  const x = indice(D.chats, l => ({ tel: primero(l.map((x, i) => { const d = String(x.telefono || '').replace(/\D/g, '').slice(-9); return [d.length === 9 ? d : '', i]; })), nom: primero(l.map((x, i) => [sinTildes(String(x.nombre || '').trim()), i])) }));
+  const i = Math.min(x.tel.get(t) ?? Infinity, x.nom.get(n) ?? Infinity);
+  return D.chats[i]?.lead_id || null;
 };
 const chatBtn = (c, txt = 'Ver chat') => { const l = leadDe(c); return l ? `<button type="button" class="btn chico" data-chat-ir="${l}" data-nombre="${esc(c.paciente || c.nombre || '')}">${txt}</button>` : ''; };
 // Quién escribió último en Kommo (revisión 8:20 y 20:20). D.ultimos[lead] = [último entrante, último saliente] en segundos.
@@ -727,7 +740,8 @@ const cuando = iso => { const n = diasEntre(D.hoy, iso); return n === 0 ? 'hoy' 
 // completos; «quién es» = teléfono + primer nombre (hermanas con el número de la mamá).
 const telNorm = t => { const d = String(t || '').replace(/\D/g, ''); return /^(51)?9\d{8}$/.test(d) ? d.slice(-9) : d.length >= 7 ? d : ''; };
 const fmtTel = v => { const d = telNorm(v); if (!d) return 'sin teléfono'; return /^9\d{8}$/.test(d) ? d.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : '+' + d; };
-const sinTildes = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const vistos = new Map();  // los mismos nombres se comparan miles de veces
+const sinTildes = s => { const k = String(s || ''); let r = vistos.get(k); if (r === undefined) { r = k.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim(); if (vistos.size > 20000) vistos.clear(); vistos.set(k, r); } return r; };
 const quien = c => { const t = telNorm(c.telefono), n = sinTildes(c.paciente); return t ? t + '|' + n.split(' ')[0] : n; };
 const nombreCorto = c => { const n = (String(c.paciente || c.nombre || '').replace(/^(Cita \d{4}-\d{2}-\d{2} · |Paciente · |Lead #\d+)/, '').trim().split(/[ ·]/)[0]) || '';
   return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase(); };
@@ -903,7 +917,7 @@ function demoEnviar(p) {
   if (p.accion === 'paciente') {
     const viejo = D.pacientes.find(x => x.id === p.id), key = viejo && quien({ paciente: viejo.nombre, telefono: viejo.telefono });
     if (viejo) { D.citas.filter(c => quien(c) === key).forEach(c => Object.assign(c, { paciente: p.nombre, telefono: p.telefono, email: p.email })); Object.assign(viejo, p); }
-    else D.pacientes.push({ ...p, id: Date.now() });
+    else D.pacientes = [...D.pacientes, { ...p, id: Date.now() }];
     return { ok: true };
   }
   if (['bloquear', 'editar_bloqueo'].includes(p.accion)) {
@@ -950,14 +964,41 @@ function demoEnviar(p) {
 }
 
 // ---------- carga y envío. La clave va en el cuerpo del POST, nunca en la URL.
+// 22-dic: el servidor no manda campos vacíos ni citas repetidas; aquí se reponen (ver sql/vt-datos-v2.sql).
+const CAMPOS_CITA = ['pago', 'tipo', 'email', 'monto', 'notas', 'lead_id', 'pagador', 'medicion', 'servicio', 'telefono', 'modalidad', 'recordado', 'aviso_pago', 'fecha_pago', 'medio_pago', 'paquete_id', 'enlace_zoom', 'fecha_saldo', 'medio_saldo', 'monto_saldo', 'nro_paquete', 'profesional', 'duracion_min', 'medio_pagado', 'monto_pagado', 'precio_lista', 'descuento_pct', 'paquete_total', 'contacto_desde', 'fecha_adelanto', 'medio_adelanto', 'monto_adelanto', 'actualizado_por', 'contacto_estado', 'contacto_motivo', 'pago_por_revisar', 'origen'];
+const CAMPOS_PACIENTE = ['dni', 'sexo', 'email', 'lead_id', 'telefono', 'llega_por', 'tipo_paciente', 'fecha_nacimiento'];
+function reponer(d) {
+  const llenar = (l, campos) => { for (const x of l) for (const k of campos) if (x[k] === undefined) x[k] = null; };
+  llenar(d.citas, CAMPOS_CITA); llenar(d.pacientes, CAMPOS_PACIENTE);
+  const porId = new Map(d.citas.map(c => [c.id, c]));
+  for (const k of ['sin_proxima', 'no_asistio', 'sin_marcar']) d[k] = d[k].map(i => porId.get(i)).filter(Boolean);
+  return d;
+}
+// Al recargar la página se muestra lo último visto y se actualiza por detrás. Vive en la pestaña: se borra al cerrarla.
+const copia = { leer() { try { const j = JSON.parse(sessionStorage.getItem('datos') || 'null'); return j && Date.now() - j.t < 30 * 60e3 ? j.d : null; } catch (e) { return null; } },
+  guardar(texto) { try { sessionStorage.setItem('datos', `{"t":${Date.now()},"d":${texto}}`); } catch (e) { this.borrar(); } }, borrar() { try { sessionStorage.removeItem('datos'); } catch (e) { } } };
+let vuelta = 0;
+// Lo que se acaba de guardar se ve ya; la carga completa llega por detrás y lo confirma.
+const AL_INSTANTE = ['estado', 'pago', 'monto', 'medio_pago', 'fecha_pago', 'notas', 'enlace_zoom', 'modalidad', 'profesional', 'servicio', 'telefono', 'email', 'paciente', 'tipo', 'recordado'];
+function verYa(p) {
+  const c = p.id && ['editar', 'contactar'].includes(p.accion) ? D.citas.find(x => x.id === Number(p.id)) : null;
+  if (!c) return false;
+  if (p.accion === 'contactar') Object.assign(c, { contacto_desde: new Date().toISOString(), contacto_motivo: p.motivo, contacto_estado: 'Pendiente' });
+  for (const k of AL_INSTANTE) if (p[k] !== undefined) c[k] = p[k] === '' ? null : p[k];
+  if (p.inicio) [c.fecha, c.hora] = p.inicio.split('T');
+  pintar(); return true;
+}
 async function cargar() {
   if (DEMO) { D = D || datosDemo(); demoListas(); $('#franja-demo').hidden = false; entrar(); return true; }
+  const mia = ++vuelta;
   $('#recargar').disabled = true;
   try {
-    const r = await fetch(N8N + 'citas-datos-vt', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout?.(30000), headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ clave }) });
-    if (r.status === 401) { pedirAcceso('La clave no es correcta.'); return false; }
+    const r = await fetch(N8N + 'citas-datos-vt', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout?.(30000), headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ clave, v: 2 }) });
+    if (r.status === 401) { copia.borrar(); D = null; pedirAcceso('La clave no es correcta.'); return false; }
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    D = await r.json(); D.cargado = Date.now();
+    const texto = await r.text();
+    if (mia !== vuelta) return true;  // ya se pidió una carga más nueva: ésta trae datos viejos
+    D = reponer(JSON.parse(texto)); D.cargado = Date.now(); copia.guardar(texto);
     if (D.servicios?.length) SERVICIOS = D.servicios.filter(x => x.uso === 'cita').map(x => [x.nombre, Number(x.precio), x.citas, x.moneda === 'S/' ? '' : x.moneda, x.activo]);
     entrar();
     return true;
@@ -965,7 +1006,7 @@ async function cargar() {
     if (!D) pedirAcceso('No se pudo conectar con la agenda. Revisa tu internet y vuelve a entrar.');
     else aviso('No se pudo actualizar. Revisa tu conexión y vuelve a intentar.');
     return false;
-  } finally { $('#recargar').disabled = false; }
+  } finally { if (mia === vuelta) $('#recargar').disabled = false; }
 }
 function entrar() {
   $('#pantalla-acceso').hidden = true; $('#app').hidden = false;
@@ -1064,7 +1105,9 @@ function porEstado(permite) {
 }
 document.addEventListener('change', e => { const f = e.target.closest('[data-fest]'); if (f) { H[f.dataset.fest] = f.value; H.limite = 30; pintarHoy(); } });
 
-function seccionesHoy() { SIMPLE = true; try { return seccionesHoyBase(); } finally { SIMPLE = false; } }
+let secciones = null;  // pintar() las usa para el número del menú y para la lista: se calculan una vez
+const seccionesHoy = () => secciones || calcularSecciones();
+function calcularSecciones() { SIMPLE = true; try { return seccionesHoyBase(); } finally { SIMPLE = false; } }
 // 13-nov (pedido del 6-nov): tareas y calendario son lo mismo. Si la cita ya se confirmó, cobró, canceló, se atendió
 // o tiene una cita nueva —se haya marcado desde Tareas o desde el Calendario—, deja de estar «Pendiente de respuesta».
 const resuelta = c => (!['reagendar', 'seguimiento'].includes(c.contacto_motivo) && ['Cancelada', 'Asistió', 'No asistió'].includes(c.estado))
@@ -1390,7 +1433,8 @@ function ventasFiltradas() {
 }
 // Ficha de la paciente de una cita: por teléfono y primer nombre, o por nombre exacto.
 function fichaDe(c) {
-  return D.pacientes.find(x => x.nombre === c.paciente && (!c.telefono || !x.telefono || x.telefono === c.telefono)) || {};
+  const i = indice(D.pacientes, l => { const m = new Map(); for (const x of l) (m.get(x.nombre) || m.set(x.nombre, []).get(x.nombre)).push(x); return m; });
+  return (i.get(c.paciente) || []).find(x => (!c.telefono || !x.telefono || x.telefono === c.telefono)) || {};
 }
 // 5-nov: .xlsx de verdad. El CSV con «sep=;» hacía que Excel ignorara el UTF-8 y rompiera las tildes.
 // Textos en celda de texto: no ejecutan fórmulas y el teléfono o DNI no pierde ceros.
@@ -1518,25 +1562,34 @@ const hace = t => { const d = new Date(t * 1000 - 5 * 36e5).toISOString(); retur
 const chatsPorResponder = () => (D.chats || []).filter(c => c.ent > c.sal && c.ent > Date.now() / 1000 - 14 * 86400);
 // 22-dic: canal (Instagram, TikTok, Facebook, WhatsApp, Web) y etapa de Kommo en Chats, con filtro por canal.
 const badgeCanal = c => c ? `<span class="canal canal-${esc(String(c).split(' ')[0])}">${esc(c)}</span>` : '';
-const CHF = { canal: '', modo: 'mensajes' };
+const CHF = { canal: '', etapa: '', rapido: '', modo: 'mensajes' };
+const hoyLima = t => new Date(t * 1000 - 5 * 36e5).toISOString().slice(0, 10) === D.hoy;
+const RAPIDOS = { pend: ['Falta responder', c => c.ent > c.sal], hoy: ['Hoy', c => hoyLima(Math.max(c.ent, c.sal))], seg: ['Con seguimiento', c => c.seg], pide: ['Piden cita o precio', c => c.pide] };
+const opciones = (lista, elegida, todas) => `<option value="">${todas}</option>` + lista.map(([v, n]) => `<option value="${esc(v)}"${v === elegida ? ' selected' : ''}>${esc(v)} (${n})</option>`).join('');
+const contar = (lista, f) => Object.entries(lista.reduce((a, x) => { const k = f(x); if (k) a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
 // 22-dic: los comentarios públicos van aparte. Arriba, los que piden cita, precio o información y nadie contestó.
 const comentariosPiden = () => (D.comentarios || []).filter(c => c.pide && c.ent > c.sal);
-function pintarComentarios(q, pend) {
-  const lista = (D.comentarios || []).filter(c => (!CHF.canal || c.canal === CHF.canal) && (!pend || c.ent > c.sal) && (!q || sinTildes([c.nombre, c.texto].join(' ')).includes(q)));
+function pintarComentarios(lista) {
   const item = c => `<button type="button" class="item" aria-current="${c.talk_id == CH.comentario}" data-chat-ir="${c.lead_id}" data-comentario="${c.talk_id || ''}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}<span class="cm">${esc(c.texto || 'Ábrelo para leerlo')}</span><small>${badgeCanal(c.canal)} ${hace(c.ent)}</small></span>${c.pide && c.ent > c.sal ? '<b title="Falta responder">●</b>' : ''}</button>`;
   const a = lista.filter(c => c.pide && c.ent > c.sal), b = lista.filter(c => !(c.pide && c.ent > c.sal));
   $('#chats-lista').innerHTML = (a.length ? `<p class="grupo">Piden cita, precio o información</p>${a.map(item).join('')}` : '') + (b.length ? `<p class="grupo">Otros comentarios</p>${b.map(item).join('')}` : '') || '<p class="nota" style="padding:8px">No hay comentarios con ese filtro.</p>';
 }
 function pintarChats() {
-  const q = sinTildes($('#chats-buscar').value.trim()), pend = $('#chats-pend').checked;
+  const q = sinTildes($('#chats-buscar').value.trim());
   const com = CHF.modo === 'comentarios', nm = chatsPorResponder().length, nc = comentariosPiden().length;
   document.querySelectorAll('[data-chats-modo]').forEach(b => { const c = b.dataset.chatsModo === 'comentarios'; b.setAttribute('aria-pressed', c === com); b.innerHTML = (c ? 'Comentarios' : 'Mensajes') + ((c ? nc : nm) ? `<b>${c ? nc : nm}</b>` : ''); });
-  const canales = [...new Set(((com ? D.comentarios : D.chats) || []).map(c => c.canal).filter(Boolean))].sort();
-  if (CHF.canal && !canales.includes(CHF.canal)) CHF.canal = '';
-  $('#chats-canales').innerHTML = ['', ...canales].map(c => `<button type="button" class="chip" data-chats-canal="${esc(c)}" aria-pressed="${CHF.canal === c}">${c ? esc(c) : 'Todos'}</button>`).join('');
-  if (com) return pintarComentarios(q, pend);
-  const lista = (D.chats || []).filter(c => (!CHF.canal || c.canal === CHF.canal) && (!pend || c.ent > c.sal) && (!q || sinTildes([c.nombre, c.telefono].join(' ')).includes(q)));
-  $('#chats-lista').innerHTML = lista.map(c => `<button type="button" class="item" aria-current="${c.lead_id == CH.lead}" data-chat-ir="${c.lead_id}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}<small>${c.ent > c.sal ? 'Escribió' : 'Respondimos'} · ${hace(Math.max(c.ent, c.sal))}</small><small style="margin-top:3px">${badgeCanal(c.canal)} ${esc(c.etapa || '')}</small></span>${c.ent > c.sal ? '<b title="Falta responder">●</b>' : ''}</button>`).join('')
+  const todos = (com ? D.comentarios : D.chats) || [], rapidos = com ? ['pide', 'pend', 'hoy'] : ['pend', 'hoy', 'seg'];
+  if (!rapidos.includes(CHF.rapido)) CHF.rapido = '';
+  // Cada filtro cuenta sobre lo que dejan los demás: el número es lo que verás al tocarlo.
+  const pasa = (c, sin) => (sin === 'canal' || !CHF.canal || c.canal === CHF.canal) && (com || sin === 'etapa' || !CHF.etapa || c.etapa === CHF.etapa)
+    && (sin === 'rapido' || !CHF.rapido || RAPIDOS[CHF.rapido][1](c)) && (!q || sinTildes([c.nombre, c.telefono, c.texto].join(' ')).includes(q));
+  $('#chats-rapidos').innerHTML = rapidos.map(k => { const n = todos.filter(c => pasa(c, 'rapido') && RAPIDOS[k][1](c)).length; return n || CHF.rapido === k ? `<button type="button" class="chip" data-chats-rapido="${k}" aria-pressed="${CHF.rapido === k}">${RAPIDOS[k][0]} ${n}</button>` : ''; }).join('')
+    + (CHF.canal || CHF.etapa || CHF.rapido || q ? '<button type="button" class="chip limpiar" data-chats-limpiar>✕ Limpiar</button>' : '');
+  $('#chats-canal').innerHTML = opciones(contar(todos.filter(c => pasa(c, 'canal')), c => c.canal), CHF.canal, 'Todos los canales');
+  $('#chats-etapa').hidden = com; $('#chats-etapa').innerHTML = opciones(contar(todos.filter(c => pasa(c, 'etapa')), c => c.etapa), CHF.etapa, 'Todas las etapas');
+  const lista = todos.filter(c => pasa(c));
+  if (com) return pintarComentarios(lista);
+  $('#chats-lista').innerHTML = lista.map(c => `<button type="button" class="item" aria-current="${c.lead_id == CH.lead}" data-chat-ir="${c.lead_id}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}<small>${c.ent > c.sal ? 'Escribió' : 'Respondimos'} · ${hace(Math.max(c.ent, c.sal))}</small><small style="margin-top:3px">${badgeCanal(c.canal)} ${esc(c.etapa || '')}${c.seg ? ` · ${c.seg} seguimiento${c.seg > 1 ? 's' : ''}` : ''}</small></span>${c.ent > c.sal ? '<b title="Falta responder">●</b>' : ''}</button>`).join('')
     || '<p class="nota" style="padding:8px">No hay chats con ese filtro.</p>';
 }
 function pintarMensajes(caja, mensajes) {
@@ -1572,9 +1625,11 @@ async function abrirChat(lead, nombre, comentario) {
   } catch (e) { caja.textContent = 'Sin conexión con Kommo. Intenta en un minuto.'; }
 }
 $('#chats-buscar').addEventListener('input', pintarChats);
-$('#chats-pend').addEventListener('change', pintarChats);
+$('#chats-canal').addEventListener('change', e => { CHF.canal = e.target.value; pintarChats(); });
+$('#chats-etapa').addEventListener('change', e => { CHF.etapa = e.target.value; pintarChats(); });
+$('#chats-rapidos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.chatsRapido) CHF.rapido = CHF.rapido === b.dataset.chatsRapido ? '' : b.dataset.chatsRapido; else { CHF.canal = CHF.etapa = CHF.rapido = ''; $('#chats-buscar').value = ''; } pintarChats(); });
 document.querySelector('.seg-chats').addEventListener('click', e => { const b = e.target.closest('[data-chats-modo]'); if (b) { CHF.modo = b.dataset.chatsModo; pintar(); } });
-$('#chats-canales').addEventListener('click', e => { const b = e.target.closest('[data-chats-canal]'); if (b) { CHF.canal = b.dataset.chatsCanal; pintarChats(); } });
 $('#chat-form').addEventListener('submit', async e => {
   e.preventDefault();
   const ta = $('#chat-texto'), texto = ta.value.trim(), er = $('#chat-error'), btn = e.submitter || $('#chat-form button'), lead = CH.lead;
@@ -1601,26 +1656,36 @@ const EMB = { canal: '' };
 function pintarEmbudo() {
   const E = D.embudo || { total: {}, tarjetas: [] }, txt = sinTildes($('#emb-buscar').value), pend = $('#emb-pend').checked;
   const V = D.venta;
-  $('#emb-venta').innerHTML = V ? [[V.comentaron, 'comentaron'], [V.escribieron, 'escribieron por privado'], [V.nuevas, `pacientes nuevas con cita (${V.nuevas_web} por la web)`], [V.pagaron, 'de ellas ya pagaron']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('') + '<p class="nota" style="align-self:center;margin:0">Últimos 30 días</p>' : '';
+  $('#emb-venta').innerHTML = V ? [[V.comentaron, 'comentaron'], [V.escribieron, 'escribieron por privado'], [V.nuevas, `pacientes nuevas con cita (${V.nuevas_web} por la web)`], [V.pagaron, 'de ellas ya pagaron'], ...(V.seg ? [[V.seg, `con seguimiento automático (${V.seg_resp} respondieron)`]] : [])].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('') + '<p class="nota" style="align-self:center;margin:0">Últimos 30 días</p>' : '';
   const canales = [...new Set(E.tarjetas.map(t => t.canal).filter(Boolean))].sort();
   $('#emb-canales').innerHTML = ['', ...canales].map(c => `<button type="button" class="chip" data-emb-canal="${esc(c)}" aria-pressed="${EMB.canal === c}">${c ? esc(c) : 'Todos'}</button>`).join(' ');
-  const ok = t => (!EMB.canal || t.canal === EMB.canal) && (!pend || t.falta) && (!txt || sinTildes(t.nombre || '').includes(txt));
+  const dias = Number($('#emb-dias').value), desde = Date.now() / 1000 - dias * 86400, filtra = !!(EMB.canal || pend || txt || dias < 60);
+  $('#emb-limpiar').hidden = !filtra;
+  const ok = t => t.ult >= desde && (!EMB.canal || t.canal === EMB.canal) && (!pend || t.falta) && (!txt || sinTildes(t.nombre || '').includes(txt));
   const ini = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
   $('#emb-cols').innerHTML = ETAPAS.map(([et, color]) => {
     const todas = E.tarjetas.filter(t => t.etapa === et), v = todas.filter(ok), tot = (EMB.canal && E.por_canal ? E.por_canal[et]?.[EMB.canal] : E.total[et]) || 0;
-    return `<div class="emb-col"><h3><span><i style="background:${color}"></i>${esc(et)}</span><b>${pend || txt || (EMB.canal && !E.por_canal) ? v.length : tot}</b></h3><div class="emb-cards">`
+    if (filtra && !v.length) return '';  // con filtros, las columnas vacías estorban
+    const mas = todas.length >= 60 && todas[todas.length - 1].ult >= desde ? '+' : '';
+    return `<div class="emb-col"><h3><span><i style="background:${color}"></i>${esc(et)}</span><b>${pend || txt || dias < 60 || (EMB.canal && !E.por_canal) ? v.length + mas : tot}</b></h3><div class="emb-cards">`
       + v.map(t => `<button type="button" class="emb-card" data-chat-ir="${t.lead_id}" data-nombre="${esc(t.nombre || '')}"><div class="q"><span class="av">${esc(ini(t.nombre))}</span><span>${esc(t.nombre || 'Sin nombre')}</span>${t.falta ? '<b class="rojo" title="Falta responder">●</b>' : ''}</div>`
         + `<div class="d">${t.cita ? 'Cita ' + esc(t.cita) + (t.pago ? ' · ' + esc(t.pago) : '') : esc(t.interes || '—')}</div>`
         + `<div class="p">${t.canal ? `<span class="canal canal-${esc(String(t.canal).split(' ')[0])}">${esc(t.canal)}</span>` : '<span></span>'}<span>${hace(t.ult)}</span></div></button>`).join('')
-      + (!pend && !txt && tot > v.length ? `<p class="emb-mas">Se muestran las ${v.length} más recientes de ${tot}</p>` : '')
+      + (!pend && !txt && dias === 60 && tot > v.length ? `<p class="emb-mas">Se muestran las ${v.length} más recientes de ${tot}</p>` : '')
       + (v.length ? '' : '<p class="emb-mas">—</p>') + '</div></div>';
-  }).join('');
+  }).join('') || '<p class="nota">Nadie con esos filtros.</p>';
 }
 $('#emb-buscar').addEventListener('input', () => pintarEmbudo());
 $('#emb-pend').addEventListener('change', () => pintarEmbudo());
+$('#emb-dias').addEventListener('change', () => pintarEmbudo());
+$('#emb-limpiar').addEventListener('click', () => { EMB.canal = ''; $('#emb-buscar').value = ''; $('#emb-pend').checked = false; $('#emb-dias').value = '60'; pintarEmbudo(); });
 $('#emb-canales').addEventListener('click', e => { const b = e.target.closest('[data-emb-canal]'); if (b) { EMB.canal = b.dataset.embCanal; pintarEmbudo(); } });
 
 function pintar() {
+  secciones = null; secciones = calcularSecciones();
+  try { pintarTodo(); } finally { secciones = null; }
+}
+function pintarTodo() {
   for (const v of ['hoy', 'chats', 'embudo', 'agenda', 'seguimiento', 'cobros']) $('#vista-' + v).hidden = vista !== v;
   const segHoy = D.seguimiento.filter(x => x.estado === 'Activo' && tocaHoy(x)).length + D.operados.filter(o => !o.avisado).length;
   const urgentes = seccionesHoy().filter(s => s.urge).reduce((n, s) => n + s.items.length, 0);
@@ -1864,7 +1929,7 @@ async function guardar(p, error, dlg, ok) {
       if (/compartido/.test(r.motivo || '')) dlg.querySelector('.mas-datos')?.setAttribute('open', '');
       return false;
     }
-    dlg.close(); aviso(ok); if(['abrir_horario','editar_apertura'].includes(p.accion)){C.fecha=p.inicio.slice(0,10);C.modo='dia';} await cargar(); if (p.accion==='crear' && r.cita) mostrarReserva(r.cita); return true;
+    dlg.close(); aviso(ok); if(['abrir_horario','editar_apertura'].includes(p.accion)){C.fecha=p.inicio.slice(0,10);C.modo='dia';} if (verYa(p)) cargar(); else await cargar(); if (p.accion==='crear' && r.cita) mostrarReserva(r.cita); return true;
   } catch (e) { error.textContent = 'Sin conexión. No se guardó; inténtalo otra vez.'; error.hidden = false; return false; }
   finally { dlg.querySelectorAll('button').forEach(b => b.disabled = false); principal.textContent = texto; }
 }
@@ -1971,7 +2036,7 @@ async function accion(btn, pedido, ok) {
   btn.disabled = true;
   const r = await enviar(pedido).catch(() => ({ ok: false, motivo: 'Sin conexión.' }));
   const dlg = btn.closest('dialog');
-  if (r.ok) { dlg?.close(); aviso(ok); await cargar(); return; }
+  if (r.ok) { dlg?.close(); aviso(ok); if (verYa(pedido)) cargar(); else await cargar(); return; }
   btn.disabled = false;
   if (dlg) { const er = dlg.querySelector('.error'); er.textContent = r.motivo || 'No se pudo guardar.'; er.hidden = false; }
   else aviso(r.motivo || 'No se pudo guardar.');
@@ -2242,7 +2307,7 @@ if (/selftest/.test(location.search)) {
 }
 
 if (DEMO) { document.title += ' · práctica'; cargar(); }
-else if (clave) cargar(); else pedirAcceso();
+else if (clave) { const d = copia.leer(); if (d) { try { D = reponer(d); D.cargado = 0; entrar(); } catch (e) { D = null; copia.borrar(); } } cargar(); } else pedirAcceso();
 </script>
 </body>
 </html>
