@@ -6,6 +6,18 @@
 <link rel="icon" href="brand/VT-Verde.png">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
+/* 23-dic: íconos y colores por tipo */
+.ico{width:1.1em;height:1.1em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.18em}
+.canal .ico,.pill .ico,.chip .ico{margin-right:4px}
+.chip-cita .ico{margin:0 3px}
+.chip{display:inline-flex;align-items:center}
+.seg-chats .ico{margin-right:6px}
+.marca{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;flex:0 0 24px;font-style:normal;font-size:13px}
+.item .marca+span{flex:1;text-align:left}
+.lista-cab h2 .marca{margin-right:8px;vertical-align:-5px}
+.m-rojo{background:var(--rp);color:var(--r)}.m-verde{background:#E3F4EA;color:var(--wa)}.m-azul{background:var(--azp);color:var(--az)}
+.m-ambar{background:var(--ap);color:var(--a)}.m-naranja{background:var(--np);color:var(--n)}.m-gris{background:var(--l);color:var(--s)}
+.m-rosa{background:#FCE7F1;color:#A3195B}.m-morado{background:#EFEAFB;color:#5B3EA8}
 /* 22-dic: filtros */
 .filtros{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 7px}
 .filtros.dos select{flex:1;min-width:0}
@@ -291,6 +303,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
   header.top .wrap{height:auto;flex-wrap:wrap;padding:8px 0;gap:6px}
   .tabs{order:3;flex:0 0 100%;min-width:0;height:40px;border-top:1px solid var(--l)}
   .tab{flex:1;justify-content:center;min-width:0;padding:0 6px;gap:3px;font-size:13px}
+  .tab .ico{display:none}
   .cargo{max-width:150px}
   .fila{grid-template-columns:52px 1fr;grid-template-areas:"cuando quien" "cuando detalle" "acciones acciones";padding:10px 12px}
   .c-cuando{grid-area:cuando;align-self:start}
@@ -423,7 +436,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
         <button type="button" class="btn" data-bloquear>Bloquear agenda</button>
         <input id="f-texto" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente">
       </div>
-      <p class="leyenda">📅 Google Calendar de Vanessa · <i class="e-por"></i>Por confirmar <i class="e-conf"></i>Confirmada <i class="e-asis"></i>Asistió <i class="e-no"></i>No asistió · <b>P</b> presencial · <b>V</b> virtual</p>
+      <p class="leyenda">📅 Google Calendar de Vanessa · <i class="e-por"></i>Por confirmar <i class="e-conf"></i>Confirmada <i class="e-asis"></i>Asistió <i class="e-no"></i>No asistió · <span id="ley-modalidad"></span></p>
       <div id="lista"></div>
     </section>
 
@@ -642,7 +655,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-23a';
+const VERSION_PORTAL = '2026-12-23c';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -1047,7 +1060,27 @@ const vencida = c => conDeuda(c) && c.pago === 'Por pagar' && ['Reserva web', 'T
 // En fin de semana cuenta como «escrito hoy» lo que se escribió el viernes.
 const escritoHoy = c => c.recordado && c.recordado >= sumar(D.hoy, -({ 6: 1, 0: 2 }[diaSemana(D.hoy)] || 0));
 
-const pillEstado = e => `<span class="pill ${{ 'Por confirmar': 'amarillo', Confirmada: 'azul', 'Asistió': '', 'No asistió': 'rojo', Cancelada: 'gris', Reprogramada: 'gris' }[e] ?? 'gris'}">${esc(e)}</span>`;
+// 23-dic: un ícono y un color por tipo, siempre los mismos en todo el portal. Van con su texto: el color nunca va solo.
+const TRAZOS = {
+  tareas: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.2 1.2L6.5 5M3 12l1.2 1.2L6.5 11M3 18l1.2 1.2L6.5 17"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>', embudo: '<path d="M3 5h18l-7 8v6l-4-2v-4z"/>',
+  calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', dinero: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',
+  comentario: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', persona: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
+  campana: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>', reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', mover: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',
+  cancelar: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>', volver: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>', corazon: '<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>',
+  venta: '<path d="M3 17 9 11l4 4 8-8M15 7h6v6"/>', filtro: '<path d="M4 6h16M7 12h10M10 18h4"/>', clinica: '<path d="M4 21V7l8-4 8 4v14M9 21v-5h6v5M12 8v5M9.5 10.5h5"/>', video: '<rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 11 7-4v10l-7-4z"/>',
+  WhatsApp: '<path d="M4 20l1.3-4A8.5 8.5 0 1 1 8.300 19z"/><path d="M9 8.500c0 4 2.500 6.500 6.500 6.500l.5-2-2.200-1-1 1c-1.300-.6-2.200-1.500-2.800-2.800l1-1-1-2.200z" fill="currentColor" stroke="none"/>',
+  Instagram: '<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1" fill="currentColor"/>', Facebook: '<path d="M14 21v-8h3l.5-3.500H14V7.500c0-1.200.5-2 2-2h1.700V2.500C17 2.300 16 2.200 15 2.200c-2.800 0-4.500 1.600-4.500 4.600v2.700h-3V13h3v8z" fill="currentColor" stroke="none"/>',
+  TikTok: '<path d="M14 3c.4 2.800 2 4.400 5 4.700v3.300c-1.900 0-3.500-.5-5-1.500v6.300a5.700 5.700 0 1 1-5-5.700v3.400a2.300 2.300 0 1 0 1.700 2.200V3z" fill="currentColor" stroke="none"/>', Web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>' };
+const icono = k => TRAZOS[k] ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${TRAZOS[k]}</svg>` : '';
+// Tareas: rojo = responder, verde = cobrar o vino, azul = citas, ámbar = esperar, gris = lo demás.
+const ICONO_TAREA = { 'por-responder': ['chat', 'rojo'], comentarios: ['comentario', 'rosa'], confirmar: ['calendario', 'azul'], cobrar: ['dinero', 'verde'], asistencia: ['persona', 'morado'], recordar: ['campana', 'azul'],
+  pendientes: ['reloj', 'ambar'], 'sin-confirmar': ['reloj', 'ambar'], 'por-reagendar': ['mover', 'naranja'], 'reagendar-sin-pago': ['mover', 'naranja'], canceladas: ['cancelar', 'gris'], 'no-responde': ['reloj', 'gris'],
+  'no-volvieron': ['volver', 'morado'], reactivar: ['corazon', 'rosa'], 'por-cerrar': ['venta', 'verde'], estados: ['filtro', 'gris'], agenda: ['calendario', 'azul'], seguimiento: ['corazon', 'verde'] };
+document.querySelectorAll('#ley-modalidad').forEach(x => { x.innerHTML = `${icono('clinica')} presencial · ${icono('video')} virtual`; });
+const marca = id => { const [k, color] = ICONO_TAREA[id] || ['tareas', 'gris']; return `<i class="marca m-${color}">${icono(k)}</i>`; };
+const ICONO_ESTADO = { 'Por confirmar': 'reloj', Confirmada: 'calendario', 'Asistió': 'check', 'No asistió': 'cancelar', Cancelada: 'cancelar', Reprogramada: 'mover' };
+const pillEstado = e => `<span class="pill ${{ 'Por confirmar': 'amarillo', Confirmada: 'azul', 'Asistió': '', 'No asistió': 'rojo', Cancelada: 'gris', Reprogramada: 'gris' }[e] ?? 'gris'}">${icono(ICONO_ESTADO[e])}${esc(e)}</span>`;
 const pillPago = c => sinCobro(c) && pagoVisible(c)==='Solo recordatorio' ? '<span class="pill gris">Solo recordatorio</span>' : `<span class="pill ${c.pago === 'Por pagar' ? (vencida(c) ? 'rojo' : 'naranja') : c.pago === 'Adelanto 25%' ? 'amarillo' : ''}">${esc(c.pago)}${vencida(c) ? ' · pasaron 48 h' : ''}</span>`;
 
 // Una fila: cuándo · quién · por qué aparece · qué hacer.
@@ -1267,13 +1300,13 @@ function pintarHoy() {
   const citasHoy = secs.hoy.items.length;
   $('#hoy-menu').innerHTML = MENU_HOY.map(([grupo, ids]) => {
       const con = ids.filter(id => secs[id].items.length || ['pendientes', 'por-reagendar', 'no-responde', 'estados'].includes(id));
-      return con.length ? `<p class="grupo">${grupo}</p>` + con.map(id => `<button type="button" class="item" data-sec="${id}" aria-current="${H.sec === id}"><span>${secs[id].titulo}</span><b class="${secs[id].urge ? 'urge' : ''}">${secs[id].items.length}</b></button>`).join('') : '';
+      return con.length ? `<p class="grupo">${grupo}</p>` + con.map(id => `<button type="button" class="item" data-sec="${id}" aria-current="${H.sec === id}">${marca(id)}<span>${secs[id].titulo}</span><b class="${secs[id].urge ? 'urge' : ''}">${secs[id].items.length}</b></button>`).join('') : '';
     }).join('')
-    + `<p class="grupo">Ir a</p><button type="button" class="item" data-vista-ir="agenda"><span>Citas de hoy</span><b>${citasHoy || ''}</b></button>`
-    + `<button type="button" class="item" data-vista-ir="seguimiento"><span>Seguimiento nutricional</span><b>${seg || ''}</b></button>`;
+    + `<p class="grupo">Ir a</p><button type="button" class="item" data-vista-ir="agenda">${marca('agenda')}<span>Citas de hoy</span><b>${citasHoy || ''}</b></button>`
+    + `<button type="button" class="item" data-vista-ir="seguimiento">${marca('seguimiento')}<span>Seguimiento nutricional</span><b>${seg || ''}</b></button>`;
   if (!H.sec) { $('#hoy-lista').innerHTML = '<p class="vacio">Todo al día ✓ No hay tareas pendientes.</p>'; return; }
   const s = secs[H.sec], vis = s.items.slice(0, H.limite), resto = s.items.length - vis.length;
-  $('#hoy-lista').innerHTML = `<div class="lista-cab"><h2>${s.titulo}</h2><p>${s.ayuda}</p></div>`
+  $('#hoy-lista').innerHTML = `<div class="lista-cab"><h2>${marca(H.sec)}${s.titulo}</h2><p>${s.ayuda}</p></div>`
     + (s.items.length ? vis.join('') + (resto ? `<button type="button" class="mas" data-ver-mas>Ver ${Math.min(50, resto)} más · quedan ${resto}</button>` : '')
       : '<p class="vacio">Nada pendiente aquí ✓</p>');
 }
@@ -1284,7 +1317,7 @@ const lunes = iso => sumar(iso, -((diaSemana(iso) + 6) % 7));
 const DSEM = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 const MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
 const visibles = () => D.citas.filter(c => !['Cancelada', 'Reprogramada'].includes(c.estado) && (!C.prof || c.profesional === C.prof));
-const chipCita = c => `<button type="button" class="chip-cita ${c.estado === 'No asistió' ? 'No-asistio' : esc(c.estado)}" data-abrir="${c.id}" title="${esc(c.paciente + ' · ' + c.modalidad + ' · ' + c.estado + ' · ' + c.pago)}"><b>${esc(horaMensaje(c.hora))}</b>${esc(String(c.paciente).split(' ').slice(0, 2).join(' '))} · ${c.modalidad === 'Presencial' ? 'P' : 'V'}${esEquipo(c) ? ' · Eq' : ''}</button>`;
+const chipCita = c => `<button type="button" class="chip-cita ${c.estado === 'No asistió' ? 'No-asistio' : esc(c.estado)}" data-abrir="${c.id}" title="${esc(c.paciente + ' · ' + c.modalidad + ' · ' + c.estado + ' · ' + c.pago)}"><b>${esc(horaMensaje(c.hora))}</b>${icono(c.modalidad === 'Presencial' ? 'clinica' : 'video')}${esc(String(c.paciente).split(' ').slice(0, 2).join(' '))}${esEquipo(c) ? ' · Eq' : ''}</button>`;
 
 // 15-dic: eventos del Google Calendar de Vanessa (solo lectura, no bloquean la reserva web).
 const GC = { mes: {}, cargando: {} };
@@ -1570,7 +1603,7 @@ const CH = { lead: null, talk: null, nombre: '' };
 const hace = t => { const d = new Date(t * 1000 - 5 * 36e5).toISOString(); return d.slice(0, 10) === D.hoy ? d.slice(11, 16) : fechaCorta(d.slice(0, 10)); };
 const chatsPorResponder = () => (D.chats || []).filter(c => c.ent > c.sal && c.ent > Date.now() / 1000 - 14 * 86400);
 // 22-dic: canal (Instagram, TikTok, Facebook, WhatsApp, Web) y etapa de Kommo en Chats, con filtro por canal.
-const badgeCanal = c => c ? `<span class="canal canal-${esc(String(c).split(' ')[0])}">${esc(c)}</span>` : '';
+const badgeCanal = c => c ? `<span class="canal canal-${esc(String(c).split(' ')[0])}">${icono(String(c).split(' ')[0])}${esc(c)}</span>` : '';
 const CHF = { canal: '', etapa: '', rapido: '', modo: 'mensajes' };
 const hoyLima = t => new Date(t * 1000 - 5 * 36e5).toISOString().slice(0, 10) === D.hoy;
 const RAPIDOS = { pend: ['Falta responder', c => c.ent > c.sal], hoy: ['Hoy', c => hoyLima(Math.max(c.ent, c.sal))], seg: ['Con seguimiento', c => c.seg], pide: ['Piden cita o precio', c => c.pide] };
@@ -1586,7 +1619,7 @@ function pintarComentarios(lista) {
 function pintarChats() {
   const q = sinTildes($('#chats-buscar').value.trim());
   const com = CHF.modo === 'comentarios', nm = chatsPorResponder().length, nc = comentariosPiden().length;
-  document.querySelectorAll('[data-chats-modo]').forEach(b => { const c = b.dataset.chatsModo === 'comentarios'; b.setAttribute('aria-pressed', c === com); b.innerHTML = (c ? 'Comentarios' : 'Mensajes') + ((c ? nc : nm) ? `<b>${c ? nc : nm}</b>` : ''); });
+  document.querySelectorAll('[data-chats-modo]').forEach(b => { const c = b.dataset.chatsModo === 'comentarios'; b.setAttribute('aria-pressed', c === com); b.innerHTML = icono(c ? 'comentario' : 'chat') + (c ? 'Comentarios' : 'Mensajes') + ((c ? nc : nm) ? `<b>${c ? nc : nm}</b>` : ''); });
   const todos = (com ? D.comentarios : D.chats) || [], rapidos = com ? ['pide', 'pend', 'hoy'] : ['pend', 'hoy', 'seg'];
   if (!rapidos.includes(CHF.rapido)) CHF.rapido = '';
   // Cada filtro cuenta sobre lo que dejan los demás: el número es lo que verás al tocarlo.
@@ -1667,7 +1700,7 @@ function pintarEmbudo() {
   const V = D.venta;
   $('#emb-venta').innerHTML = V ? [[V.comentaron, 'comentaron'], [V.escribieron, 'escribieron por privado'], [V.nuevas, `pacientes nuevas con cita (${V.nuevas_web} por la web)`], [V.pagaron, 'de ellas ya pagaron'], ...(V.seg ? [[V.seg, `con seguimiento automático (${V.seg_resp} respondieron)`]] : [])].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('') + '<p class="nota" style="align-self:center;margin:0">Últimos 30 días</p>' : '';
   const canales = [...new Set(E.tarjetas.map(t => t.canal).filter(Boolean))].sort();
-  $('#emb-canales').innerHTML = ['', ...canales].map(c => `<button type="button" class="chip" data-emb-canal="${esc(c)}" aria-pressed="${EMB.canal === c}">${c ? esc(c) : 'Todos'}</button>`).join(' ');
+  $('#emb-canales').innerHTML = ['', ...canales].map(c => `<button type="button" class="chip" data-emb-canal="${esc(c)}" aria-pressed="${EMB.canal === c}">${c ? icono(c) + esc(c) : 'Todos'}</button>`).join(' ');
   const dias = Number($('#emb-dias').value), desde = Date.now() / 1000 - dias * 86400, filtra = !!(EMB.canal || pend || txt || dias < 60);
   $('#emb-limpiar').hidden = !filtra;
   const ok = t => t.ult >= desde && (!EMB.canal || t.canal === EMB.canal) && (!pend || t.falta) && (!txt || sinTildes(t.nombre || '').includes(txt));
@@ -1676,10 +1709,10 @@ function pintarEmbudo() {
     const todas = E.tarjetas.filter(t => t.etapa === et), v = todas.filter(ok), tot = (EMB.canal && E.por_canal ? E.por_canal[et]?.[EMB.canal] : E.total[et]) || 0;
     if (filtra && !v.length) return '';  // con filtros, las columnas vacías estorban
     const mas = todas.length >= 60 && todas[todas.length - 1].ult >= desde ? '+' : '';
-    return `<div class="emb-col"><h3><span><i style="background:${color}"></i>${esc(et)}</span><b>${pend || txt || dias < 60 || (EMB.canal && !E.por_canal) ? v.length + mas : tot}</b></h3><div class="emb-cards">`
+    return `<div class="emb-col" style="border-top:4px solid ${color}"><h3><span><i style="background:${color}"></i>${esc(et)}</span><b>${pend || txt || dias < 60 || (EMB.canal && !E.por_canal) ? v.length + mas : tot}</b></h3><div class="emb-cards">`
       + v.map(t => `<button type="button" class="emb-card" data-chat-ir="${t.lead_id}" data-nombre="${esc(t.nombre || '')}"><div class="q"><span class="av">${esc(ini(t.nombre))}</span><span>${esc(t.nombre || 'Sin nombre')}</span>${t.falta ? '<b class="rojo" title="Falta responder">●</b>' : ''}</div>`
         + `<div class="d">${t.cita ? 'Cita ' + esc(t.cita) + (t.pago ? ' · ' + esc(t.pago) : '') : esc(t.interes || '—')}</div>`
-        + `<div class="p">${t.canal ? `<span class="canal canal-${esc(String(t.canal).split(' ')[0])}">${esc(t.canal)}</span>` : '<span></span>'}<span>${hace(t.ult)}</span></div></button>`).join('')
+        + `<div class="p">${badgeCanal(t.canal) || '<span></span>'}<span>${hace(t.ult)}</span></div></button>`).join('')
       + (!pend && !txt && dias === 60 && tot > v.length ? `<p class="emb-mas">Se muestran las ${v.length} más recientes de ${tot}</p>` : '')
       + (v.length ? '' : '<p class="emb-mas">—</p>') + '</div></div>';
   }).join('') || '<p class="nota">Nadie con esos filtros.</p>';
@@ -1701,7 +1734,7 @@ function pintarTodo() {
   document.querySelectorAll('button.tab').forEach(t => {
     t.setAttribute('aria-selected', t.dataset.vista === vista);
     const n = { hoy: urgentes, seguimiento: segHoy, chats: chatsPorResponder().length + comentariosPiden().length }[t.dataset.vista];
-    t.innerHTML = { hoy: 'Tareas', chats: 'Chats', embudo: 'Embudo', agenda: 'Calendario', seguimiento: 'Seguimiento', cobros: 'Cobros' }[t.dataset.vista] + (n ? `<b>${n}</b>` : '');
+    t.innerHTML = icono({ hoy: 'tareas', chats: 'chat', embudo: 'embudo', agenda: 'calendario', seguimiento: 'corazon', cobros: 'dinero' }[t.dataset.vista]) + { hoy: 'Tareas', chats: 'Chats', embudo: 'Embudo', agenda: 'Calendario', seguimiento: 'Seguimiento', cobros: 'Cobros' }[t.dataset.vista] + (n ? `<b>${n}</b>` : '');
   });
   ({ hoy: pintarHoy, chats: pintarChats, embudo: pintarEmbudo, agenda: pintarAgenda, seguimiento: pintarSeguimiento, cobros: pintarCobros })[vista]();
 }
