@@ -641,7 +641,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-22g';
+const VERSION_PORTAL = '2026-12-22h';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -715,6 +715,9 @@ const DURACION = 45;
 const LUNES = [['09:30', '12:30']], MIERCOLES = [['14:15', '18:00']];
 const MAR_JUE = [['08:15', '13:30'], ['15:15', '17:30']];
 const AGENDA = { Presencial: { 2: MAR_JUE, 4: MAR_JUE }, Virtual: { 1: LUNES, 2: MAR_JUE, 3: MIERCOLES, 4: MAR_JUE } };
+// 22-dic: horario de verano (cuadro de Sheilla). Igual que vt_turnos en sql/vt-turnos-verano.sql; el 1-mar vuelve solo al normal.
+const VERANO = { desde: '2027-01-01', hasta: '2027-02-28', Virtual: { 1: [['09:15', '10:45'], ['17:00', '19:15']], 3: [['09:30', '12:30']] } };
+const tramosDe = (mod, fecha) => (fecha >= VERANO.desde && fecha <= VERANO.hasta && VERANO[mod]?.[diaSemana(fecha)]) || AGENDA[mod][diaSemana(fecha)];
 const aMin = h => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
 const aHora = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const turnos = tramos => (tramos || []).flatMap(([i, f]) => { const o = []; for (let m = aMin(i); m <= aMin(f); m += DURACION) o.push(aHora(m)); return o; });
@@ -722,7 +725,7 @@ const turnos = tramos => (tramos || []).flatMap(([i, f]) => { const o = []; for 
 function turnosDia(fecha, mod, prof) {
   const extra=(D?.aperturas || []).filter(a=>a.profesional===prof && (a.modalidad===mod || a.modalidad==='Ambas') && a.inicio.slice(0,10)===fecha)
     .flatMap(a=>{const out=[];for(let m=aMin(a.inicio.slice(11,16));m+DURACION<=aMin(a.fin.slice(11,16));m+=DURACION)out.push(aHora(m));return out;});
-  return [...new Set([...turnos(AGENDA[mod][diaSemana(fecha)]),...extra])].sort();
+  return [...new Set([...turnos(tramosDe(mod, fecha)),...extra])].sort();
 }
 // ---------- utilidades
 const $ = s => document.querySelector(s);
@@ -2298,6 +2301,9 @@ if (/selftest/.test(location.search)) {
   eq(turnos(MAR_JUE).length, 12, 'martes/jueves');
   eq(turnos(MIERCOLES).at(-1), '18:00', 'miércoles termina 18:00');
   eq(AGENDA.Presencial[diaSemana('2026-09-28')], undefined, 'lunes no hay presencial');
+  eq(turnos(tramosDe('Virtual', '2027-01-04')), ['09:15', '10:00', '10:45', '17:00', '17:45', '18:30', '19:15'], 'lunes de verano');
+  eq(turnos(tramosDe('Virtual', '2027-01-06')), ['09:30', '10:15', '11:00', '11:45', '12:30'], 'miércoles de verano');
+  eq(turnos(tramosDe('Virtual', '2027-03-01')), turnos(LUNES), 'el 1 de marzo vuelve el horario normal');
   eq(sumar('2026-09-29', 5), '2026-10-04', 'sumar días');
   eq(diasEntre('2026-09-29', '2026-10-04'), 5, 'días entre');
   eq(telNorm('+51 987 654 321'), '987654321', 'teléfono peruano');
