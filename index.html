@@ -307,7 +307,7 @@ function pintar(d){
           <span class="estado">Tu próxima cita · ${esc(cita.estado || '')}</span>
           <div class="fecha">${fmt(cita.fecha)} · ${esc(cita.hora || '')}</div>
           <div class="det">${esc(cita.modalidad || '')} — ${esc(cita.nutricionista || '')}<br>
-            ${presencial ? esc(cita.direccion || '') : 'Te enviamos el enlace de Zoom un día antes.'}</div>
+            ${presencial ? esc(cita.direccion || '') : 'Te enviamos el enlace de la videollamada un día antes.'}</div>
           <div class="aviso">
             <b>Es ${cuando}. Para aprovecharla:</b>
             <ul>
@@ -325,7 +325,7 @@ function pintar(d){
           <div class="btns">
             ${presencial
               ? `<a class="btn btn-b" href="https://maps.google.com/?q=${encodeURIComponent(cita.direccion || '')}" target="_blank" rel="noopener">Ver cómo llegar</a>`
-              : (cita.link_zoom ? `<a class="btn btn-b" href="${esc(cita.link_zoom)}" target="_blank" rel="noopener">Entrar a Zoom</a>` : '')}
+              : (cita.link_zoom ? `<a class="btn btn-b" href="${esc(cita.link_zoom)}" target="_blank" rel="noopener">Entrar a la videollamada</a>` : '')}
             <a class="btn btn-o" href="https://wa.me/${WA}?text=${encodeURIComponent(`Hola, soy ${nombre}. Necesito reagendar mi cita del ${cita.fecha}.`)}" target="_blank" rel="noopener">Necesito reagendar</a>
           </div>
         </div>

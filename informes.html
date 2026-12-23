@@ -190,7 +190,7 @@ function resumenDetalle() { const el = detallesElegidos(), s = document.querySel
 function filasDelMes() {
   const m0 = mesActual(), desde = document.getElementById('f-desde').value || m0 + '-01', hasta = document.getElementById('f-hasta').value || finDeMes(m0);
   const mes = desde.slice(0, 7) === hasta.slice(0, 7) && desde.endsWith('-01') && hasta === finDeMes(desde.slice(0, 7)) ? desde.slice(0, 7) : desde + '_' + hasta, prof = document.getElementById('f-nutri').value, lp = document.getElementById('f-llega').value, det = detallesElegidos();
-  return { mes, citas: CITAS.citas.filter(c => c.fecha >= desde && c.fecha <= hasta && ['Asistió', 'No asistió'].includes(c.estado)
+  return { mes, citas: CITAS.citas.filter(c => c.fecha >= desde && c.fecha <= hasta && !['Cancelada', 'Reprogramada'].includes(c.estado)   // 23-dic: igual que «Informe de ventas»; antes faltaban las citas aún no atendidas
     && (!prof || nutri(c) === prof) && (!lp || (lp === '(sin dato)' ? !llegaPor(fichaDe(c)) : llegaPor(fichaDe(c)) === lp))
     && (!det.length || det.includes(String(fichaDe(c).tipo_paciente || '').trim() || '(sin dato)')))
     .sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)) };
@@ -229,7 +229,7 @@ async function descargarReporte() {
   const reporte = citas.map(c => { const f = fichaDe(c), fp = c.fecha_pago || '';
     return [F(c.fecha), +c.fecha.slice(5, 7), c.paciente, f.dni || '', f.sexo || '', c.telefono || f.telefono || '', c.email || f.email || '', llegaPor(f), f.tipo_paciente || '',
       nutri(c), c.servicio || c.modalidad || '', monto(c), c.paquete_id ? F(inicioPaq(c.paquete_id)) : '', c.nro_paquete || '', pagado(c) ? 'Si' : 'No',
-      fp ? F(fp) : '', fp ? +fp.slice(5, 7) : '', c.medio_pago || '', '', c.tipo === 'Primera cita' ? 'Si' : '', c.estado === 'Asistió' ? 'Si' : 'No', ''];
+      fp ? F(fp) : '', fp ? +fp.slice(5, 7) : '', c.medio_pago || '', '', c.tipo === 'Primera cita' ? 'Si' : '', c.estado === 'Asistió' ? 'Si' : c.estado === 'No asistió' ? 'No' : 'Pendiente', ''];
   });
   const at = citas.filter(c => c.estado === 'Asistió'), nuevos = at.filter(c => c.tipo === 'Primera cita');
   const nCon = re => nuevos.filter(c => re.test(sinT(fichaDe(c).llega_por))).length || '-';
@@ -240,7 +240,7 @@ async function descargarReporte() {
     ['Pacientes Avendaño nuevos', nCon(/avenda/)], ['Pacientes Dr. Salazar nuevos', nCon(/salazar/)], ['Paciente nuevos Dra Hellen', nCon(/hellen/)],
     ['Paciente nuevos Dr. Bringas', nCon(/bringas/)], ['Paciente nuevos Dra. Yara', nCon(/yara/)], ['Paciente nuevos Dr. Erick', nCon(/erick/)],
     ['Paciente nuevos Dr. Rodriguez', nCon(/rodriguez/)], ['Cobrado en citas atendidas (S/)', at.filter(pagado).reduce((s, c) => s + (Number(monto(c)) || 0), 0)]];
-  const aven = at.filter(c => /avenda/.test(sinT(fichaDe(c).llega_por)));
+  const aven = citas.filter(c => c.estado !== 'No asistió' && /avenda/.test(sinT(fichaDe(c).llega_por)));
   // 24-nov (formato de Sheilla): entra cada cita «pre/post operación» de Avendaño; el diagnóstico es de la cita (PRE o POST) y la cirugía
   // GTM salvo que diga BY PASS. El BIG no va: lo paga cada paciente.
   const prepost = aven.filter(c => /(pre|post) ?operaci/.test(sinT(c.servicio)) && !/big|balon/.test(sinT((c.servicio || '') + ' ' + fichaDe(c).tipo_paciente)));
@@ -256,7 +256,7 @@ async function descargarReporte() {
         [7, 'OBSERVACIONES Y/O COMENTARIOS DE IMPORTANCIA', 4], [8, '', 4], [9, 'COMPROBANTE DE PAGO', 4], [10, 'IMPORTE', 4]], 25],
       [8, [[0, '', 3], [1, '', 3], [2, '', 4], [3, '', 3], [4, '', 3], [5, '', 3], [6, '', 3], [7, '', 4], [8, '', 4], [9, 'SUSTENTO (NUMERO)', 4], [10, '', 4]], 24],
       ...prepost.map((c, k) => { const f = fichaDe(c);
-        return [9 + k, [[0, k + 1, 5], [1, F(c.fecha), 6], [2, f.dni || '', 7], [3, c.paciente, 5], [4, diag(c), 5], [5, edad(f.fecha_nacimiento, c.fecha), 5], [6, '', 5], [7, '', 5], [8, '', 5], [9, '', 5], [10, 150, 5]]]; })] } };
+        return [9 + k, [[0, k + 1, 5], [1, F(c.fecha), 6], [2, f.dni || '', 7], [3, c.paciente, 5], [4, diag(c), 5], [5, edad(f.fecha_nacimiento, c.fecha), 5], [6, '', 5], [7, c.estado === 'Asistió' ? '' : 'Programada, aún no atendida', 5], [8, '', 5], [9, '', 5], [10, 150, 5]]]; })] } };
   const partir = n => { const t = String(n).trim().split(/\s+/); return t.length < 3 ? [t[1] || '', '', t[0] || '', ''] : [t[t.length - 2], t[t.length - 1], t[0], t.slice(1, -2).join(' ')]; };
   const salazar = citas.filter(c => /salazar/.test(sinT((c.servicio || '') + ' ' + fichaDe(c).llega_por)));
   const hojas = [
@@ -271,7 +271,7 @@ async function descargarReporte() {
   // 24-nov (Sheilla): con Avendaño, el Excel abre en las hojas de la clínica; antes abría en REPORTE DE CITAS y parecía que no salía.
   if (/avenda/.test(sinT(lp))) hojas.unshift(...hojas.splice(2, 2));
   libroExcel(`reporte-citas-${mes}${prof ? '-' + sinT(prof).replace(/\W+/g, '-') : ''}${lp ? '-' + sinT(lp).replace(/\W+/g, '-') : ''}.xlsx`, hojas);
-  est.textContent = /avenda/.test(sinT(lp)) ? `Descargado: ${prepost.length} citas pre y post y ${aven.length} citas Avendaño (hojas 1 y 2 del Excel).` : `Descargado: ${reporte.length} citas (${at.length} atendidas).`;
+  est.textContent = /avenda/.test(sinT(lp)) ? `Descargado: ${prepost.length} citas pre y post y ${aven.length} citas Avendaño (hojas 1 y 2 del Excel).${prepost.some(c => c.estado !== 'Asistió') ? ` ${prepost.filter(c => c.estado !== 'Asistió').length} están programadas y aún no se atienden.` : ''}` : `Descargado: ${reporte.length} citas (${at.length} atendidas).`;
 }
 cargar(leer());
 </script>
