@@ -272,7 +272,16 @@ function delta(meds, campo, unidad, bajarEsBueno = true){
   return `<div class="d ${clase}">${signo}${d} ${unidad} desde el inicio</div>`;
 }
 
+// 26-dic: la ficha llega con otro formato que el del ejemplo; sin esto decía «Hola,» y «Todavía no está agendado» aunque hubiera cita.
+function adaptar(d){
+  if (d.paciente?.nombre_1 || !d.nombre) return d;
+  const limpio = String(d.nombre).toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase());
+  return { ...d, paciente: { nombre_1: limpio, nutricionista_asignada: d.paciente?.nutricionista || '' },
+    proxima_cita: d.proxima_cita || (d.proximo_control ? { fecha: d.proximo_control } : null) };
+}
+const hora12 = h => { const [a, b] = String(h || '').split(':').map(Number); return h && !isNaN(a) ? `${a % 12 || 12}:${String(b || 0).padStart(2, '0')} ${a < 12 ? 'a. m.' : 'p. m.'}` : ''; };
 function pintar(d){
+  d = adaptar(d);
   const p = d.paciente || {};
   const nombre = [p.nombre_1, p.apellido_1].filter(Boolean).join(' ');
   const meds = d.mediciones || [];
@@ -291,7 +300,7 @@ function pintar(d){
   $('#app').innerHTML = `
     <div class="saludo">
       <h1>Hola, ${esc(p.nombre_1 || '')}</h1>
-      <p>Acá tienes tu próxima cita, tu avance y tus planes. Todo en un solo lugar.</p>
+      <p>${meds.length ? 'Aquí tienes tu próxima cita, tu avance y tus planes.' : 'Aquí ves tu próxima cita y nos envías tus medidas.'}</p>
     </div>
 
     <div class="grid dos">
@@ -304,10 +313,10 @@ function pintar(d){
           <div class="btns"><a class="btn btn-b" href="https://descubre.vanessatello.com.pe/reservar.html">Agendar mi control</a></div>
         </div>`}
         <div class="card cita"${hayCita ? '' : ' hidden'}>
-          <span class="estado">Tu próxima cita · ${esc(cita.estado || '')}</span>
-          <div class="fecha">${fmt(cita.fecha)} · ${esc(cita.hora || '')}</div>
-          <div class="det">${esc(cita.modalidad || '')} — ${esc(cita.nutricionista || '')}<br>
-            ${presencial ? esc(cita.direccion || '') : 'Te enviamos el enlace de la videollamada un día antes.'}</div>
+          <span class="estado">Tu próxima cita${cita.estado ? ' · ' + esc(cita.estado) : ''}</span>
+          <div class="fecha">${fmt(cita.fecha)}${cita.hora ? ' · ' + hora12(cita.hora) : ''}</div>
+          <div class="det">${[cita.modalidad, cita.nutricionista].filter(Boolean).map(esc).join(' — ')}<br>
+            ${presencial ? esc(cita.direccion || '') : cita.modalidad ? 'El enlace de la videollamada te llega por correo o por WhatsApp antes de la cita.' : 'Escríbenos si necesitas confirmar la hora.'}</div>
           <div class="aviso">
             <b>Es ${cuando}. Para aprovecharla:</b>
             <ul>
@@ -331,7 +340,7 @@ function pintar(d){
         </div>
 
         <!-- ---------- progreso ---------- -->
-        <div class="card">
+        <div class="card"${meds.length ? '' : ' hidden'}>
           <h2 class="dato">Tu avance</h2>
           <div class="kpis">
             <div class="kpi"><div class="n">${ult.peso ?? '—'}</div><div class="t">kg de peso</div>${delta(meds,'peso','kg')}</div>
@@ -378,7 +387,7 @@ function pintar(d){
 
       <!-- ---------- columna lateral ---------- -->
       <div>
-        <div class="card">
+        <div class="card"${p.adherencia || d.seguimiento?.nro_seguimientos ? '' : ' hidden'}>
           <span class="eti">Cómo vas</span>
           <h2 class="dato" style="margin:.3rem 0 .6rem">Tu seguimiento</h2>
           <p style="font-size:.92rem;font-weight:300;margin-bottom:.8rem">
@@ -394,14 +403,14 @@ function pintar(d){
           </table>
         </div>
 
-        <div class="card">
+        <div class="card"${(d.recomendaciones || []).length ? '' : ' hidden'}>
           <span class="eti">De tu última cita</span>
           <h2 style="margin:.3rem 0 .7rem">Recomendaciones</h2>
           <ul class="recos">${(d.recomendaciones || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
           <p class="valida">Validado por <b>Lic. Vanessa Tello</b> · Nutricionista colegiada · CNP 5788</p>
         </div>
 
-        <div class="card">
+        <div class="card"${(d.planes || []).length || (d.resultados_seca || []).length ? '' : ' hidden'}>
           <span class="eti">Tus documentos</span>
           <h2 style="margin:.3rem 0 .5rem">Planes y resultados</h2>
           ${[...(d.planes || []).map(x => ({...x, ico:'brand/Paquete-2-Virtual.png'})),
@@ -416,7 +425,7 @@ function pintar(d){
             </div>`).join('') || '<p class="nota">Todavía no hay documentos cargados.</p>'}
         </div>
 
-        <div class="card">
+        <div class="card"${(d.citas || []).length ? '' : ' hidden'}>
           <span class="eti">Historial</span>
           <h2 style="margin:.3rem 0 .5rem">Tus citas</h2>
           <table>
@@ -474,6 +483,12 @@ if (!token && !dni && !demo){
     if (demo && d.proxima_cita) {
       const f = new Date(Date.now() + 5 * 864e5);
       d.proxima_cita.fecha = f.toISOString().slice(0, 10);
+    }
+    if (d.ok === false) {
+      $('#app').innerHTML = `<div class="error"><b>No encontramos una ficha con ese DNI</b>
+        Revísalo e intenta otra vez, o escríbenos por WhatsApp al <a href="https://wa.me/${WA}" style="color:var(--verde-osc);font-weight:900">991 137 288</a>.
+        <p style="margin-top:1rem"><a class="btn btn-s" href="cliente.html">Volver a escribir mi DNI</a></p></div>`;
+      return;
     }
     pintar(d);
   })

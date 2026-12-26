@@ -25,19 +25,9 @@
 .pr-tabs button{border:1px solid var(--l);background:#fff;border-radius:12px;padding:10px 8px;font:inherit;font-weight:700;color:inherit;cursor:pointer;display:flex;gap:8px;justify-content:center;align-items:center}
 .pr-tabs button[aria-pressed=true]{background:var(--vo);border-color:var(--vo);color:#fff}
 .pr-tabs b{font-size:13px;opacity:.85}
-.pr-tabs.chicas{grid-template-columns:1fr 1fr;margin:0 0 8px}.pr-tabs.chicas[hidden]{display:none}.pr-tabs.chicas button{padding:7px 6px;font-size:13px;font-weight:600;border-radius:9px}
+.pr-tabs.chicas{grid-template-columns:1fr 1fr;margin:0 0 8px}.pr-tabs.chicas[hidden]{display:none}.pr-tabs.chicas button:first-child{grid-column:1/-1}.pr-tabs.chicas button{padding:7px 6px;font-size:13px;font-weight:600;border-radius:9px}
 .filtros .corte{flex-basis:100%;height:0}
-.filtros-tarea .sep{width:1px;background:var(--l);margin:4px 3px}
-.msj{padding:12px 14px;border-bottom:1px solid var(--l)}
-.msj header{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
-.msj header small{color:#6B7064}
-.msj p{margin:7px 0 0;padding:8px 12px;border-radius:4px 12px 12px 12px;font-size:15px;line-height:1.4;width:fit-content;max-width:min(100%,640px);overflow-wrap:anywhere}
-.msj .dicho{background:#F1F3EC}
-.msj .resp{background:#E8F3FB;border-radius:12px 4px 12px 12px;margin-left:28px;font-size:14px}
-.msj footer{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.filtros-tarea{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.m-rosa{background:#FCE7F1;color:#A3195B}.m-morado{background:#EFEAFB;color:#5B3EA8}
-/* 22-dic: filtros */
+
 .filtros{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 7px}
 .filtros.dos select{flex:1;min-width:0}
 .filtros select,.emb-filtros select{border:1px solid var(--b);border-radius:8px;background:#fff;padding:6px 8px;font:inherit;font-size:13px;color:var(--t)}
@@ -58,7 +48,7 @@
 .chip{border:1px solid var(--b);background:#fff;border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--vo);border-color:var(--vo);color:#fff}
 .emb{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;align-items:flex-start}
-.emb-col{flex:0 0 228px;background:var(--l);border-radius:12px;padding:8px}
+.emb-col{flex:0 0 228px;width:228px;min-width:0;box-sizing:border-box;background:var(--l);border-radius:12px;padding:8px}
 .emb-col h3{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;margin:2px 4px 8px}
 .emb-col h3 b{background:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
 .emb-col h3 i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;font-style:normal}
@@ -171,6 +161,16 @@ main{padding:16px 0 60px}
 .chat .msg.sale{align-self:flex-end;background:#E3EBD3}
 .chat .msg.bot{background:#EEF0F7}
 .mas{position:relative}
+.mas-raro summary{padding:6px 12px;color:var(--s);font-size:13px;font-weight:700}.mas-raro .btn{margin-top:6px}
+details.mas{width:auto;padding:0;border:0;background:none}   /* .mas también es «Ver más»: de ahí salía la franja gris */
+.barra-tareas{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px;font-size:13px;color:var(--s)}
+.barra-tareas input[type=search]{flex:1 1 220px;width:auto}
+.barra-tareas label[hidden]{display:none}
+.enlace{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--vo);text-decoration:underline;cursor:pointer}
+.volver{display:none}
+#chat-nuevo{position:sticky;top:0;align-self:center}
+#chat-hechos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mas-filtros{margin:0 0 7px;font-size:13px}.mas-filtros summary{cursor:pointer;color:var(--vo);font-weight:700;padding:4px 2px 8px}
 .mas summary{list-style:none;cursor:pointer}.mas summary::-webkit-details-marker{display:none}
 .mas-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:6px;min-width:220px;padding:8px;background:#fff;border:1px solid var(--b);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .mas-menu .btn,.mas-menu .tab{justify-content:flex-start;text-align:left;width:100%;text-decoration:none}
@@ -256,7 +256,8 @@ dialog .sub{margin:2px 0 10px;color:var(--s);font-size:12.5px}
 .barra .titulo{width:100%;font-size:10.5px;font-weight:900;color:var(--s);text-transform:uppercase;letter-spacing:.05em}
 fieldset{border:0;padding:0;margin:0 0 12px}
 legend{font-size:10.5px;font-weight:900;color:var(--vo);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
-.campos{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.campos label{min-width:0}.campos select,.campos input,.campos textarea{max-width:100%;min-width:0;width:100%}.campos input[type=radio],.campos input[type=checkbox]{width:auto}
 .campos label{display:flex;flex-direction:column;font-size:12px;font-weight:700;color:var(--s);gap:3px}
 .campos .ancho{grid-column:1/-1}
 .campos input,.campos select,.campos textarea{height:34px;padding:0 9px;border:1px solid var(--b);border-radius:7px;background:#fff;font-size:14px;font-weight:400;color:var(--t)}
@@ -303,7 +304,13 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
   .panel.chats .menu{display:block;overflow:visible}
   .panel.chats .menu .grupo{display:block}
   .panel.chats .menu .item{width:100%;white-space:normal}
-  .panel.chats #chats-lista{max-height:46vh}
+  .panel.chats #chats-lista{max-height:60vh}
+  .volver{display:inline-flex;margin-bottom:8px}
+  .panel.chats:not(.abierto)>.chat-conv{display:none}
+  .panel.chats.abierto>.menu{display:none}
+  .panel:not(.chats) .menu{flex-wrap:wrap;overflow:visible}
+  .panel:not(.chats) .menu .item{border:1px solid var(--l);padding:6px 8px}
+  #hoy-menu .item .marca{display:none}
   .panel:not(.chats) .menu .grupo{display:none}
   .item{width:auto;flex:0 0 auto;white-space:nowrap}
   .item.vacia{display:none}
@@ -320,6 +327,8 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
   .celda .cuenta{display:block}
   header.top{position:static}
   header.top .wrap{height:auto;flex-wrap:wrap;padding:8px 0;gap:6px}
+  header.top img{display:none}
+  .barra-tareas label{flex:1 1 140px;display:flex;align-items:center;gap:6px}.barra-tareas label .cargo{flex:1;width:0;min-width:0;max-width:none}#tareas-orden-caja{display:none}
   .tabs{order:3;flex:0 0 100%;min-width:0;height:40px;border-top:1px solid var(--l)}
   .tab{flex:1;justify-content:center;min-width:0;padding:0 6px;gap:3px;font-size:13px}
   .tab .ico{display:none}
@@ -329,7 +338,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
   .c-quien{grid-area:quien}
   .c-detalle{grid-area:detalle}
   .c-acciones{grid-area:acciones;justify-content:flex-start;margin-top:4px}
-  .campos{grid-template-columns:1fr}
+  .campos{grid-template-columns:minmax(0,1fr)}
   .campos input,.campos select{font-size:16px}
   input[type=search],.cargo{font-size:16px}
   details.filtros-mas .caja{width:min(320px,calc(100vw - 32px))}
@@ -378,14 +387,15 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
     <button class="btn" data-pacientes>Pacientes</button>
     <button class="btn" id="recargar" aria-label="Actualizar" title="Actualizar">↻</button>
     <details class="mas"><summary class="btn">Más ▾</summary><div class="mas-menu">
-      <button class="tab" role="tab" data-vista="seguimiento">Seguimiento</button>
-      <a class="btn" href="informes.html">Reportes</a>
-      <a class="btn" href="bot-noche.html">Asistente (bot)</a>
+      <button class="tab" role="tab" data-vista="seguimiento">Seguimiento de pacientes</button>
+      <a class="btn" href="informes.html">Reportes y Excel de la clínica</a>
       <button class="btn" id="precios">Precios</button>
       <button class="btn" id="mensajes">Mensajes de WhatsApp</button>
-      <button class="btn" id="plantillas" title="Mensajes aprobados por Meta para escribir después de 24 horas">Plantillas de Meta</button>
-      <button class="btn" id="sincronizar" title="Igualar Kommo con el portal y traer lo nuevo de Kommo">⇄ Igualar con Kommo</button>
-      <a class="btn" href="guia.html" target="_blank" rel="noopener">? Ayuda</a>
+      <a class="btn" href="bot-noche.html">Respuestas automáticas (bot)</a>
+      <a class="btn" href="guia.html" target="_blank" rel="noopener">Guía de uso</a>
+      <details class="mas-raro"><summary>Avanzado</summary>
+        <button class="btn" id="sincronizar" title="Se hace solo cada mañana a las 7:00. Úsalo si necesitas que Kommo tenga los cambios ahora.">Actualizar Kommo ahora</button>
+        <button class="btn" id="plantillas" title="Mensajes aprobados por Meta para escribir después de 24 horas">Plantillas de Meta</button></details>
       <label class="nota">Tu cargo <select id="cargo" class="cargo" aria-label="Tu cargo"></select></label>
     </div></details>
   </div></header>
@@ -393,24 +403,25 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
   <main class="wrap">
     <section id="vista-hoy" role="tabpanel">
       <div class="titular"><h1 id="hoy-fecha"></h1><p id="hoy-resumen"></p></div>
-      <label>Profesional <select id="tareas-prof"><option value="">Todas</option><option>Lic. Vanessa Tello</option><option>Nutricionista del equipo</option></select></label>
       <div class="consejo" id="consejo" hidden>
         <span><b>Cómo se usa:</b> elige una tarea → toca <b>WhatsApp</b> (el mensaje ya está escrito) → marca lo que pasó. La paciente sale de la lista.</span>
         <button type="button" id="consejo-ok" aria-label="Cerrar consejo">×</button>
       </div>
       <div class="panel">
         <nav class="menu" id="hoy-menu" aria-label="Listas de trabajo"></nav>
-        <div><label class="nota" style="display:block;padding:12px">Citas por confirmar y por pagar: <select id="confirmaciones-periodo" class="cargo"><option value="mes">Este mes</option><option value="semana">Próximos 7 días</option></select></label>
-        <div class="nota" style="padding:0 12px 12px"><label>Orden <select id="tareas-orden"><option value="proximas">Fecha de cita: de menor a mayor</option><option value="recientes">Fecha de cita: de mayor a menor</option></select></label> <input id="tareas-buscar" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente en tareas"></div><div class="lista" id="hoy-lista"></div></div>
+        <div><div class="barra-tareas"><input id="tareas-buscar" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente en tareas">
+          <label>De <select id="tareas-prof" class="cargo"><option value="">Todas</option><option>Lic. Vanessa Tello</option><option>Nutricionista del equipo</option></select></label>
+          <label id="tareas-periodo">Citas <select id="confirmaciones-periodo" class="cargo"><option value="semana">Próximos 7 días</option><option value="mes" selected>Este mes</option><option value="todas">Todas las próximas</option></select></label>
+          <label id="tareas-orden-caja">Orden <select id="tareas-orden" class="cargo"><option value="proximas">Más próximas primero</option><option value="recientes">Más lejanas primero</option></select></label></div><div class="lista" id="hoy-lista"></div></div>
       </div>
     </section>
 
     <section id="vista-embudo" role="tabpanel" hidden>
-      <div class="titular"><h1>Embudo</h1><p class="nota">Toca una tarjeta para abrir su chat. «Comentó en redes»: solo comentó en público.</p></div>
+      <div class="titular"><h1>Embudo</h1><p>En qué paso está cada persona interesada. Toca una tarjeta para abrir su chat.</p></div>
       <div class="venta" id="emb-venta"></div>
       <div class="emb-filtros"><input id="emb-buscar" type="search" placeholder="Buscar nombre" aria-label="Buscar en el embudo"><span id="emb-canales"></span>
         <select id="emb-dias" aria-label="Período"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="60" selected>Últimos 60 días</option></select>
-        <label class="nota"><input type="checkbox" id="emb-pend"> Falta responder</label><button type="button" class="chip limpiar" id="emb-limpiar" hidden>✕ Limpiar</button></div>
+        <button type="button" class="enlace" data-ir-chats="mensajes" data-estado="falta">Ver los que faltan responder →</button><button type="button" class="chip limpiar" id="emb-limpiar" hidden>✕ Limpiar</button></div>
       <div class="emb" id="emb-cols"></div>
     </section>
 
@@ -421,15 +432,17 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
           <input id="chats-buscar" type="search" placeholder="Buscar nombre o teléfono" aria-label="Buscar chat">
           <div id="chats-estado" class="pr-tabs chicas" role="group" aria-label="Respondidos o no"></div>
           <div id="chats-rapidos" class="filtros"></div>
-          <div class="filtros dos"><select id="chats-etapa" aria-label="Etapa"></select></div>
+          <details class="mas-filtros"><summary>Más filtros</summary><div id="chats-quien" class="filtros"></div><div class="filtros dos"><select id="chats-etapa" aria-label="Etapa"></select></div></details>
           <div id="chats-lista"></div>
         </div>
         <div class="lista chat-conv">
-          <div id="chat-cab"><p class="nota">Elige un chat de la lista.</p></div>
+          <button type="button" class="btn volver" id="chat-volver">← Volver a la lista</button>
+          <div id="chat-cab"><p class="vacio">Elige una conversación de la lista para leerla y contestar.</p></div>
           <div class="chat" id="chat-msgs" hidden></div>
+          <button type="button" class="chip" id="chat-nuevo" hidden>Escribió de nuevo · Ver mensaje</button>
           <form id="chat-form" hidden><textarea id="chat-texto" placeholder="Escribe tu respuesta…" aria-label="Tu respuesta"></textarea><button class="btn pri" type="submit">Enviar</button></form>
           <p class="error" id="chat-error" hidden></p>
-          <p class="nota">Los mensajes nuevos aparecen en la lista en 1 a 2 minutos; la conversación se lee al abrir el chat. En el portal solo se guarda el último mensaje de cada persona, por 30 días.</p>
+          <p class="nota">Los mensajes nuevos aparecen en la lista en 1 o 2 minutos.</p>
         </div>
       </div>
     </section>
@@ -456,12 +469,12 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
         <button type="button" class="btn" data-bloquear>Bloquear agenda</button>
         <input id="f-texto" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente">
       </div>
-      <p class="leyenda">📅 Google Calendar de Vanessa · <i class="e-por"></i>Por confirmar <i class="e-conf"></i>Confirmada <i class="e-asis"></i>Asistió <i class="e-no"></i>No asistió · <span id="ley-modalidad"></span></p>
+      <p class="leyenda"><i class="e-por"></i>Por confirmar <i class="e-conf"></i>Confirmada <i class="e-asis"></i>Asistió <i class="e-no"></i>No asistió · <span id="ley-modalidad"></span></p>
       <div id="lista"></div>
     </section>
 
     <section id="vista-seguimiento" role="tabpanel" hidden>
-      <div class="titular"><h1>Seguimiento nutricional</h1><p>Tres seguimientos por consulta (3, 7 y 14 días) y fechas adicionales elegidas por Ximena. Consultas atendidas desde el 1 de octubre.</p></div>
+      <div class="titular"><h1>Seguimiento nutricional</h1><p>Para escribirle a cada paciente a los 3, 7 y 14 días de su consulta y anotar cómo le va.</p></div>
       <div class="panel">
         <nav class="menu" id="seg-menu" aria-label="Listas de seguimiento"></nav>
         <div class="lista" id="seg-lista"></div>
@@ -472,7 +485,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
       <div class="titular"><h1>Cobros y ventas</h1><p>Lo pagado, lo pendiente, los paquetes y las clínicas.</p></div>
       <div class="panel">
         <nav class="menu" id="cob-menu" aria-label="Cobros"></nav>
-        <div><label class="nota" style="display:block;padding:12px">Citas: <select id="cobros-periodo" class="cargo"><option value="mes">Este mes</option><option value="todas">Todas las fechas</option></select></label>
+        <div><label class="barra-tareas" id="cobros-periodo-caja">Citas de <select id="cobros-periodo" class="cargo"><option value="mes">Este mes</option><option value="todas">Todas las fechas</option></select></label>
         <div class="lista" id="cob-lista"></div></div>
       </div>
     </section>
@@ -543,6 +556,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
     <label>Qué se bloquea<select name="modalidad"><option value="Ambas">Toda la agenda</option><option value="Presencial">Solo presencial (sigue la virtual)</option><option value="Virtual">Solo virtual (sigue la presencial)</option></select></label>
     <label>Motivo<input name="motivo" value="No disponible" required></label>
     <label>Desde<input name="inicio" type="datetime-local" required></label><label>Hasta<input name="fin" type="datetime-local" required></label>
+    <div class="ancho" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn chico" data-tramo="08:00-14:15">Solo la mañana</button><button type="button" class="btn chico" data-tramo="14:15-20:00">Solo la tarde</button><button type="button" class="btn chico" data-tramo="00:00-24:00">Todo el día</button></div>
     <label>Repetición<select name="repeticion"><option value="no">Una sola vez</option><option value="semanal">Cada semana</option><option value="mensual">Mismo día y semana del mes</option></select></label>
     <label>Repetir hasta<input name="repetir_hasta" type="date"></label>
   </div><p class="nota">La repetición mensual conserva el día de la semana y su posición (por ejemplo, primer jueves). Elige un fin dentro de un año. Editar un bloqueo repetido modifica su serie. Puedes bloquear un turno o un día completo. Si hay citas, primero debes reagendarlas.</p>
@@ -562,23 +576,25 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
       <label>Fecha de nacimiento<input name="fecha_nacimiento" type="date" min="1920-01-01"></label><label>Sexo<select name="sexo"><option value="">—</option><option>Femenino</option><option>Masculino</option></select></label>
       <label>Llega por<input name="llega_por" list="lista-llega" autocomplete="off" placeholder="Instagram, TikTok, referida…"></label>
       <label>Tipo de paciente<select name="tipo_paciente"></select></label>
-      <label>Tipo<select name="tipo"><option value="">—</option><option>Primera cita</option><option>Control</option><option>Paquete</option><option>Pre operación</option><option>Post operación</option></select></label>
+      <label>Tipo de cita<select name="tipo"><option value="">—</option><option>Primera cita</option><option>Control</option><option>Paquete</option><option>Pre operación</option><option>Post operación</option></select></label>
     </div>
     <p class="nota" id="nota-tipo"></p>
   </fieldset>
   <fieldset><legend>Cita</legend>
     <div class="campos">
+      <label class="ancho">Profesional<select name="profesional"><option value="Lic. Vanessa Tello">Lic. Vanessa Tello</option><option value="Nutricionista del equipo">Nutricionista del equipo</option></select></label>
       <div class="ancho segmento" role="radiogroup" aria-label="Modalidad">
         <label><input type="radio" name="modalidad" value="Presencial">Presencial</label>
         <label><input type="radio" name="modalidad" value="Virtual" checked>Virtual</label>
       </div>
+      <p class="nota ancho" id="nota-video" style="margin:0"></p>
       <label>Fecha<input name="fecha" type="date" required></label>
       <label>Hora<input name="hora" type="time" step="300" required></label>
       <div class="ancho"><div class="turnos" id="turnos"></div><p class="nota" id="turnos-nota"></p></div>
     </div>
   </fieldset>
   <fieldset><legend>Pago</legend>
-    <div class="campos">
+    <div class="campos" id="campos-pago">
       <label class="ancho">Servicio<select name="servicio" id="servicio"></select></label>
       <p class="nota ancho" id="nota-moneda" hidden>Este paquete está en dólares. Escribe el precio en soles (al tipo de cambio del día) para que Cobros, los reportes y Kommo cuadren.</p>
       <label>Precio de lista (S/)<input name="precio_lista" type="number" min="0" step="any"></label>
@@ -595,7 +611,6 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
   <details class="mas-datos"><summary>Más datos</summary>
     <div class="campos">
       <label>Estado<select name="estado"></select></label>
-      <label>Profesional<select name="profesional"><option value="Lic. Vanessa Tello">Lic. Vanessa Tello</option><option value="Nutricionista del equipo">Nutricionista del equipo</option></select></label>
       <label class="ancho" id="zoom-campo">Enlace de la videollamada<input name="enlace_zoom" type="url" placeholder="Vacío: con la Lic. Vanessa se crea un Meet solo"></label>
       <label class="ancho">Notas de la paciente<textarea name="nota_paciente" maxlength="2000" placeholder="Cirugía, médico, alergias… Se ve en todas sus citas"></textarea><small>Queda en su historia: aparece en todas sus citas, también en las nuevas.</small></label>
       <label class="ancho">Notas de esta cita<textarea name="notas" placeholder="Solo para esta cita"></textarea></label>
@@ -677,7 +692,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-23h';
+const VERSION_PORTAL = '2026-12-26a';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -796,8 +811,10 @@ const sinCobro = c => /^(pre|post)(operacion|operatori[oa])?$/.test(sinTildes(c.
   /^cita (pre|post) operacion$/.test(sinTildes(c.servicio)) ||
   // 15-dic (Sheilla): el tipo PRE/POS solo quita el cobro si no se eligió un servicio con precio; si se eligió uno, se cobra.
   (/^(pre|pos|post)\s*-/.test(sinTildes(c.tipo_paciente ?? (c.paciente ? fichaDe(c).tipo_paciente : ''))) && !(SERVICIOS.find(x => x[0] === c.servicio)?.[1] > 0));
-const conDeuda = c => !sinCobro(c) && ['Por pagar','Adelanto 25%'].includes(c.pago);
-const pagoVisible = c => sinCobro(c) && ['Por pagar','Adelanto 25%'].includes(c.pago) ? 'Solo recordatorio' : c.pago;
+// 26-dic: «· ya pagada», «· pagado» y «· cortesía» son servicios de S/0: nunca se cobran (salía «debe S/0» y se le pedía el 25 %).
+const yaCubierto = c => /· (ya )?pagad[oa]|cortes[ií]a/i.test(c.servicio || '') || (c.monto != null && c.monto !== '' && Number(c.monto) === 0) || (c.paquete_id && Number(c.nro_paquete) > 1);
+const conDeuda = c => !sinCobro(c) && !yaCubierto(c) && ['Por pagar','Adelanto 25%'].includes(c.pago);
+const pagoVisible = c => sinCobro(c) && ['Por pagar','Adelanto 25%'].includes(c.pago) ? 'Solo recordatorio' : yaCubierto(c) && c.pago === 'Por pagar' ? 'Ya pagada' : c.pago;
 const ordenCitas = (a,b,orden='proximas') => ((a.fecha+(a.hora || '')).localeCompare(b.fecha+(b.hora || '')) || Number(a.id || 0)-Number(b.id || 0)) * (orden==='recientes' ? -1 : 1);
 
 // ---------- mensajes de WhatsApp (textos en la base: public.vt_plantillas)
@@ -843,7 +860,7 @@ function wa(c, tipo, etiqueta = 'WhatsApp') {
   if(sinCobro(c) && ['pago','saldo'].includes(tipo)) return '';
   if (tipo === 'cita') tipo = c.fecha >= D.hoy && viva(c) ? (diasRecordatorio().includes(c.fecha) || c.fecha === D.hoy ? 'recordatorio' : 'confirmar') : '';
   // Sheilla, 19-oct: el recordatorio de confirmar es solo para citas pagadas; si debe, el mensaje pide el pago.
-  if (['recordatorio', 'confirmar'].includes(tipo) && conDeuda(c)) tipo = c.pago === 'Adelanto 25%' ? 'saldo' : 'pago';
+  if (['recordatorio', 'confirmar'].includes(tipo) && conDeuda(c)) { tipo = c.pago === 'Adelanto 25%' ? 'saldo' : 'pago'; etiqueta = tipo === 'saldo' ? 'Pedir el saldo' : 'Pedir el pago'; }
   const t = telNorm(c.telefono);
   if (!t) return c.fecha && c.hora && c.id ? `<button type="button" class="btn chico" data-abrir-ficha="${c.id}" title="Agrega el teléfono en la ficha">Falta el teléfono</button>` : '<span class="pill gris">Sin teléfono</span>';
   const abrir = (texto, clase, rotulo, ayuda) => DEMO
@@ -1008,7 +1025,11 @@ function demoEnviar(p) {
 // 22-dic: el servidor no manda campos vacíos ni citas repetidas; aquí se reponen (ver sql/vt-datos-v2.sql).
 const CAMPOS_CITA = ['pago', 'tipo', 'email', 'monto', 'notas', 'lead_id', 'pagador', 'medicion', 'servicio', 'telefono', 'modalidad', 'recordado', 'aviso_pago', 'fecha_pago', 'medio_pago', 'paquete_id', 'enlace_zoom', 'fecha_saldo', 'medio_saldo', 'monto_saldo', 'nro_paquete', 'profesional', 'duracion_min', 'medio_pagado', 'monto_pagado', 'precio_lista', 'descuento_pct', 'paquete_total', 'contacto_desde', 'fecha_adelanto', 'medio_adelanto', 'monto_adelanto', 'actualizado_por', 'contacto_estado', 'contacto_motivo', 'pago_por_revisar', 'origen'];
 const CAMPOS_PACIENTE = ['dni', 'sexo', 'email', 'lead_id', 'telefono', 'llega_por', 'tipo_paciente', 'fecha_nacimiento', 'nota_paciente'];
+// Avisos automáticos que Kommo manda en inglés.
+const EN_ESPANOL = [[/^Unable to open this message[\s\S]*/i, '(mensaje que solo se ve en el WhatsApp del celular)'], [/^The message could not be displayed[\s\S]*/i, '(mensaje que solo se ve en la aplicación de la red social)'], [/^Mentioned you in their story[\s\S]*/i, '(te mencionó en su historia)']];
+const traducir = t => { for (const [a, b] of EN_ESPANOL) if (a.test(t || '')) return b; return t; };
 function reponer(d) {
+  for (const l of [d.chats, d.comentarios]) for (const c of l || []) c.texto = traducir(c.texto);
   const llenar = (l, campos) => { for (const x of l) for (const k of campos) if (x[k] === undefined) x[k] = null; };
   llenar(d.citas, CAMPOS_CITA); llenar(d.pacientes, CAMPOS_PACIENTE);
   const porId = new Map(d.citas.map(c => [c.id, c]));
@@ -1206,40 +1227,23 @@ const noRespondio = c => boton('No respondió', c.id, { contacto_estado: 'No res
 // 23-dic: una sola vista de mensajes: falta responder, ya respondidos y los que no piden nada (risas, reacciones, «gracias»).
 // Sale de D.chats, igual que la pestaña Chats, para que los números coincidan.
 const porResponder = c => c.ent > c.sal && !c.no_pide && c.ent > Date.now() / 1000 - 14 * 86400;
-const PR = { ver: 'falta', atendio: '', canal: '' };
-const PR_VER = { falta: ['Falta responder', porResponder], listo: ['Ya respondidos', c => c.sal >= c.ent], nada: ['No piden nada', c => c.ent > c.sal && c.no_pide] };
-const mensajes = (ver = PR.ver) => (D.chats || []).filter(c => c.ent > Date.now() / 1000 - 14 * 86400 && PR_VER[ver][1](c)
-  && (!H.texto || sinTildes([c.nombre, c.texto, c.telefono].join(' ')).includes(sinTildes(H.texto)))).sort((x, y) => y.ent - x.ent);
-const pasaPR = (c, sin) => (sin === 'atendio' || !PR.atendio || (c.atendio || 'nadie') === PR.atendio) && (sin === 'canal' || !PR.canal || c.canal === PR.canal);
-const haceCuanto = t => { const s = Date.now() / 1000 - t; return s < 3600 ? `hace ${Math.max(1, Math.round(s / 60))} min` : s < 86400 ? `hace ${Math.round(s / 3600)} h` : 'hace ' + nDias(Math.round(s / 86400)); };
-function filtrosMensajes() {
-  const chip = (tipo, v, n, texto) => n || PR[tipo] === v ? `<button type="button" class="chip" data-pr="${tipo}" data-v="${esc(v)}" aria-pressed="${PR[tipo] === v}">${texto} ${n}</button>` : '';
-  const l = mensajes();
-  return `<span class="pr-tabs" role="group" aria-label="Qué mensajes ver">${Object.entries(PR_VER).map(([k, [t]]) => `<button type="button" data-pr="ver" data-v="${k}" aria-pressed="${PR.ver === k}">${t}<b>${mensajes(k).length}</b></button>`).join('')}</span>`
-    + `<span class="filtros-tarea">${contar(l.filter(c => pasaPR(c, 'canal')), c => c.canal).map(([k, n]) => chip('canal', k, n, icono(k) + esc(k))).join('')}<i class="sep"></i>`
-    + `${Object.keys(ATENDIO).map(k => chip('atendio', k, l.filter(c => pasaPR(c, 'atendio') && (c.atendio || 'nadie') === k).length, icono(ATENDIO[k][2]) + ATENDIO[k][0])).join('')}</span>`;
-}
-const filaMensaje = c => {
-  const falta = c.ent > c.sal, quien = c.atendio === 'bot' ? 'El bot' : 'El equipo';
-  return `<article class="msj"><header>${badgeCanal(c.canal)}<b>${esc(String(c.nombre || 'Sin nombre').replace(/^(Paciente · |Cita \S+ · )/, ''))}</b><small>${haceCuanto(c.ent)}${c.telefono ? ' · ' + esc(fmtTel(c.telefono)) : ''}</small>${falta ? pillAtendio(c) : '<span class="pill verde">Respondido ✓</span>'}</header>
-    <p class="dicho">${c.texto ? esc(c.texto) : '<span class="nota">Abre el chat para leer su mensaje</span>'}</p>
-    ${c.resp ? `<p class="resp"><b>${falta ? 'Antes, ' + quien.toLowerCase() : quien}:</b> ${esc(c.resp)}</p>` : ''}
-    <footer>${chatBtn(c, falta ? 'Responder' : 'Ver chat')}${falta ? `<button type="button" class="btn chico hecho" data-chat-listo="${Number(c.lead_id)}" title="Ya se le contestó por otro lado, o no hace falta">Listo ✓</button>` : ''}<button type="button" class="btn chico" data-no-paciente="${Number(c.lead_id)}" title="Amigos, proveedores o contactos que no son pacientes">No es paciente</button></footer></article>`;
-};
+// Los cuatro grupos suman todos los chats: nadie queda fuera.
+const PR_VER = { falta: ['Falta responder', porResponder], viejo: ['Más de 14 días sin respuesta', c => c.ent > c.sal && !c.no_pide && !porResponder(c)], listo: ['Ya respondidos', c => c.sal >= c.ent], nada: ['No piden nada', c => c.ent > c.sal && c.no_pide] };
 function seccionesHoyBase() {
   const proximos = diasRecordatorio();
-  const permite = c => (!H.prof || c.profesional === H.prof) && (!H.texto || sinTildes(c.paciente).includes(sinTildes(H.texto)));
+  const permite = c => (!H.prof || c.profesional === H.prof) && (!H.texto || coincide([c.paciente, c.telefono].join(' '), H.texto));
   const vivasFuturas = D.citas.filter(c => permite(c) && !esperando(c) && futura(c) && viva(c));
   // 1 día antes: a todas (va con indicaciones). 5 días antes: una sola vez a las que no confirmaron.
-  const hastaConfirmar = H.periodo === 'mes' ? sumar(sumar(D.hoy.slice(0, 7) + '-01', 40).slice(0, 7) + '-01', -1) : sumar(D.hoy, 7);
+  const finMes = sumar(sumar(D.hoy.slice(0, 7) + '-01', 40).slice(0, 7) + '-01', -1), en7 = sumar(D.hoy, 7);
+  const hastaConfirmar = H.periodo === 'todas' ? '9999' : H.periodo === 'mes' && finMes > en7 ? finMes : en7;   // 26-dic: el 31 «Este mes» salía vacío
   const confirmar = vivasFuturas.filter(c => c.fecha > D.hoy && c.fecha <= hastaConfirmar &&
     c.estado === 'Por confirmar' && (proximos.includes(c.fecha) ? !escritoHoy(c) : !c.recordado));
   // 7-nov: una cita confirmada ya no figura en «Confirmar citas»; si es de mañana, solo falta el recordatorio con indicaciones.
   const recordar = vivasFuturas.filter(c => c.estado === 'Confirmada' && proximos.includes(c.fecha) && !escritoHoy(c));
   // Vista mensual: incluye los saldos del mes. La vista semanal conserva el aviso a tres días.
   const cobrar = D.citas.filter(c => permite(c) && (!esperando(c) || avisoPago(c)) && conDeuda(c) && (
-      (futura(c) && viva(c) && c.fecha <= hastaConfirmar && (H.periodo === 'mes' || c.pago === 'Por pagar' || c.fecha <= sumar(D.hoy, 3))) ||
-      (c.estado === 'Asistió' && c.fecha >= (H.periodo === 'mes' ? D.hoy.slice(0, 7) + '-01' : sumar(D.hoy, -30)))))
+      (futura(c) && viva(c) && c.fecha <= hastaConfirmar && (H.periodo !== 'semana' || c.pago === 'Por pagar' || c.fecha <= sumar(D.hoy, 3))) ||
+      (c.estado === 'Asistió' && c.fecha >= sumar(D.hoy, -30))))
     .sort((a,b)=>avisoPago(b) - avisoPago(a) || ordenCitas(a,b,H.orden));
   const hoy = D.citas.filter(c => permite(c) && c.fecha === D.hoy && !['Cancelada', 'Reprogramada'].includes(c.estado));
   const recientes = D.sin_proxima.filter(c => permite(c) && !esperando(c) && diasEntre(c.fecha, D.hoy) >= 1 && diasEntre(c.fecha, D.hoy) <= 120);
@@ -1267,11 +1271,11 @@ function seccionesHoyBase() {
   const agendar = c => `<button type="button" class="btn chico hecho" data-reagendar="${c.id}">Agendar</button>`;
   const noVolvera = c => `<button type="button" class="btn chico" data-no-volvera="${c.id}">No volverá</button>`;
   return [
-    { id: 'pendientes', titulo: 'Les escribimos y no responden', ayuda: 'El equipo ya les escribió y se espera su respuesta. Marca su respuesta, pago, confirmación o cambio de cita.',
-      items: D.citas.filter(c => permite(c) && esperando(c)).map(c => tarjeta(c, { motivo: `Espera: ${esc(c.contacto_motivo)} · desde ${esc(c.contacto_desde?.slice(0, 10) || c.recordado || '')}`,
-        acciones: [wa(c, c.contacto_motivo === 'cobrar' && conDeuda(c) ? (c.pago==='Adelanto 25%' ? 'saldo' : 'pago') : 'confirmar', 'Insistir'), boton('Respondió', c.id, { contacto_estado: 'Respondió' }),
+    { id: 'pendientes', titulo: 'Esperando su respuesta', ayuda: 'El equipo ya les escribió. Cuando contesten, marca aquí lo que pasó.',
+      items: D.citas.filter(c => permite(c) && esperando(c)).map(c => tarjeta(c, { motivo: `${{ confirmar: 'Le pedimos confirmar', cobrar: 'Le pedimos el pago', reagendar: 'Le ofrecimos otra fecha', seguimiento: 'La invitamos a su control' }[c.contacto_motivo] || 'Le escribimos'}${c.contacto_desde || c.recordado ? ' el ' + fechaCorta(String(c.contacto_desde || c.recordado).slice(0, 10)) : ''}`,
+        acciones: [wa(c, c.contacto_motivo === 'cobrar' && conDeuda(c) ? (c.pago==='Adelanto 25%' ? 'saldo' : 'pago') : c.contacto_motivo === 'reagendar' ? 'reagendar' : c.contacto_motivo === 'seguimiento' || !(futura(c) && viva(c)) ? 'control' : 'confirmar', 'Insistir'), boton('Respondió', c.id, { contacto_estado: 'Respondió' }),
           c.estado === 'Por confirmar' ? boton('Confirmó', c.id, { estado: 'Confirmada' }) : '',
-          conDeuda(c) ? boton('Pagó', c.id, { pago: 'Pagado' }) : '', c.estado === 'Reprogramada' ? '' : porReagendar(c), noRespondio(c), `<button class="btn chico" data-liberar="${c.id}">Cancelar</button>`] })) },
+          conDeuda(c) ? boton('Pagó', c.id, { pago: 'Pagado' }) : '', c.estado === 'Reprogramada' ? '' : porReagendar(c), noRespondio(c), futura(c) && viva(c) ? `<button type="button" class="btn chico" data-liberar="${c.id}">Cancelar cita</button>` : ''] })) },
     { id: 'por-reagendar', titulo: 'Pagaron y no tienen fecha', ayuda: 'Pidieron mover su cita, ya pagaron y todavía no tienen fecha nueva.',
       items: reagendar.filter(c => !conDeuda(c)).map(c => tarjeta(c, { motivo: 'Pagado · sin nueva fecha', acciones: [wa(c, 'reagendar', 'Escribir'), contactar(c, 'reagendar'), agendar(c)] })) },
     { id: 'reagendar-sin-pago', titulo: 'Reagendar (sin pago)', ayuda: 'Pidieron mover su cita o no vinieron, y no tienen fecha nueva. Si no responde, marca «No respondió»: sale de la lista por 30 días.',
@@ -1280,18 +1284,13 @@ function seccionesHoyBase() {
     { id: 'canceladas', titulo: 'Cancelaron su cita', ayuda: `Cancelaron y no tienen otra cita. Si es paciente frecuente, usa «Por reagendar». Mes: <select onchange="H.mcan=this.value;pintar()">${['', ...[0, 1, 2, 3].map(n => { const [y, mo] = D.hoy.split('-').map(Number); return new Date(Date.UTC(y, mo - 1 - n, 1)).toISOString().slice(0, 7); })].map(m => `<option value="${m}"${(H.mcan || '') === m ? ' selected' : ''}>${m ? MESES_L[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4) : 'Últimos 60 días'}</option>`).join('')}</select>`,
       items: D.citas.filter(c => permite(c) && libre(c) && c.estado === 'Cancelada' && (H.mcan ? c.fecha.slice(0, 7) === H.mcan : diasEntre(c.fecha, D.hoy) <= 60 && diasEntre(D.hoy, c.fecha) <= 60) && !conCitaNueva(c) && !vistos2.has(quien(c)) && vistos2.add(quien(c)))
         .sort((a, b) => b.fecha.localeCompare(a.fecha)).map(c => tarjeta(c, { fechaExacta: true, motivo: 'Canceló', acciones: [wa(c, 'reagendar', 'Escribir'), contactar(c, 'reagendar'), agendar(c), porReagendar(c)] })) },
-    { id: 'recordar', titulo: 'Enviar recordatorio', ayuda: 'Tienen cita mañana y ya confirmaron. Envía el recordatorio con las indicaciones (y el enlace si es virtual).',
+    { id: 'recordar', titulo: 'Enviar recordatorio', ayuda: 'Tienen cita en el próximo día de atención y ya confirmaron. Envía el recordatorio con las indicaciones (y el enlace si es virtual).',
       items: recordar.map(c => tarjeta(c, { motivo: `${c.fecha === proximos[0] ? 'Mañana' : 'El ' + DIAS[diaSemana(c.fecha)]} · confirmada` + (c.modalidad === 'Virtual' && !c.enlace_zoom ? ' <span class="pill rojo">Sin enlace</span>' : ''),
         acciones: [wa(c, 'recordatorio', 'Enviar recordatorio'), contactar(c, 'confirmar')] })) },
     { id: 'estados', titulo: 'Buscar citas por estado', ayuda: filtrosEstado(),
       items: porEstado(permite).map(({ c, e }) => tarjeta(c, { fechaExacta: true, motivo: esc(`Pago: ${e.pago} · Cita: ${e.cita} · ${e.cliente.join(', ')}`), acciones: [wa(c, 'cita')] })) },
-    { id: 'comentarios', titulo: 'Comentarios públicos por contestar', urge: true, ayuda: 'Comentarios en publicaciones de Instagram, TikTok o Facebook. Personas que pidieron cita, precio o información en un comentario público y nadie les contestó. Toca «Ver y contestar» para saber cómo.',
-      items: comentariosPiden().filter(c => !H.texto || sinTildes(String(c.nombre || '')).includes(sinTildes(H.texto))).map(c => filaLibre({ cuando: [fechaCorta(new Date(c.ent * 1000 - 5 * 36e5).toISOString().slice(0, 10)), ''],
-        quien: [esc(c.nombre || 'Sin nombre'), esc(c.canal)], motivo: '«' + esc(c.texto || '') + '»', acciones: [`<button type="button" class="btn chico" data-chat-ir="${c.lead_id}" data-comentario="${c.talk_id}" data-nombre="${esc(c.nombre || '')}">Ver y contestar</button>`, `<button type="button" class="btn chico hecho" data-com-listo="${c.talk_id}">Ya contesté ✓</button>`] })) },
-    { id: 'por-responder', titulo: 'Mensajes por responder', urge: true, total: chatsPorResponder().length, ayuda: 'Mensajes privados de WhatsApp, Instagram, TikTok y Facebook. Últimos 14 días, el más nuevo primero. Los mensajes nuevos entran al momento; lo que se contesta desde el celular se actualiza cada 2 horas.' + filtrosMensajes(),
-      items: mensajes().filter(c => pasaPR(c)).map(filaMensaje) },
     { id: 'no-responde', titulo: 'Interesados que dejaron de responder', ayuda: `Mostrar: <select onchange="H.dint=+this.value;pintar()">${[7, 30, 90].map(d => `<option value="${d}"${(H.dint || 30) === d ? ' selected' : ''}>últimos ${d} días</option>`).join('')}</select> ` + 'Personas que escribieron por información (todavía no son pacientes: no tienen cita) y no contestaron nuestro último mensaje. Se actualiza a las 8:20 y 20:20. ' + (D.revision?.ultimo_ok ? 'Última completa: ' + new Date(D.revision.ultimo_ok).toLocaleString('es-PE', { timeZone: 'America/Lima' }) : 'Primer barrido pendiente.') + (D.revision?.error ? ' La revisión se detuvo: avisar a soporte.' : D.revision?.ultimo_ok && Date.now() - Date.parse(D.revision.ultimo_ok) > 6 * 3600000 ? ' La revisión está atrasada: avisar a soporte.' : ''),
-      items: (D.conversaciones || []).filter(c => c.estado === 'No responde' && (!c.ultima_salida || Date.now() / 1000 - c.ultima_salida <= (H.dint || 30) * 86400)).sort((a, b) => (b.ultima_salida || 0) - (a.ultima_salida || 0)).map(c => filaLibre({ cuando: c.ultima_salida ? [fechaCorta(new Date(c.ultima_salida * 1000 - 5 * 36e5).toISOString().slice(0, 10)), 'último mensaje'] : ['', ''], quien: [esc(c.nombre), esc(fmtTel(c.telefono))], motivo: 'Sin cita vigente', acciones: [chatBtn(c, 'Abrir chat'), `<button type="button" class="btn chico" data-no-paciente="${Number(c.lead_id)}" title="Amigos, proveedores o contactos que no son pacientes">No es paciente</button>`] })) },
+      items: (D.conversaciones || []).filter(c => c.estado === 'No responde' && (!H.texto || coincide([c.nombre, c.telefono].join(' '), H.texto)) && (!c.ultima_salida || Date.now() / 1000 - c.ultima_salida <= (H.dint || 30) * 86400)).sort((a, b) => (b.ultima_salida || 0) - (a.ultima_salida || 0)).map(c => filaLibre({ cuando: c.ultima_salida ? [fechaCorta(new Date(c.ultima_salida * 1000 - 5 * 36e5).toISOString().slice(0, 10)), 'último mensaje'] : ['', ''], quien: [esc(c.nombre), esc(fmtTel(c.telefono))], motivo: 'Sin cita vigente', acciones: [chatBtn(c, 'Abrir chat'), `<button type="button" class="btn chico" data-no-paciente="${Number(c.lead_id)}" title="Amigos, proveedores o contactos que no son pacientes">No es paciente</button>`] })) },
     { id: 'hoy', titulo: 'Citas de hoy', ayuda: 'Quién viene hoy.',
       items: hoy.map(c => tarjeta(c, { mostrarFecha: false, acciones: [wa(c, 'cita'),
         c.estado === 'Por confirmar' ? boton('Confirmó', c.id, { estado: 'Confirmada' }) : '',
@@ -1307,7 +1306,7 @@ function seccionesHoyBase() {
             c.estado === 'Por confirmar' ? boton('Confirmó ✓', c.id, cerca ? { estado: 'Confirmada' } : { estado: 'Confirmada', recordado: D.hoy }, 'hecho') : '',
             contactar(c, 'confirmar'), porReagendar(c)] });
       }) },
-    { id: 'cobrar', titulo: 'Cobrar citas', urge: true, ayuda: 'Las pacientes nuevas pagan el 100 % al reservar. Tienen 48 h para pagar o se libera el turno.',
+    { id: 'cobrar', titulo: 'Cobrar citas', urge: true, ayuda: 'Las pacientes nuevas pagan el 100 % al reservar. Tienen 48 h para pagar o se libera el turno.' + (n => n ? ` <button type="button" class="enlace" data-periodo-todas>Hay ${n} más por pagar en fechas posteriores · Ver todas</button>` : '')(D.citas.filter(c => permite(c) && !esperando(c) && conDeuda(c) && futura(c) && viva(c) && c.fecha > hastaConfirmar).length),
       items: cobrar.map(c => {
         const nueva = c.recurrente === false || c.tipo === 'Primera cita';
         const [motivo, plantillaPago, acciones] = c.pago === 'Adelanto 25%'
@@ -1334,38 +1333,40 @@ function seccionesHoyBase() {
     { id: 'reactivar', titulo: 'Reactivar pacientes', ayuda: 'Vinieron hace 4 a 12 meses y no volvieron.',
       items: antiguos.filter(sinOtraLista).sort(porEscribir).map(c => tarjeta(c, { motivo: `Última cita: ${fechaLarga(c.fecha)}`, acciones: [wa(c, 'reactivar', 'Escribir'), escribi(c), agendar(c), noVolvera(c)] })) },
     { id: 'por-cerrar', titulo: 'Interesados que no reservaron o no pagaron', ayuda: 'Llenaron «Descubre tu plan», reservaron y no pagaron, o piden retomar.',
-      items: D.por_cerrar.map(l => filaLibre({ cuando: [fechaCorta(l.desde), 'hace ' + nDias(diasEntre(l.desde, D.hoy))],
+      items: D.por_cerrar.filter(l => (!H.texto || coincide(l.nombre, H.texto)) && !D.citas.some(c => leadDe(c) === Number(l.lead_id) && ((c.estado === 'Asistió' && c.fecha >= String(l.desde).slice(0, 10)) || (futura(c) && viva(c) && !conDeuda(c))))).map(l => filaLibre({ cuando: [fechaCorta(l.desde), 'hace ' + nDias(diasEntre(l.desde, D.hoy))],
         quien: [esc(l.nombre || 'Sin nombre'), esc(l.servicio || '')], motivo: esc(l.etapa),
         acciones: [chatBtn(l, 'Abrir chat')] })) },
   ];
 }
 
 const H = { texto:'', orden:'proximas', sec: null, limite: 30, prof: '', periodo: 'mes', fpago: '', fcita: '', fcli: '' };
-const MENU_HOY = [['Urgente hoy', ['por-responder', 'comentarios', 'confirmar', 'cobrar', 'asistencia', 'recordar']], ['Seguimiento de citas', ['pendientes', 'sin-confirmar', 'por-reagendar', 'reagendar-sin-pago', 'canceladas', 'no-responde']], ['Recuperar pacientes', ['no-volvieron', 'reactivar']], ['Ventas por cerrar', ['por-cerrar']], ['Buscar', ['estados']]];
-const URGENTES = ['confirmar', 'cobrar', 'asistencia'], TAREAS = [...URGENTES, 'comentarios'];
+const MENU_HOY = [['Urgente hoy', ['confirmar', 'cobrar', 'asistencia', 'recordar']], ['Seguimiento de citas', ['pendientes', 'sin-confirmar', 'por-reagendar', 'reagendar-sin-pago', 'canceladas', 'no-responde']], ['Recuperar pacientes', ['no-volvieron', 'reactivar']], ['Ventas por cerrar', ['por-cerrar']], ['Buscar', ['estados']]];
+const URGENTES = ['confirmar', 'cobrar', 'asistencia'], TAREAS = URGENTES;
 function pintarHoy() {
   const secs = Object.fromEntries(seccionesHoy().map(s => [s.id, s]));
   const tareas = TAREAS.reduce((n, k) => n + secs[k].items.length, 0);
-  const conItems = MENU_HOY.flatMap(([, ids]) => ids).filter(id => secs[id].items.length || id === H.sec && (['estados', 'por-responder'].includes(id)));
-  if (H.sec && !conItems.includes(H.sec) && D.cargado) aviso('¡Lista terminada! ✓ Pasamos a la siguiente.');
-  if (!conItems.includes(H.sec)) H.sec = URGENTES.find(k => secs[k].items.length) || conItems[0] || null;
+  const conItems = MENU_HOY.flatMap(([, ids]) => ids).filter(id => secs[id].items.length || id === H.sec && (id === 'estados'));
+  const buscando = !!(H.texto || H.prof);
+  if (H.sec && !buscando && !conItems.includes(H.sec) && D.cargado) aviso('¡Lista terminada! ✓ Pasamos a la siguiente.');
+  if (!conItems.includes(H.sec) && !(buscando && H.sec)) H.sec = URGENTES.find(k => secs[k].items.length) || conItems[0] || null;
   const seg = D.seguimiento.filter(x => x.estado === 'Activo' && tocaHoy(x)).length + D.operados.filter(o => !o.avisado).length;
   $('#hoy-fecha').textContent = fechaLarga(D.hoy).replace(/^./, m => m.toUpperCase());
-  $('#hoy-resumen').textContent = (tareas ? `${tareas} tareas urgentes` : 'Lo urgente está al día ✓') + ` · ${secs.hoy.items.length} citas hoy`;
+  $('#hoy-resumen').textContent = (buscando ? 'Resultados de tu búsqueda' : tareas ? `${tareas} ${tareas === 1 ? 'tarea urgente' : 'tareas urgentes'}` : 'Lo urgente está al día ✓') + ` · ${secs.hoy.items.length} citas hoy`;
   const citasHoy = secs.hoy.items.length;
+  const nm = chatsPorResponder().length, nc = comentariosPiden().length, chatsBtn = (modo, id, texto, n) => n ? `<button type="button" class="item" data-ir-chats="${modo}" data-estado="${modo === 'mensajes' ? 'falta' : ''}">${marca(id)}<span>${texto}</span><b>${n} →</b></button>` : '';
   $('#hoy-menu').innerHTML = MENU_HOY.map(([grupo, ids]) => {
-      const con = ids.filter(id => secs[id].items.length || ['pendientes', 'por-reagendar', 'no-responde', 'estados', 'por-responder'].includes(id));
+      const con = ids.filter(id => secs[id].items.length || ['pendientes', 'por-reagendar', 'no-responde', 'estados'].includes(id));
       return con.length ? `<p class="grupo">${grupo}</p>` + con.map(id => `<button type="button" class="item" data-sec="${id}" aria-current="${H.sec === id}">${marca(id)}<span>${secs[id].titulo}</span><b class="${secs[id].urge ? 'urge' : ''}">${secs[id].total ?? secs[id].items.length}</b></button>`).join('') : '';
     }).join('')
+    + (nm || nc ? '<p class="grupo">Por responder en Chats</p>' + chatsBtn('mensajes', 'por-responder', 'Mensajes privados', nm) + chatsBtn('comentarios', 'comentarios', 'Comentarios públicos', nc) : '')
     + `<p class="grupo">Ir a</p><button type="button" class="item" data-vista-ir="agenda">${marca('agenda')}<span>Citas de hoy</span><b>${citasHoy || ''}</b></button>`
     + `<button type="button" class="item" data-vista-ir="seguimiento">${marca('seguimiento')}<span>Seguimiento nutricional</span><b>${seg || ''}</b></button>`;
   if (!H.sec) { $('#hoy-lista').innerHTML = '<p class="vacio">Todo al día ✓ No hay tareas pendientes.</p>'; return; }
-  // En Mensajes sobran el período y el orden de las citas.
-  for (const id of ['confirmaciones-periodo', 'tareas-orden']) $('#' + id).closest('label').style.display = H.sec === 'por-responder' ? 'none' : id === 'tareas-orden' ? '' : 'block';
+  $('#tareas-periodo').hidden = !['confirmar', 'cobrar'].includes(H.sec); $('#tareas-orden-caja').hidden = !['confirmar', 'cobrar', 'recordar'].includes(H.sec);
   const s = secs[H.sec], vis = s.items.slice(0, H.limite), resto = s.items.length - vis.length;
   $('#hoy-lista').innerHTML = `<div class="lista-cab"><h2>${marca(H.sec)}${s.titulo}</h2><p>${s.ayuda}</p></div>`
     + (s.items.length ? vis.join('') + (resto ? `<button type="button" class="mas" data-ver-mas>Ver ${Math.min(50, resto)} más · quedan ${resto}</button>` : '')
-      : '<p class="vacio">Nada pendiente aquí ✓</p>');
+      : `<p class="vacio">${buscando ? 'Nadie con ese filtro en esta lista. Prueba en otra lista o en Calendario → Buscar paciente.' : 'Nada pendiente aquí ✓'}</p>`);
 }
 
 // ---------- AGENDA
@@ -1389,13 +1390,13 @@ const gcalDe = d => Object.values(GC.mes).flat().filter(e => e.dia_completo ? e.
 const gcalHtml = d => { if (C.prof && C.prof !== 'Lic. Vanessa Tello') return ''; const ev = gcalDe(d);
   return ev.length ? `<div class="gcal" title="Google Calendar de Vanessa">${ev.map(e => `<p>📅 ${e.dia_completo ? 'Todo el día' : e.inicio.slice(11) + '–' + e.fin.slice(11)} · ${esc(e.titulo)}</p>`).join('')}</div>` : ''; };
 function pintarAgenda() {
-  C.fecha = C.fecha || D.hoy;
+  if (!C.fecha) { const ds = diaSemana(D.hoy); C.fecha = [0, 6].includes(ds) && !D.citas.some(c => c.fecha === D.hoy && futuraViva(c)) ? sumar(D.hoy, ds ? 2 : 1) : D.hoy; }   // en fin de semana sin citas, abre la semana que viene
   gcalMes(C.fecha);
   document.querySelector(`[name=cal-modo][value=${C.modo}]`).checked = true;
   document.querySelector(`[name=cal-prof][value="${C.prof}"]`).checked = true;
   const texto = sinTildes(F.texto), dig = String(F.texto).replace(/\D/g, '');
   if (texto || dig.length >= 4) {          // buscar: lista de sus citas
-    const r = D.citas.filter(c => (!C.prof || c.profesional === C.prof) && (sinTildes(c.paciente).includes(texto) || (dig.length >= 4 && String(c.telefono || '').includes(dig.length >= 9 ? telNorm(dig) : dig)))).reverse();
+    const r = D.citas.filter(c => (!C.prof || c.profesional === C.prof) && ((texto && coincide(c.paciente, texto)) || (dig.length >= 4 && String(c.telefono || '').includes(dig.length >= 9 ? telNorm(dig) : dig)))).reverse();
     $('#cal-titulo').textContent = `Búsqueda: ${r.length} cita${r.length === 1 ? '' : 's'}`;
     $('#lista').innerHTML = `<div class="lista">${r.length ? r.map(c => tarjeta(c, { acciones: [wa(c, 'cita')] })).join('') : '<p class="vacio">Nadie con ese nombre o teléfono en el último año ni en las próximas citas.</p>'}</div>`;
     return;
@@ -1412,11 +1413,15 @@ function pintarDia() {
   const filas = horas.map(h => {
     const aqui = del.filter(c => c.hora === h);
     const tapado = !aqui.length && del.filter(c => !esEquipo(c)).some(c => aMin(c.hora) < aMin(h) + DURACION && aMin(h) < aMin(c.hora) + (c.duracion_min || DURACION));
-    if (aqui.length) return aqui.map(c => tarjeta(c, { mostrarFecha: false, motivo: [c.servicio, c.monto != null && 'S/' + soles(c.monto)].filter(Boolean).map(esc).join(' · '),
+    const pasada = f < D.hoy || (f === D.hoy && h < horaLima());
+    // Una cita del equipo no ocupa el turno de Vanessa.
+    const libreVane = aqui.length && !C.prof && aqui.every(esEquipo) && horario.includes(h) && !pasada && !bloqueoEn(f, h, 'Lic. Vanessa Tello') && !del.filter(c => !esEquipo(c)).some(c => aMin(c.hora) < aMin(h) + DURACION && aMin(h) < aMin(c.hora) + (c.duracion_min || DURACION))
+      ? filaLibre({ clase: 'libre', cuando: [horaMensaje(h), ''], quien: ['Libre con Vanessa', ''], acciones: [`<button type="button" class="btn chico" data-nueva-en="${f}T${h}">+ Agendar aquí</button>`] }) : '';
+    if (aqui.length) return libreVane + aqui.map(c => tarjeta(c, { mostrarFecha: false, motivo: [c.servicio, c.monto != null && 'S/' + soles(c.monto)].filter(Boolean).map(esc).join(' · '),
       acciones: [wa(c, 'cita'), c.estado === 'Asistió' && !c.medicion ? `<button type="button" class="btn chico" data-medir="${c.id}">Resultados</button>` : ''] })).join('');
     const bloqueado = bloqueoEn(f, h, C.prof || 'Lic. Vanessa Tello');
     if (bloqueado) return filaLibre({ cuando: [horaMensaje(h), ''], quien: ['Bloqueado', esc(bloqueado.motivo)], acciones: [botonesBloqueo(bloqueado)] });
-    if (tapado || f < D.hoy || (f === D.hoy && h < horaLima())) return '';
+    if (tapado || pasada) return '';
     return filaLibre({ clase: 'libre', cuando: [horaMensaje(h), ''], quien: ['Libre', ''], acciones: [`<button type="button" class="btn chico" data-nueva-en="${f}T${h}">+ Agendar aquí</button>`] });
   }).join('');
   $('#lista').innerHTML = gcalHtml(f) + aperturasDia(f) + (D.bloqueos || []).filter(b => b.inicio < sumar(f, 1) + 'T00:00' && b.fin > f + 'T00:00' && (!C.prof || C.prof === b.profesional)).map(b => `<p class="nota">Bloqueado: ${esc(b.profesional)} · ${esc(fechaLarga(b.inicio.slice(0,10)))} ${esc(horaMensaje(b.inicio.slice(11,16)))} a ${esc(fechaLarga(b.fin.slice(0,10)))} ${esc(horaMensaje(b.fin.slice(11,16)))} · ${esc(soloBloqueo(b))}${esc(b.motivo)} ${b.repeticion && b.repeticion !== 'no' ? ' · ' + esc(b.repeticion) + ' hasta ' + esc(b.repetir_hasta) : ''} ${botonesBloqueo(b)}</p>`).join('') + `<div class="lista dia-vista">${filas || `<p class="vacio">${C.prof === 'Nutricionista del equipo' ? 'Sin citas del equipo este día.' : horario.length ? 'Sin citas.' : 'Vanessa no atiende este día.'}</p>`}</div>`;
@@ -1433,7 +1438,7 @@ function pintarSemana() {
     const del = citas.filter(c => c.fecha === d);
     const atiende = turnosDia(d,'Virtual',C.prof || 'Lic. Vanessa Tello').length || turnosDia(d,'Presencial',C.prof || 'Lic. Vanessa Tello').length;
     return `<div class="col"><button type="button" class="col-cab ${d === D.hoy ? 'hoy' : ''}" data-ir-dia="${d}">${DSEM[(diaSemana(d) + 6) % 7]}<b>${new Date(d + 'T12:00:00Z').getUTCDate()}</b>${del.length ? del.length + ' cita' + (del.length > 1 ? 's' : '') : ''}</button>
-      <div class="col-cuerpo">${gcalHtml(d)}${aperturasDia(d)}${(D.bloqueos || []).filter(b => b.inicio < sumar(d, 1) + 'T00:00' && b.fin > d + 'T00:00' && (!C.prof || C.prof === b.profesional)).map(b => `<p class="nota">Bloqueado · ${esc(soloBloqueo(b))}${esc(b.motivo)}</p>`).join('')}${del.map(chipCita).join('') || `<p class="libre">${atiende || C.prof === 'Nutricionista del equipo' ? 'Sin citas' : 'No atiende'}</p>`}</div></div>`;
+      <div class="col-cuerpo">${gcalHtml(d)}${aperturasDia(d)}${(D.bloqueos || []).filter(b => b.inicio < sumar(d, 1) + 'T00:00' && b.fin > d + 'T00:00' && (!C.prof || C.prof === b.profesional)).map(b => `<p class="nota">Bloqueado · ${esc(soloBloqueo(b))}${esc(b.motivo)}</p>`).filter((x, i, a) => a.indexOf(x) === i).join('')}${del.map(chipCita).join('') || `<p class="libre">${atiende || C.prof === 'Nutricionista del equipo' ? 'Sin citas' : 'No atiende'}</p>`}</div></div>`;
   }).join('') + '</div>';
 }
 
@@ -1447,7 +1452,7 @@ function pintarMes() {
     if (k >= 35 && d.slice(5, 7) !== f.slice(5, 7)) break;
     const del = citas.filter(c => c.fecha === d);
     html += `<div class="celda ${d.slice(5, 7) !== f.slice(5, 7) ? 'fuera' : ''} ${d === D.hoy ? 'hoy' : ''}" data-ir-dia="${d}" role="button" tabindex="0">
-      <span class="num">${new Date(d + 'T12:00:00Z').getUTCDate()}</span>${gcalDe(d).length && (!C.prof || C.prof === 'Lic. Vanessa Tello') ? `<span class="gcal-n" title="Eventos en el Google Calendar de Vanessa">📅 ${gcalDe(d).length}</span>` : ''}${del.slice(0, 3).map(chipCita).join('')}${del.length > 3 ? `<span class="mas-dia">+${del.length - 3} más</span>` : ''}${del.length ? `<span class="cuenta">${del.length} cita${del.length > 1 ? 's' : ''}</span>` : ''}</div>`;
+      <span class="num">${new Date(d + 'T12:00:00Z').getUTCDate()}</span>${(D.bloqueos || []).some(b => b.inicio < sumar(d, 1) + 'T00:00' && b.fin > d + 'T00:00' && (!C.prof || C.prof === b.profesional)) ? '<span class="gcal-n">Bloqueado</span>' : ''}${gcalDe(d).length && (!C.prof || C.prof === 'Lic. Vanessa Tello') ? `<span class="gcal-n" title="Eventos en el Google Calendar de Vanessa">📅 ${gcalDe(d).length}</span>` : ''}${del.slice(0, 3).map(chipCita).join('')}${del.length > 3 ? `<span class="mas-dia">+${del.length - 3} más</span>` : ''}${del.length ? `<span class="cuenta">${del.length} cita${del.length > 1 ? 's' : ''}</span>` : ''}</div>`;
   }
   $('#lista').innerHTML = `<div class="mes">${html}</div>`;
 }
@@ -1461,13 +1466,14 @@ const MENU_SEG = [['hoy', 'Le toca hoy', 'Pacientes a quienes toca escribir hoy 
   ['baja', 'Adherencia baja', 'Con adherencia baja al plan.'], ['todos', 'Todos los activos', 'Todos los pacientes en seguimiento.'],
   ['validar','Consultas por validar','Confirma si asistieron; solo las consultas atendidas generan seguimiento.'], ['primero','Primer seguimiento','Primer contacto de su consulta.'], ['segundo','Segundo seguimiento','Segundo contacto de su consulta.'], ['tercero','Tercer seguimiento','Tercer contacto de su consulta.'], ['adicionales','Adicionales','Fechas elegidas por Ximena.'], ['historial','Historial anterior','Fichas anteriores al 1 de octubre, conservadas para consultar.'],
   ['inactivos', 'Inactivos', 'Ya no reciben seguimiento.'], ['operados', 'Operados · 6 meses y 1 año', 'Se cumplen 6 meses o 1 año de su cirugía (dos semanas antes o después). Escríbeles para su control.']];
-const FILTRO_SEG = { primero:x=>(x.tareas||[]).some(t=>!t.realizado&&t.nro===1), segundo:x=>(x.tareas||[]).some(t=>!t.realizado&&t.nro===2), tercero:x=>(x.tareas||[]).some(t=>!t.realizado&&t.nro===3), adicionales:x=>(x.tareas||[]).some(t=>!t.realizado&&t.nro>3), historial:()=>true, hoy: x => tocaHoy(x), semana: x => x.proximo_seg && x.proximo_seg <= sumar(D.hoy, 7), riesgo: x => x.riesgo, baja: x => x.adherencia === 'Baja', todos: () => true };
+const turnoSeg = x => Math.min(...(x.tareas || []).filter(t => !t.realizado).map(t => t.nro));   // el que le toca ahora, no todos los que faltan
+const FILTRO_SEG = { primero:x=>turnoSeg(x)===1, segundo:x=>turnoSeg(x)===2, tercero:x=>turnoSeg(x)===3, adicionales:x=>(x.tareas||[]).some(t=>!t.realizado&&t.nro>3), historial:()=>true, hoy: x => tocaHoy(x), semana: x => x.proximo_seg > D.hoy && x.proximo_seg <= sumar(D.hoy, 7), riesgo: x => x.riesgo, baja: x => x.adherencia === 'Baja', todos: () => true };
 function pintarSeguimiento(soloFilas) {
   const act = D.seguimiento.filter(x => x.estado === 'Activo' && operativoSeg(x));
   const cuenta = k => k === 'validar' ? consultasPorValidar().length : k === 'historial' ? D.seguimiento.filter(x=>!operativoSeg(x)).length : k === 'inactivos' ? D.seguimiento.filter(x=>x.estado==='Inactivo').length : k === 'operados' ? D.operados.filter(o => !o.avisado).length : act.filter(FILTRO_SEG[k]).length;
   const [, titulo, ayuda] = MENU_SEG.find(m => m[0] === S.toca);
   if (!soloFilas) {
-    $('#seg-menu').innerHTML = '<p class="grupo">Seguimiento</p>' + MENU_SEG.map(([k, n], i) => (k === 'operados' ? '<p class="grupo">Operados</p>' : '')
+    $('#seg-menu').innerHTML = '<p class="grupo">Seguimiento</p>' + MENU_SEG.filter(([k]) => ['hoy', 'semana', 'todos', S.toca].includes(k) || cuenta(k)).map(([k, n], i) => (k === 'operados' ? '<p class="grupo">Operados</p>' : '')
       + `<button type="button" class="item" data-seg-toca="${k}" aria-current="${S.toca === k}"><span>${k === 'operados' ? '6 meses y 1 año' : n}</span><b class="${(k === 'hoy' || k === 'operados') && cuenta(k) ? 'urge' : ''}">${cuenta(k) || ''}</b></button>`).join('');
     $('#seg-lista').innerHTML = `<div class="lista-cab"><h2>${titulo}</h2><p>${ayuda}</p>${S.toca === 'operados' ? '' : `<input id="s-texto" type="search" placeholder="Buscar paciente en toda la lista" value="${esc(S.texto)}" aria-label="Buscar paciente">`}</div><div id="seg-filas"></div>`;
   }
@@ -1505,12 +1511,15 @@ function pintarSeguimiento(soloFilas) {
 // ---------- COBROS: pagado, pendiente, paquetes, clínicas e informe de ventas
 const CB = { texto:'', periodo: 'mes', estado: '', servicio: '', sec: 'por-cobrar', desde: null, hasta: null, pago: '', modalidad: '', prof: '', limite: 30 };
 const finales = c => Number(c.monto) || 0;
+// 26-dic: lo cobrado es lo que se registró como pagado, igual que en Reportes; el precio puede haber cambiado después.
+const cobradoDe = c => c.pago === 'Pagado' && !c.pago_por_revisar ? Number(c.monto_pagado ?? c.monto) || 0 : c.pago === 'Adelanto 25%' ? Number(c.monto_adelanto ?? (Number(c.monto) || 0) * .25) || 0 : 0;
+const DE_SIEMPRE = ['por-cobrar', 'parcial', 'clinicas'];   // lo pendiente no depende del mes
 const cobroCitas = () => D.citas.filter(c => !['Cancelada', 'Reprogramada'].includes(c.estado) && (CB.periodo === 'todas' || c.fecha.slice(0, 7) === D.hoy.slice(0, 7)));
 const SECCIONES_COBROS = [
-  ['por-cobrar', 'Por cobrar', 'Por fecha y hora de cita, de menor a mayor. Pre y post operación solo reciben recordatorios.', c => conDeuda(c) && c.estado !== 'No asistió' && c.fecha >= sumar(D.hoy, -90)],
+  ['por-cobrar', 'Por cobrar', 'Todas las citas sin pagar, de la más próxima a la más lejana. Las de pre y post operación no se cobran aquí.', c => conDeuda(c) && c.estado !== 'No asistió' && c.fecha >= sumar(D.hoy, -90)],
   ['parcial', 'Pagaron el 25 %', 'Falta el saldo, que se paga antes de la cita.', c => conDeuda(c) && c.pago === 'Adelanto 25%'],
   ['pagadas', 'Pagadas', 'Pagadas por la paciente (incluye cortesías).', c => ['Pagado', 'Cortesía'].includes(c.pago)],
-  ['clinicas', 'Clínicas por cobrar', 'Citas que paga una clínica a fin de mes. Marca «Clínica pagó» cuando la clínica deposite.', c => c.pago === 'Pendiente clínica'],
+  ['clinicas', 'Clínicas por cobrar', 'Citas que paga una clínica a fin de mes. Marca «Clínica pagó» cuando la clínica deposite.', c => c.pago === 'Pendiente clínica' && c.estado !== 'No asistió' && c.fecha <= D.hoy],
   ['paquetes', 'Paquetes', 'Compras de varias citas: la primera lleva el pago, las demás van incluidas.', null],
   ['ventas', 'Informe de ventas', 'Filtra y descarga en Excel.', null],
   ['banco','Conciliación de pagos','Movimientos con fecha real de pago; las fechas históricas desconocidas no se inventan.',null],
@@ -1518,17 +1527,18 @@ const SECCIONES_COBROS = [
 function filasCobro(c) {
   const dcto = Number(c.descuento_pct) ? `<span class="pill gris">−${Number(c.descuento_pct)} %</span>` : '';
   const acc = c.pago === 'Pendiente clínica' ? [boton('Clínica pagó ✓', c.id, { pago: 'Pagado' }, 'hecho')]
+    : conDeuda(c) && c.monto == null ? [`<button type="button" class="btn chico hecho" data-abrir-ficha="${c.id}">Elegir servicio</button>`]
     : conDeuda(c) ? [wa(c, c.pago === 'Adelanto 25%' ? 'saldo' : 'pago', 'Enviar datos de pago'), boton('Pagó ✓', c.id, { pago: 'Pagado' }, 'hecho')] : [];
   return filaLibre({ attrs: `data-abrir="${c.id}" tabindex="0"`, cuando: [fechaCorta(c.fecha), esc(horaMensaje(c.hora))],
     quien: [esc(c.paciente), [fmtTel(c.telefono), c.servicio].filter(Boolean).map(esc).join(' · ')],
-    motivo: c.monto != null ? `S/${soles(c.monto)}${c.pagador ? ' · paga ' + esc(c.pagador) : ''}` : 'Falta elegir el servicio para saber cuánto cobrar',
-    pills: pillPago(c) + dcto + (c.paquete_id ? `<span class="pill azul">Paquete ${c.nro_paquete} de ${c.paquete_total}</span>` : ''), acciones: [...acc,...(['Pagado','Adelanto 25%'].includes(c.pago) && !(c.fecha_pago || c.fecha_adelanto) ? [boton('Registrar fecha de pago',c.id,{pago:c.pago})] : [])] });
+    motivo: c.monto != null ? `S/${soles(c.monto)}${c.pagador ? ' · paga ' + esc(c.pagador) : ''}` : 'Sin servicio ni precio',
+    pills: pillPago(c) + dcto + (c.paquete_id ? `<span class="pill azul">Paquete ${c.nro_paquete} de ${c.paquete_total}</span>` : ''), acciones: [...acc,...(Number(c.monto) > 0 && ['Pagado','Adelanto 25%'].includes(c.pago) && !(c.fecha_pago || c.fecha_adelanto) ? [boton('Registrar fecha de pago',c.id,{pago:c.pago})] : [])] });
 }
 function ventasFiltradas() {
   const mes = D.hoy.slice(0, 7);
   const desde = CB.desde || mes + '-01', hasta = CB.hasta || sumar(mes + '-01', 40).slice(0, 7) + '-01';
   return D.citas.filter(c => (!CB.estado ? !['Cancelada', 'Reprogramada'].includes(c.estado) : c.estado === CB.estado) && (!CB.servicio || c.servicio === CB.servicio) && c.fecha >= desde && (CB.hasta ? c.fecha <= CB.hasta : c.fecha < hasta) &&
-    (!CB.pago || c.pago === CB.pago) && (!CB.modalidad || c.modalidad === CB.modalidad) && (!CB.prof || c.profesional === CB.prof));
+    (!CB.texto || coincide([c.paciente, c.telefono].join(' '), CB.texto)) && (!CB.pago || c.pago === CB.pago) && (!CB.modalidad || c.modalidad === CB.modalidad) && (!CB.prof || c.profesional === CB.prof));
 }
 // Ficha de la paciente de una cita: misma regla que informes.html (scripts/revisar-cuentas.cjs las compara). Primero la exacta; lo que le falte
 // se completa con otra ficha de la misma persona: igual teléfono y primer nombre, o igual nombre. Nunca solo por teléfono: puede ser un familiar.
@@ -1596,7 +1606,7 @@ function movimientosPago(c) {
 }
 function pagosFiltrados() {
  const desde=CB.desde || D.hoy.slice(0,7)+'-01',hasta=CB.hasta || sumar(sumar(D.hoy.slice(0,7)+'-01',40).slice(0,7)+'-01',-1);
- return D.citas.filter(c=>(!CB.prof || c.profesional===CB.prof) && (!CB.texto || sinTildes(c.paciente).includes(sinTildes(CB.texto)))).flatMap(movimientosPago)
+ return D.citas.filter(c=>(!CB.prof || c.profesional===CB.prof) && (!CB.texto || coincide([c.paciente, c.telefono].join(' '), CB.texto))).flatMap(movimientosPago)
   .filter(p=>p.fecha>=desde && p.fecha<=hasta).sort((a,b)=>b.fecha.localeCompare(a.fecha));
 }
 function descargarPagos() {
@@ -1606,19 +1616,21 @@ function descargarPagos() {
  aviso(`Descargado: ${filas.length} movimientos de pago.`);
 }
 function pintarCobros(soloLista) {
-  const citas = cobroCitas().filter(c=>(!CB.prof || c.profesional===CB.prof) && (!CB.texto || sinTildes(c.paciente).includes(sinTildes(CB.texto))));
-  const cuenta = f => citas.filter(f).length;
+  const conTexto = c => !CB.texto || coincide([c.paciente, c.telefono].join(' '), CB.texto);
+  const deSeccion = k => (DE_SIEMPRE.includes(k) ? D.citas.filter(c => !['Cancelada', 'Reprogramada'].includes(c.estado)) : cobroCitas()).filter(conTexto);
+  const cuenta = (f, k) => deSeccion(k).filter(f).length, citas = deSeccion(CB.sec);
+  $('#cobros-periodo-caja').hidden = CB.sec !== 'pagadas';
   if (!soloLista) {
     $('#cob-menu').innerHTML = '<p class="grupo">Cobros</p>' + SECCIONES_COBROS.map(([k, n, , f], i) => (k === 'paquetes' ? '<p class="grupo">Paquetes e informes</p>' : '')
-      + `<button type="button" class="item" data-cob="${k}" aria-current="${CB.sec === k}"><span>${n}</span><b class="${k === 'por-cobrar' ? 'urge' : ''}">${f ? cuenta(f) || '' : k === 'paquetes' ? (D.paquetes || []).length || '' : ''}</b></button>`).join('');
+      + `<button type="button" class="item" data-cob="${k}" aria-current="${CB.sec === k}"><span>${n}</span><b>${f ? cuenta(f, k) || '' : k === 'paquetes' ? (D.paquetes || []).length || '' : ''}</b></button>`).join('');
   }
   const [, titulo, ayuda, filtro] = SECCIONES_COBROS.find(s => s[0] === CB.sec);
   let cuerpo;
   if (CB.sec === 'paquetes') {
-    const L = D.paquetes || [];
+    const L = (D.paquetes || []).filter(conTexto);
     cuerpo = L.length ? L.map(q => filaLibre({ cuando: [`${q.usadas}/${q.total}`, 'citas'], quien: [esc(q.paciente), esc(fmtTel(q.telefono))], motivo: esc(q.servicio || 'Paquete'),
       pills: `<span class="pill azul">Faltan ${q.total - q.usadas} citas</span>`,
-      acciones: [`<button type="button" class="btn chico hecho" data-agendar-nombre="${esc(q.paciente)}" data-agendar-tel="${esc(q.telefono || '')}">Agendar su cita ${q.usadas + 1}</button>`] })).join('')
+      acciones: [`<button type="button" class="btn chico hecho" data-agendar-nombre="${esc(q.paciente)}" data-agendar-tel="${esc(q.telefono || '')}" data-agendar-tipo="Control">Agendar su próxima cita</button>`] })).join('')
       : '<p class="vacio">Todavía no hay paquetes con citas por usar. Al agendar un paquete, aparece aquí.</p>';
   } else if (CB.sec === 'banco') {
     const mov=pagosFiltrados();
@@ -1627,8 +1639,8 @@ function pintarCobros(soloLista) {
     <div class="tabla-ventas"><table><tr><th>Fecha de pago</th><th>Paciente</th><th>Concepto</th><th>Importe</th><th>Medio</th><th>Fecha de cita</th></tr>${mov.map(p=>`<tr data-abrir="${p.c.id}"><td>${fechaCorta(p.fecha)}</td><td>${esc(p.c.paciente)}</td><td>${p.concepto}</td><td>S/${soles(p.importe)}</td><td>${esc(p.medio || '—')}</td><td>${fechaCorta(p.c.fecha)}</td></tr>`).join('')}</table></div>`;
   } else if (CB.sec === 'ventas') {
     const V = ventasFiltradas(), sum = f => V.filter(f).reduce((n, c) => n + finales(c), 0);
-    const cobrado = sum(c => c.pago === 'Pagado' && !c.pago_por_revisar) + sum(c => c.pago === 'Adelanto 25%') * .25;
-    const pend = sum(c => conDeuda(c) && c.pago === 'Por pagar') + sum(c => conDeuda(c) && c.pago === 'Adelanto 25%') * .75;
+    const cobrado = V.reduce((n, c) => n + cobradoDe(c), 0);
+    const pend = sum(c => conDeuda(c) && c.pago === 'Por pagar') + V.filter(c => conDeuda(c) && c.pago === 'Adelanto 25%').reduce((n, c) => n + Math.max(0, finales(c) - cobradoDe(c)), 0);
     const mes = D.hoy.slice(0, 7);
     cuerpo = `<div class="ventas-filtros">
       <label>Desde<input type="date" class="cob-f" data-k="desde" value="${CB.desde || mes + '-01'}"></label>
@@ -1645,18 +1657,19 @@ function pintarCobros(soloLista) {
       ${V.slice(0, 80).map(c => `<tr data-abrir="${c.id}"><td>${fechaCorta(c.fecha)}</td><td>${esc(c.paciente)}</td><td>${esc(c.servicio || '—')}</td><td>${c.precio_lista ?? '—'}</td><td>${Number(c.descuento_pct) || ''}</td><td>${c.monto ?? '—'}</td><td>${esc(pagoVisible(c))}${c.pago_por_revisar ? ' · por verificar' : ''}</td><td>${c.fecha_pago ? fechaCorta(c.fecha_pago) : c.fecha_adelanto ? fechaCorta(c.fecha_adelanto)+' · adelanto' : '—'}</td></tr>`).join('')}</table>${V.length > 80 ? `<p class="nota" style="padding:6px 10px">Se muestran 80 de ${V.length}. El Excel trae todas.</p>` : ''}</div>`;
   } else if (CB.sec === 'clinicas') {
     // 13-nov (Sheilla): la clínica paga por corte del 25 al 24. Filtrar ese corte y marcar todo como pagado de una vez.
-    const [y, m, d] = D.hoy.split('-').map(Number), ini = new Date(Date.UTC(y, m - (d >= 25 ? 1 : 2), 25)).toISOString().slice(0, 10);
+    const [y, m] = D.hoy.split('-').map(Number), ini = new Date(Date.UTC(y, m - 2, 25)).toISOString().slice(0, 10);
     const desde = CB.cdesde || ini, hasta = CB.chasta || new Date(Date.UTC(+ini.slice(0, 4), +ini.slice(5, 7), 24)).toISOString().slice(0, 10);
-    const L = citas.filter(c => filtro(c) && c.fecha >= desde && c.fecha <= hasta && (!CB.texto || sinTildes(c.paciente).includes(sinTildes(CB.texto)))).sort((a, b) => a.fecha.localeCompare(b.fecha));
-    const total = L.reduce((n, c) => n + (Number(c.monto) || 0), 0);
+    const L = citas.filter(c => filtro(c) && c.fecha >= desde && c.fecha <= hasta && (!CB.texto || coincide([c.paciente, c.telefono].join(' '), CB.texto))).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const total = L.reduce((n, c) => n + (Number(c.monto) || 0), 0), antes = citas.filter(c => filtro(c) && c.fecha < desde);
     cuerpo = `<div class="ventas-filtros"><label>Desde<input type="date" class="cob-f" data-k="cdesde" value="${desde}"></label><label>Hasta<input type="date" class="cob-f" data-k="chasta" value="${hasta}"></label>
       ${L.length ? `<button type="button" class="btn pri" data-clinica-todas="${L.map(c => c.id).join(',')}">Clínica pagó las ${L.length} ✓</button>` : ''}</div>
-      <div class="ventas-total"><span><b>${L.length}</b> citas</span><span>Total <b>S/${soles(total)}</b></span></div>`
+      <div class="ventas-total"><span><b>${L.length}</b> citas</span><span>Total <b>S/${soles(total)}</b></span>${antes.length ? `<button type="button" class="enlace" data-cortes-antes="${antes.map(c => c.fecha).sort()[0]}">Quedan ${antes.length} citas de cortes anteriores por S/${soles(antes.reduce((n, c) => n + finales(c), 0))} · Ver</button>` : ''}</div>`
       + (L.length ? L.map(filasCobro).join('') : '<p class="vacio">Nada por cobrar a la clínica en estas fechas ✓</p>');
   } else {
     const L = citas.filter(filtro).sort((a,b)=>ordenCitas(a,b,CB.sec==='por-cobrar' ? 'proximas' : 'recientes'));
     const vis = L.slice(0, CB.limite), resto = L.length - vis.length;
-    cuerpo = L.length ? vis.map(filasCobro).join('') + (resto ? `<button type="button" class="mas" data-ver-mas>Ver ${Math.min(50, resto)} más · quedan ${resto}</button>` : '') : '<p class="vacio">Nada por aquí ✓</p>';
+    const sinPrecio = L.filter(c => c.monto == null).length;
+    cuerpo = (L.length && CB.sec !== 'pagadas' ? `<div class="ventas-total"><span><b>${L.length}</b> ${L.length === 1 ? 'cita' : 'citas'}</span><span>Por cobrar <b>S/${soles(L.reduce((n, c) => n + (c.pago === 'Adelanto 25%' ? Math.max(0, finales(c) - cobradoDe(c)) : finales(c)), 0))}</b></span>${sinPrecio ? `<span>${sinPrecio} sin precio: elige su servicio</span>` : ''}</div>` : '') + (L.length ? vis.map(filasCobro).join('') + (resto ? `<button type="button" class="mas" data-ver-mas>Ver ${Math.min(50, resto)} más · quedan ${resto}</button>` : '') : '<p class="vacio">Nada por aquí ✓</p>');
   }
   $('#cob-lista').innerHTML = `<div class="lista-cab"><h2>${titulo}</h2><p>${ayuda}</p><input type="search" class="cob-f" data-k="texto" placeholder="Buscar paciente" value="${esc(CB.texto)}" aria-label="Buscar paciente en cobros"></div>${cuerpo}`;
 }
@@ -1667,9 +1680,10 @@ const hace = t => { const d = new Date(t * 1000 - 5 * 36e5).toISOString(); retur
 const chatsPorResponder = () => (D.chats || []).filter(porResponder);
 // 22-dic: canal (Instagram, TikTok, Facebook, WhatsApp, Web) y etapa de Kommo en Chats, con filtro por canal.
 const badgeCanal = c => c ? `<span class="canal canal-${esc(String(c).split(' ')[0])}">${icono(String(c).split(' ')[0])}${esc(c)}</span>` : '';
-const CHF = { canal: '', etapa: '', rapido: '', estado: '', modo: 'mensajes' };
+const CHF = { canal: '', etapa: '', rapido: '', estado: 'falta', modo: 'mensajes' };   // 26-dic: abre en lo que falta responder
+const BORRADOR = {};   // lo escrito y no enviado, por persona: antes se quedaba en el cuadro y salía al siguiente chat
 const hoyLima = t => new Date(t * 1000 - 5 * 36e5).toISOString().slice(0, 10) === D.hoy;
-const RAPIDOS = { hoy: ['Hoy', c => hoyLima(Math.max(c.ent, c.sal))], seg: ['Con seguimiento', c => c.seg], bot: ['Contestó el bot', c => c.atendio === 'bot'], equipo: ['Contestó el equipo', c => c.atendio === 'equipo'], nadie: ['Nadie ha contestado', c => !c.atendio], pide: ['Falta contestar', c => c.pide && c.ent > c.sal] };
+const RAPIDOS = { hoy: ['Hoy', c => hoyLima(Math.max(c.ent, c.sal))], seg: ['Con seguimiento', c => c.seg], bot: ['Contestó el bot', c => c.atendio === 'bot'], equipo: ['Contestó el equipo', c => c.atendio === 'equipo'], nadie: ['Nadie ha contestado', c => !c.atendio && !c.no_pide], pide: ['Falta contestar', c => c.pide && c.ent > c.sal] };
 const opciones = (lista, elegida, todas) => `<option value="">${todas}</option>` + lista.map(([v, n]) => `<option value="${esc(v)}"${v === elegida ? ' selected' : ''}>${esc(v)} (${n})</option>`).join('');
 const contar = (lista, f) => Object.entries(lista.reduce((a, x) => { const k = f(x); if (k) a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
 // 22-dic: los comentarios públicos van aparte. Arriba, los que piden cita, precio o información y nadie contestó.
@@ -1689,18 +1703,19 @@ function pintarChats() {
   const pasa = (c, sin) => (sin === 'canal' || !CHF.canal || c.canal === CHF.canal) && (com || sin === 'etapa' || !CHF.etapa || c.etapa === CHF.etapa)
     && (com || sin === 'estado' || !CHF.estado || PR_VER[CHF.estado][1](c)) && (sin === 'rapido' || !CHF.rapido || RAPIDOS[CHF.rapido][1](c)) && (!q || sinTildes([c.nombre, c.telefono, c.texto].join(' ')).includes(q));
   $('#chats-estado').hidden = com;
-  if (!com) $('#chats-estado').innerHTML = [['', ['Todos', () => true]], ...Object.entries(PR_VER)].map(([k, [t, f]]) => `<button type="button" data-chats-estado="${k}" aria-pressed="${CHF.estado === k}">${t}<b>${todos.filter(c => pasa(c, 'estado') && f(c)).length}</b></button>`).join('');
-  $('#chats-rapidos').innerHTML = contar(todos.filter(c => pasa(c, 'canal')), c => c.canal).map(([k, n]) => `<button type="button" class="chip" data-chats-canal="${esc(k)}" aria-pressed="${CHF.canal === k}">${icono(k.split(' ')[0])}${esc(k)} ${n}</button>`).join('') + '<i class="corte"></i>' + rapidos.map(k => { const n = todos.filter(c => pasa(c, 'rapido') && RAPIDOS[k][1](c)).length; return n || CHF.rapido === k ? `<button type="button" class="chip" data-chats-rapido="${k}" aria-pressed="${CHF.rapido === k}">${RAPIDOS[k][0]} ${n}</button>` : ''; }).join('')
-    + (CHF.canal || CHF.etapa || CHF.rapido || CHF.estado || q ? '<button type="button" class="chip limpiar" data-chats-limpiar>✕ Limpiar</button>' : '');
+  if (!com) $('#chats-estado').innerHTML = [...Object.entries(PR_VER), ['', ['Todos', () => true]]].map(([k, [t, f]]) => { const n = todos.filter(c => pasa(c, 'estado') && f(c)).length; return n || k !== 'viejo' ? `<button type="button" data-chats-estado="${k}" aria-pressed="${CHF.estado === k}">${t}<b>${n}</b></button>` : ''; }).join('');
+  $('#chats-rapidos').innerHTML = contar(todos.filter(c => pasa(c, 'canal')), c => c.canal).map(([k, n]) => `<button type="button" class="chip" data-chats-canal="${esc(k)}" aria-pressed="${CHF.canal === k}">${icono(k.split(' ')[0])}${esc(k)} ${n}</button>`).join('') ; $('#chats-quien').innerHTML = rapidos.map(k => { const n = todos.filter(c => pasa(c, 'rapido') && RAPIDOS[k][1](c)).length; return n || CHF.rapido === k ? `<button type="button" class="chip" data-chats-rapido="${k}" aria-pressed="${CHF.rapido === k}">${RAPIDOS[k][0]} ${n}</button>` : ''; }).join('');
+  $('#chats-rapidos').innerHTML += (CHF.canal || CHF.etapa || CHF.rapido || q ? '<button type="button" class="chip limpiar" data-chats-limpiar>✕ Limpiar</button>' : '');
   $('#chats-etapa').hidden = com; $('#chats-etapa').innerHTML = opciones(contar(todos.filter(c => pasa(c, 'etapa')), c => c.etapa), CHF.etapa, 'Todas las etapas');
   const lista = todos.filter(c => pasa(c));
   if (com) return pintarComentarios(lista);
+  const abierto = CH.lead && (D.chats || []).find(c => c.lead_id == CH.lead); $('#chat-nuevo').hidden = !(abierto && CH.visto && abierto.ent > CH.visto + 1);
   $('#chats-lista').innerHTML = lista.map(c => `<button type="button" class="item" aria-current="${c.lead_id == CH.lead}" data-chat-ir="${c.lead_id}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}${c.texto ? `<span class="cm">${esc(c.texto)}</span>` : ''}<small>${c.ent > c.sal ? 'Escribió' : c.atendio === 'bot' ? 'Contestó el bot' : 'Respondimos'} · ${hace(Math.max(c.ent, c.sal))}</small><small style="margin-top:3px">${badgeCanal(c.canal)} ${esc(c.etapa || '')}${c.seg ? ` · ${c.seg} seguimiento${c.seg > 1 ? 's' : ''}` : ''}</small></span>${c.ent > c.sal && !c.no_pide ? '<b title="Falta responder">●</b>' : ''}</button>`).join('')
-    || '<p class="nota" style="padding:8px">No hay chats con ese filtro.</p>';
+    || `<p class="vacio">${CHF.estado === 'falta' && !CHF.canal && !CHF.rapido && !CHF.etapa && !q ? 'Todo respondido ✓' : 'No hay chats con ese filtro.'}</p>`;
 }
 function pintarMensajes(caja, mensajes) {
   const hora = t => new Date(t * 1000 - 5 * 36e5).toISOString(), quien = m => m.de === 'paciente' ? 'Paciente' : m.de === 'bot' ? 'Asistente' : (m.quien || 'Equipo');
-  caja.innerHTML = mensajes.length ? mensajes.map(m => `<div class="msg ${m.de === 'paciente' ? 'entra' : m.de === 'bot' ? 'sale bot' : 'sale'}"><span class="meta">${esc(quien(m))} · ${fechaCorta(hora(m.t).slice(0, 10))} ${hora(m.t).slice(11, 16)}</span>${adjuntoHtml(m)}${m.texto ? esc(m.texto) : m.enlace ? '' : '<i>(' + esc(ADJ[m.adjunto] || 'archivo') + ')</i>'}</div>`).join('')
+  caja.innerHTML = mensajes.length ? mensajes.map(m => `<div class="msg ${m.de === 'paciente' ? 'entra' : m.de === 'bot' ? 'sale bot' : 'sale'}"><span class="meta">${esc(quien(m))} · ${fechaCorta(hora(m.t).slice(0, 10))} ${hora(m.t).slice(11, 16)}</span>${adjuntoHtml(m)}${m.texto ? esc(traducir(m.texto)) : m.enlace ? '' : '<i>(' + esc(ADJ[m.adjunto] || 'archivo') + ')</i>'}</div>`).join('')
     : 'Todavía no hay mensajes con esta persona.';
   caja.scrollTop = caja.scrollHeight;
 }
@@ -1710,10 +1725,21 @@ async function abrirChat(lead, nombre, comentario) {
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
   const fila = (D.chats || []).find(c => c.lead_id == lead) || (D.embudo?.tarjetas || []).find(c => c.lead_id == lead);
   const com = comentario ? (D.comentarios || []).find(c => c.talk_id == comentario) : null;
-  Object.assign(CH, { lead: Number(lead), talk: null, comentario: comentario || null, nombre: fila?.nombre || nombre || 'Paciente' });
+  const ta = $('#chat-texto'); if (CH.lead) BORRADOR[CH.lead] = ta.value; ta.value = BORRADOR[Number(lead)] || '';
+  Object.assign(CH, { lead: Number(lead), talk: null, visto: 0, comentario: comentario || null, nombre: fila?.nombre || nombre || 'Paciente' });
   CHF.modo = com ? 'comentarios' : 'mensajes';
+  // Si el filtro puesto escondería a esta persona, se quita: siempre se ve marcada en la lista.
+  const enLista = (D.chats || []).find(c => c.lead_id == lead); if (!com && enLista) {
+    if (CHF.estado && !PR_VER[CHF.estado][1](enLista)) CHF.estado = '';
+    if (CHF.canal && CHF.canal !== enLista.canal) CHF.canal = '';
+    if (CHF.etapa && CHF.etapa !== enLista.etapa) CHF.etapa = '';
+    if (CHF.rapido && !RAPIDOS[CHF.rapido][1](enLista)) CHF.rapido = '';
+    if (!coincide([enLista.nombre, enLista.telefono, enLista.texto].join(' '), $('#chats-buscar').value.trim())) $('#chats-buscar').value = ''; }
+  document.querySelector('.panel.chats').classList.add('abierto');
   vista = 'chats'; pintar(); scrollTo(0, 0);
-  $('#chat-cab').innerHTML = `<h2 style="margin:0">${esc(CH.nombre)}</h2>${fila?.telefono ? `<span class="nota">${esc(fmtTel(fila.telefono))}</span>` : ''}${fila?.canal || fila?.etapa ? `<p class="nota" style="margin:4px 0 0">${badgeCanal(com ? com.canal : fila.canal)} ${esc(com ? 'Comentario público' : fila.etapa || '')}</p>` : ''}<div id="chat-aviso"></div>`;
+  { const l = $('#chats-lista'), el = l.querySelector('[aria-current=true]'); if (el) l.scrollTop = Math.max(0, el.offsetTop - l.offsetTop - 60); }
+  $('#chat-cab').innerHTML = `<h2 style="margin:0">${esc(CH.nombre)}</h2>${fila?.telefono ? `<span class="nota">${esc(fmtTel(fila.telefono))}</span>` : ''}${fila?.canal || fila?.etapa ? `<p class="nota" style="margin:4px 0 0">${badgeCanal(com ? com.canal : fila.canal)} ${esc(com ? 'Comentario público' : fila.etapa || '')}</p>` : ''}<div id="chat-aviso"></div>`
+    + (!com && enLista ? `<div id="chat-hechos">${enLista.ent > enLista.sal && !enLista.no_pide ? `<button type="button" class="btn chico hecho" data-chat-listo="${Number(lead)}" title="Ya se le contestó por otro lado, o no hace falta contestar">Resuelto ✓</button>` : ''}<button type="button" class="btn chico" data-no-paciente="${Number(lead)}" title="Amigos, proveedores o contactos que no son pacientes">No es paciente</button></div>` : '');
   const publico = si => { $('#chat-form').hidden = si; $('#chat-aviso').innerHTML = si ? '<p class="aviso-com"><b>Es un comentario público.</b> Para contestarle:<br>1. En Instagram, abre las notificaciones (el corazón) y busca el comentario de <b>' + esc(CH.nombre) + '</b>' + (com ? ' del ' + esc(fechaCorta(new Date(com.ent * 1000 - 5 * 36e5).toISOString().slice(0, 10))) : '') + '.<br>2. Respóndele ahí o escríbele por privado.<br>3. Vuelve y toca «Ya contesté» para sacarlo de la lista.<br><button type="button" class="btn chico" data-copiar-com>Copiar respuesta sugerida</button> ' + (com && com.ent > com.sal ? '<button type="button" class="btn chico hecho" data-com-listo="' + esc(com.talk_id) + '">Ya contesté ✓</button>' : '') + '</p>' : ''; };
   const caja = $('#chat-msgs'); caja.hidden = false; caja.textContent = 'Trayendo los mensajes…';
   publico(!!com); $('#chat-error').hidden = true;
@@ -1727,30 +1753,34 @@ async function abrirChat(lead, nombre, comentario) {
     // 18-dic: la lista toma la hora real del último mensaje (Sheilla pudo contestar desde su celular).
     if (fila) { const auto = /^(hola!! te saluda sheilla novoa|gracias por tu mensaje\. en este momento estoy fuera)/i;
       const m = f => Math.max(0, ...j.mensajes.filter(f).map(x => Number(x.t) || 0));
-      fila.ent = Math.max(fila.ent, m(x => x.de === 'paciente')); fila.sal = Math.max(fila.sal, m(x => x.de !== 'paciente' && !auto.test(x.texto || ''))); pintar(); }
+      fila.ent = Math.max(fila.ent, m(x => x.de === 'paciente')); fila.sal = Math.max(fila.sal, m(x => x.de !== 'paciente' && !auto.test(x.texto || ''))); CH.visto = fila.ent; pintar(); }
   } catch (e) { caja.textContent = 'Sin conexión con Kommo. Intenta en un minuto.'; }
 }
 $('#chats-buscar').addEventListener('input', pintarChats);
+$('#chat-volver').addEventListener('click', () => { document.querySelector('.panel.chats').classList.remove('abierto'); scrollTo(0, 0); });
+$('#chat-nuevo').addEventListener('click', () => abrirChat(CH.lead, CH.nombre));
 $('#chats-estado').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CHF.estado = b.dataset.chatsEstado; pintarChats(); } });
 $('#chats-etapa').addEventListener('change', e => { CHF.etapa = e.target.value; pintarChats(); });
 $('#chats-rapidos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.chatsCanal) CHF.canal = CHF.canal === b.dataset.chatsCanal ? '' : b.dataset.chatsCanal; else if (b.dataset.chatsRapido) CHF.rapido = CHF.rapido === b.dataset.chatsRapido ? '' : b.dataset.chatsRapido; else { CHF.canal = CHF.etapa = CHF.rapido = CHF.estado = ''; $('#chats-buscar').value = ''; } pintarChats(); });
+  if (b.dataset.chatsCanal) CHF.canal = CHF.canal === b.dataset.chatsCanal ? '' : b.dataset.chatsCanal; else if (b.dataset.chatsRapido) CHF.rapido = CHF.rapido === b.dataset.chatsRapido ? '' : b.dataset.chatsRapido; else { CHF.canal = CHF.etapa = CHF.rapido = ''; $('#chats-buscar').value = ''; } pintarChats(); });
+$('#chats-quien').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { CHF.rapido = CHF.rapido === b.dataset.chatsRapido ? '' : b.dataset.chatsRapido; pintarChats(); } });
 document.querySelector('.seg-chats').addEventListener('click', e => { const b = e.target.closest('[data-chats-modo]'); if (b) { CHF.modo = b.dataset.chatsModo; CHF.rapido = '';  pintar(); } });
 $('#chat-form').addEventListener('submit', async e => {
   e.preventDefault();
-  const ta = $('#chat-texto'), texto = ta.value.trim(), er = $('#chat-error'), btn = e.submitter || $('#chat-form button'), lead = CH.lead;
+  const ta = $('#chat-texto'), texto = ta.value.trim(), er = $('#chat-error'), btn = e.submitter || $('#chat-form button'), lead = CH.lead, nombre = CH.nombre;
+  const otra = () => CH.lead !== lead && (aviso(`No salió el mensaje para ${nombre}. Quedó guardado en su chat.`), true);
   if (!texto || !lead) return;
   if (DEMO) { aviso('Práctica: no se envió ningún mensaje.'); return; }
   btn.disabled = true; er.hidden = true;
   try {
     const r = await fetch(N8N + 'responder-vt', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout?.(90000), headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ clave, lead_id: lead, talk_id: CH.talk, texto }) });
     const j = await r.json().catch(() => ({}));
-    if (!j.ok) { er.innerHTML = esc(j.motivo || 'No se pudo enviar.') + (telDeLead(lead) ? ` <a class="btn chico wa" href="${waUrl(telDeLead(lead), texto)}" target="_blank" rel="noopener">Escribir desde WhatsApp</a>` : ' Escríbele desde el WhatsApp del celular.'); er.hidden = false; return; }
-    ta.value = '';
+    if (!j.ok) { if (otra()) return; er.innerHTML = esc(j.motivo || 'No se pudo enviar.') + (telDeLead(lead) ? ` <a class="btn chico wa" href="${waUrl(telDeLead(lead), texto)}" target="_blank" rel="noopener">Escribir desde WhatsApp</a>` : ' Escríbele desde el WhatsApp del celular.'); er.hidden = false; return; }
+    delete BORRADOR[lead]; if (CH.lead === lead) ta.value = '';
     const fila = (D.chats || []).find(c => c.lead_id == lead); if (fila) Object.assign(fila, { sal: j.cuando, resp: texto.slice(0, 200), atendio: 'equipo' });
     if (CH.lead === lead) { CH.mensajes = [...(CH.mensajes || []), { t: j.cuando, de: 'equipo', quien: 'Tú', texto }]; pintarMensajes($('#chat-msgs'), CH.mensajes); }
     pintar(); aviso('Mensaje enviado.');
-  } catch (e) { er.textContent = 'Sin conexión. El mensaje no salió; intenta de nuevo.'; er.hidden = false; }
+  } catch (e) { if (!otra()) { er.textContent = 'Sin conexión. El mensaje no salió; intenta de nuevo.'; er.hidden = false; } }
   finally { btn.disabled = false; }
 });
 $('#chat-texto').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('#chat-form').requestSubmit(); });
@@ -1760,32 +1790,32 @@ const ETAPAS = [['Comentó en redes', '#C9CBC0'], ['Escribió por redes', '#9AA0
   ['Quiere retomar', '#6B6C62'], ['Reserva provisional', '#B8480F'], ['Pago pendiente', '#B42318'], ['Cita agendada', '#617618'], ['Perdido', '#C9CBC0']];
 const EMB = { canal: '' };
 function pintarEmbudo() {
-  const E = D.embudo || { total: {}, tarjetas: [] }, txt = sinTildes($('#emb-buscar').value), pend = $('#emb-pend').checked;
+  const E = D.embudo || { total: {}, tarjetas: [] }, txt = sinTildes($('#emb-buscar').value);
   const V = D.venta;
-  $('#emb-venta').innerHTML = V ? [[V.comentaron, 'comentaron'], [V.escribieron, 'escribieron por privado'], [V.nuevas, `pacientes nuevas con cita (${V.nuevas_web} por la web)`], [V.pagaron, 'de ellas ya pagaron'], ...(V.seg ? [[V.seg, `con seguimiento automático (${V.seg_resp} respondieron)`]] : [])].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('') + '<p class="nota" style="align-self:center;margin:0">Últimos 30 días</p>' : '';
+  $('#emb-venta').innerHTML = V ? '<p class="nota" style="flex-basis:100%;margin:0"><strong>Resumen de los últimos 30 días</strong> (no cambia con los filtros)</p>' + [[V.comentaron, 'comentaron'], [V.escribieron, 'escribieron por privado'], [V.nuevas, `pacientes nuevas con cita (${V.nuevas_web} por la web)`], [V.pagaron, 'de ellas ya pagaron'], ...(V.seg ? [[V.seg, `con seguimiento automático (${V.seg_resp} respondieron)`]] : [])].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('') : '';
   const canales = [...new Set(E.tarjetas.map(t => t.canal).filter(Boolean))].sort();
   $('#emb-canales').innerHTML = ['', ...canales].map(c => `<button type="button" class="chip" data-emb-canal="${esc(c)}" aria-pressed="${EMB.canal === c}">${c ? icono(c) + esc(c) : 'Todos'}</button>`).join(' ');
-  const dias = Number($('#emb-dias').value), desde = Date.now() / 1000 - dias * 86400, filtra = !!(EMB.canal || pend || txt || dias < 60);
+  const dias = Number($('#emb-dias').value), desde = Date.now() / 1000 - dias * 86400, filtra = !!(EMB.canal || txt || dias < 60);
   $('#emb-limpiar').hidden = !filtra;
   const faltan = new Set([...chatsPorResponder(), ...comentariosPiden()].map(c => Number(c.lead_id)));   // 23-dic: la misma regla que Mensajes (antes el Embudo decía 114 y Mensajes 24)
-  const ok = t => t.ult >= desde && (!EMB.canal || t.canal === EMB.canal) && (!pend || faltan.has(Number(t.lead_id))) && (!txt || sinTildes(t.nombre || '').includes(txt));
+  const ok = t => t.ult >= desde && (!EMB.canal || t.canal === EMB.canal) && (!txt || sinTildes(t.nombre || '').includes(txt));
+  const dicho = new Map([...(D.comentarios || []), ...(D.chats || [])].map(c => [Number(c.lead_id), c.texto]));
   const ini = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
   $('#emb-cols').innerHTML = ETAPAS.map(([et, color]) => {
     const todas = E.tarjetas.filter(t => t.etapa === et), v = todas.filter(ok), tot = (EMB.canal && E.por_canal ? E.por_canal[et]?.[EMB.canal] : E.total[et]) || 0;
     if (filtra && !v.length) return '';  // con filtros, las columnas vacías estorban
     const mas = todas.length >= 60 && todas[todas.length - 1].ult >= desde ? '+' : '';
-    return `<div class="emb-col" style="border-top:4px solid ${color}"><h3><span><i style="background:${color}"></i>${esc(et)}</span><b>${pend || txt || dias < 60 || (EMB.canal && !E.por_canal) ? v.length + mas : tot}</b></h3><div class="emb-cards">`
+    return `<div class="emb-col" style="border-top:4px solid ${color}"><h3><span><i style="background:${color}"></i>${esc(et)}</span><b>${txt || dias < 60 || (EMB.canal && !E.por_canal) ? v.length + mas : tot}</b></h3><div class="emb-cards">`
       + v.map(t => `<button type="button" class="emb-card" data-chat-ir="${t.lead_id}" data-nombre="${esc(t.nombre || '')}"><div class="q"><span class="av">${esc(ini(t.nombre))}</span><span>${esc(t.nombre || 'Sin nombre')}</span>${faltan.has(Number(t.lead_id)) ? '<b class="rojo" title="Falta responder">●</b>' : ''}</div>`
-        + `<div class="d">${t.cita ? 'Cita ' + esc(t.cita) + (t.pago ? ' · ' + esc(t.pago) : '') : esc(t.interes || '—')}</div>`
+        + `<div class="d">${t.cita ? 'Cita ' + esc(t.cita) + (t.pago ? ' · ' + esc(t.pago) : '') : esc(t.interes || dicho.get(Number(t.lead_id)) || '')}</div>`
         + `<div class="p">${badgeCanal(t.canal) || '<span></span>'}<span>${hace(t.ult)}</span></div></button>`).join('')
-      + (!pend && !txt && dias === 60 && tot > v.length ? `<p class="emb-mas">Se muestran las ${v.length} más recientes de ${tot}</p>` : '')
+      + (!txt && dias === 60 && tot > v.length ? `<p class="emb-mas">Se muestran las ${v.length} más recientes de ${tot}</p>` : '')
       + (v.length ? '' : '<p class="emb-mas">—</p>') + '</div></div>';
   }).join('') || '<p class="nota">Nadie con esos filtros.</p>';
 }
 $('#emb-buscar').addEventListener('input', () => pintarEmbudo());
-$('#emb-pend').addEventListener('change', () => pintarEmbudo());
 $('#emb-dias').addEventListener('change', () => pintarEmbudo());
-$('#emb-limpiar').addEventListener('click', () => { EMB.canal = ''; $('#emb-buscar').value = ''; $('#emb-pend').checked = false; $('#emb-dias').value = '60'; pintarEmbudo(); });
+$('#emb-limpiar').addEventListener('click', () => { EMB.canal = ''; $('#emb-buscar').value = ''; $('#emb-dias').value = '60'; pintarEmbudo(); });
 $('#emb-canales').addEventListener('click', e => { const b = e.target.closest('[data-emb-canal]'); if (b) { EMB.canal = b.dataset.embCanal; pintarEmbudo(); } });
 
 function pintar() {
@@ -1795,14 +1825,14 @@ function pintar() {
 function pintarTodo() {
   for (const v of ['hoy', 'chats', 'embudo', 'agenda', 'seguimiento', 'cobros']) $('#vista-' + v).hidden = vista !== v;
   const segHoy = D.seguimiento.filter(x => x.estado === 'Activo' && tocaHoy(x)).length + D.operados.filter(o => !o.avisado).length;
-  // 23-dic (reunión): Chats decía 114 y la lista 108 porque sumaba los comentarios. Ahora Chats = mensajes por responder; Tareas = lo demás, sin repetirlos.
+  // 26-dic: el número de una pestaña es la suma de los números rojos de adentro. Los mensajes solo se cuentan en Chats.
   // Los globos no cambian al buscar o filtrar dentro de Tareas.
   const filtro = { texto: H.texto, prof: H.prof }; let S0 = seccionesHoy();
   if (H.texto || H.prof) { H.texto = H.prof = ''; try { S0 = calcularSecciones(); } finally { Object.assign(H, filtro); } }
   const urgentes = S0.filter(s => TAREAS.includes(s.id)).reduce((n, s) => n + s.items.length, 0);
   document.querySelectorAll('button.tab').forEach(t => {
     t.setAttribute('aria-selected', t.dataset.vista === vista);
-    const n = { hoy: urgentes, seguimiento: segHoy, chats: chatsPorResponder().length }[t.dataset.vista];
+    const n = { hoy: urgentes, seguimiento: $('#cargo').value === 'Nutricionista del equipo' ? segHoy : 0, chats: chatsPorResponder().length + comentariosPiden().length }[t.dataset.vista];
     t.innerHTML = icono({ hoy: 'tareas', chats: 'chat', embudo: 'embudo', agenda: 'calendario', seguimiento: 'corazon', cobros: 'dinero' }[t.dataset.vista]) + { hoy: 'Tareas', chats: 'Chats', embudo: 'Embudo', agenda: 'Calendario', seguimiento: 'Seguimiento', cobros: 'Cobros' }[t.dataset.vista] + (n ? `<b>${n}</b>` : '');
   });
   ({ hoy: pintarHoy, chats: pintarChats, embudo: pintarEmbudo, agenda: pintarAgenda, seguimiento: pintarSeguimiento, cobros: pintarCobros })[vista]();
@@ -1810,9 +1840,12 @@ function pintarTodo() {
 
 // ---------- datos de paciente y excepciones de agenda
 const fp = $('#form-paciente'), fb = $('#form-bloqueo');
+// Por palabras sueltas: «Ana Pérez» encuentra «Ana María Pérez» y «Pérez Ana».
+const coincide = (donde, texto) => { const d = sinTildes(donde); return sinTildes(texto).split(' ').every(w => d.includes(w)); };
 function listaPacientes(texto = '') {
-  const elegidas = D.pacientes.filter(p => sinTildes([p.nombre, p.dni, p.telefono].join(' ')).includes(sinTildes(texto)));
-  $('#paciente-elegir').innerHTML = '<option value="">+ Crear paciente nueva</option>' + elegidas.map(p => `<option value="${p.id}">${esc(p.nombre)} · ${esc(p.dni || fmtTel(p.telefono))}</option>`).join('');
+  const elegidas = D.pacientes.filter(p => coincide([p.nombre, p.dni, p.telefono].join(' '), texto));
+  $('#paciente-elegir').innerHTML = `<option value="">${texto ? (elegidas.length ? `Elige entre ${elegidas.length} ${elegidas.length === 1 ? 'paciente' : 'pacientes'}…` : 'Nadie con ese nombre · llena los datos para crearla') : '+ Crear paciente nueva'}</option>` + elegidas.map(p => `<option value="${p.id}">${esc(p.nombre)} · ${esc(p.dni || fmtTel(p.telefono))}</option>`).join('');
+  return elegidas;
 }
 function datosPaciente(p = {}) {
   fp.dataset.id = p.id || '';
@@ -1824,7 +1857,7 @@ function abrirPaciente(p = {}) {
   $('#paciente-buscar').value = ''; listaPacientes(); $('#paciente-elegir').value = p.id || ''; datosPaciente(p);
   $('#paciente-error').hidden = true; $('#dlg-paciente').showModal();
 }
-$('#paciente-buscar').addEventListener('input', e => listaPacientes(e.target.value));
+$('#paciente-buscar').addEventListener('input', e => { const l = listaPacientes(e.target.value); if (l.length === 1) { $('#paciente-elegir').value = l[0].id; datosPaciente(l[0]); } else if (fp.dataset.id) datosPaciente(); });
 $('#paciente-elegir').addEventListener('change', e => datosPaciente(D.pacientes.find(p => p.id === Number(e.target.value)) || {}));
 fp.addEventListener('submit', async e => {
   e.preventDefault(); const p = { accion: 'paciente' }; if (fp.dataset.id) p.id = Number(fp.dataset.id);
@@ -1835,7 +1868,7 @@ function abrirBloqueo(id) {
   fb.reset(); delete fb.dataset.id; fb.profesional.disabled = false;
   let b = (D.bloqueos || []).find(b => b.id === Number(id));
   if (b?.serie_id) b = D.bloqueos.filter(x => x.serie_id === b.serie_id).sort((a,b) => a.inicio.localeCompare(b.inicio))[0];
-  const dia = C.fecha || D.hoy;
+  const dia = C.modo === 'dia' && C.fecha ? C.fecha : [D.hoy, lunes(C.fecha || D.hoy)].sort()[1];
   fb.profesional.value = b?.profesional || C.prof || 'Lic. Vanessa Tello';
   fb.inicio.value = b?.inicio || dia + 'T00:00'; fb.fin.value = b?.fin || sumar(dia,1) + 'T00:00';
   fb.repeticion.value = b?.repeticion || 'no'; fb.repetir_hasta.value = b?.repetir_hasta || ''; fb.motivo.value = b?.motivo || 'No disponible'; fb.modalidad.value = b?.modalidad || 'Ambas';
@@ -1844,8 +1877,9 @@ function abrirBloqueo(id) {
   fb.repetir_hasta.required = fb.repeticion.value !== 'no'; $('#bloqueo-error').hidden = true; $('#dlg-bloqueo').showModal();
 }
 fb.repeticion.addEventListener('change', () => { fb.repetir_hasta.required = fb.repeticion.value !== 'no'; });
+fb.addEventListener('click', e => { const b = e.target.closest('[data-tramo]'); if (!b) return; const d = (fb.inicio.value || D.hoy).slice(0, 10), [a, z] = b.dataset.tramo.split('-'); fb.inicio.value = d + 'T' + a; fb.fin.value = z === '24:00' ? sumar(d, 1) + 'T00:00' : d + 'T' + z; });
 fb.addEventListener('submit', async e => {
-  e.preventDefault(); await guardar({accion:fb.dataset.id ? 'editar_bloqueo' : 'bloquear', id: Number(fb.dataset.id) || undefined, profesional:fb.profesional.value, modalidad:fb.modalidad.value, motivo:fb.motivo.value.trim(), inicio:fb.inicio.value, fin:fb.fin.value, repeticion:fb.repeticion.value, repetir_hasta:fb.repetir_hasta.value}, $('#bloqueo-error'), $('#dlg-bloqueo'), 'Bloqueo guardado.');
+  e.preventDefault(); if (fb.fin.value <= fb.inicio.value) { $('#bloqueo-error').textContent = 'La hora de fin debe ser después de la de inicio.'; $('#bloqueo-error').hidden = false; return; } await guardar({accion:fb.dataset.id ? 'editar_bloqueo' : 'bloquear', id: Number(fb.dataset.id) || undefined, profesional:fb.profesional.value, modalidad:fb.modalidad.value, motivo:fb.motivo.value.trim(), inicio:fb.inicio.value, fin:fb.fin.value, repeticion:fb.repeticion.value, repetir_hasta:fb.repetir_hasta.value}, $('#bloqueo-error'), $('#dlg-bloqueo'), 'Bloqueo guardado.');
 });
 
 // ---------- ficha de la cita
@@ -1895,7 +1929,7 @@ function pintarPaquete() {
   if (editando) {      // citas ya creadas: sólo informa a qué paquete pertenecen
     caja.hidden = !editando.paquete_id;
     caja.innerHTML = editando.paquete_id ? `<label>Cita n.º <select id="nro-paquete" style="width:auto">${Array.from({ length: Number(editando.paquete_total) || 1 }, (_, k) => `<option ${k + 1 == editando.nro_paquete ? 'selected' : ''}>${k + 1}</option>`).join('')}</select> de ${editando.paquete_total} de su paquete · no se cobra aparte.</label>` : '';
-    return;
+    enPaquete(); return;
   }
   const activo = paqueteActivo(), n = Number(fc.servicio.selectedOptions[0]?.dataset.citas || 1);
   if (activo) {
@@ -1907,6 +1941,7 @@ function pintarPaquete() {
     caja.innerHTML = `Es un paquete: esta es la primera cita y lleva el pago; las siguientes quedan incluidas.
       <label>Citas del paquete <input type="number" id="paquete-total" min="2" max="12" value="${n}"></label>`;
   } else { caja.hidden = true; caja.innerHTML = ''; }
+  enPaquete();
 }
 function notaTipo() {
   if(sinCobro({tipo:fc.tipo.value,servicio:fc.servicio.value,tipo_paciente:fc.tipo_paciente.value})) { $('#nota-tipo').textContent='Pre y post operación sin servicio pagado: solo recordatorios; no aparece en Cobrar. Si eliges un servicio con precio, sí se cobra.';return; }
@@ -1914,6 +1949,7 @@ function notaTipo() {
   $('#nota-tipo').textContent = fc.tipo.value ? (recurrente ? 'Recurrente: paga el 25 % para reservar y el saldo antes de la cita.' : 'Paciente nueva: paga el 100 % para reservar.') : '';
 }
 
+const DE_FICHA = ['email', 'dni', 'fecha_nacimiento', 'sexo', 'llega_por', 'tipo_paciente', 'nota_paciente', 'lead_id'];
 function abrirCita(c, base = {}) {
   editando = c || null;
   fc.reset();
@@ -1924,7 +1960,8 @@ function abrirCita(c, base = {}) {
   fc.medio_pago.innerHTML = '<option value="">—</option>' + MEDIOS.map(x => `<option>${x}</option>`).join('');
   fc.tipo_paciente.innerHTML = '<option value="">—</option>' + TIPOS_PACIENTE.map(x => `<option>${x}</option>`).join('');
   $('#lista-llega').innerHTML = [...new Set(D.pacientes.map(x => x.llega_por).filter(Boolean))].sort().map(x => `<option value="${esc(x)}">`).join('');
-  const v = c ? { ...fichaDe(c), ...c } : { modalidad: 'Virtual', profesional: 'Lic. Vanessa Tello', estado: 'Por confirmar', pago: 'Por pagar', tipo: 'Primera cita', ...base };
+  const v = c ? { ...fichaDe(c), ...c } : { modalidad: 'Virtual', profesional: vista === 'agenda' && C.prof || 'Lic. Vanessa Tello', estado: 'Por confirmar', pago: 'Por pagar', tipo: 'Primera cita', ...(base.paciente ? Object.fromEntries(DE_FICHA.map(k => [k, fichaDe(base)[k]]).filter(([, x]) => x)) : {}), ...Object.fromEntries(Object.entries(base).filter(([, x]) => x != null && x !== '')) };
+  fc.dataset.auto = !c && base.paciente ? '1' : ''; fc.dataset.tocado = '';
   fc.fecha_pago.max=D.hoy; fc.fecha_nacimiento.max = D.hoy;
   for (const k of ['nota_paciente','fecha_pago','dni', 'fecha_nacimiento', 'sexo', 'llega_por', 'tipo_paciente', 'paciente', 'telefono', 'email', 'profesional', 'fecha', 'hora', 'tipo', 'estado', 'pago', 'monto', 'medio_pago', 'enlace_zoom', 'notas', 'servicio', 'precio_lista', 'descuento_pct', 'pagador']) {
     if (!fc[k] || v[k] == null) continue;
@@ -1951,17 +1988,24 @@ function abrirCita(c, base = {}) {
       + (leadDe(c) ? `<span class="titulo" style="margin-top:.3rem">Chat</span>${chatBtn(c, 'Abrir chat')}` : '')
       + (ultimoMensaje(c) ? `<span class="pill ${ultimoMensaje(c).ella ? 'naranja' : 'gris'}">${esc(ultimoMensaje(c).texto)}</span>` : '')
       + `<span class="titulo" style="margin-top:.3rem">Enviar por WhatsApp</span>` + [
-      wa(c, 'confirmar', 'Pedir confirmación (5–7 días)'), wa(c, 'recordatorio', 'Recordatorio (1 día antes)'),
-      wa(c, c.pago === 'Adelanto 25%' ? 'saldo' : 'pago', 'Datos de pago'), wa(c, 'confirmada', 'Confirmada y condiciones')].join('');
+      ...(conDeuda(c) ? [wa(c, c.pago === 'Adelanto 25%' ? 'saldo' : 'pago', 'Datos de pago')] : [wa(c, 'confirmar', 'Pedir confirmación (5–7 días)'), wa(c, 'recordatorio', 'Recordatorio (1 día antes)')]), wa(c, 'confirmada', 'Confirmada y condiciones')].join('');
   }
   $('#cita-error').hidden = true;
   fc.notas.disabled = Boolean(c && c.notas == null && c.fecha < sumar(D.hoy, -60));   // el servidor no manda notas de citas viejas
   fc.notas.placeholder = fc.notas.disabled ? 'Las notas de citas de hace más de 60 días no se editan aquí' : 'Solo para esta cita';
   fc.querySelector('.mas-datos').open = Boolean(v.nota_paciente || c && (c.notas || c.enlace_zoom));
   pintarHistorial(v); notaTipo(); pintarTurnos(); pintarPrecio(); pintarPaquete();
-  $('#zoom-campo').hidden = modalidad() !== 'Virtual';
+  $('#zoom-campo').hidden = modalidad() !== 'Virtual'; notaVideo();
   $('#dlg-cita').showModal();
 }
+function notaVideo() {
+  const v = modalidad() === 'Virtual', vane = fc.profesional.value === 'Lic. Vanessa Tello';
+  $('#nota-video').textContent = !v || fc.enlace_zoom.value ? '' : vane ? 'El enlace de Google Meet se crea solo al guardar. Le llega a la paciente por correo: revisa que su correo esté escrito.' : 'Las citas del equipo no crean el enlace solas: pégalo abajo, en «Más datos».';
+  if (v && !vane && !fc.enlace_zoom.value) fc.querySelector('.mas-datos').open = true;
+}
+// Cita incluida en un paquete: no se elige servicio, precio ni pago.
+function enPaquete() { const si = !editando && !!$('#usar-paquete')?.checked && !$('#caja-paquete').hidden; $('#campos-pago').hidden = si; $('#nota-precio').hidden = si; $('#nota-tipo').hidden = si; }
+$('#dlg-cita').addEventListener('cancel', e => { if (fc.dataset.tocado && !confirm('¿Cerrar sin guardar lo que escribiste?')) e.preventDefault(); });
 function pintarHistorial(v) {
   const q = quien(v);
   const otras = q ? D.citas.filter(c => quien(c) === q && c.id !== v.id) : [];
@@ -1973,18 +2017,28 @@ fc.addEventListener('input', e => {
     const p = D.pacientes.find(x => x.nombre === e.target.value);
     if (p) {
       fc.nota_paciente.value = p.nota_paciente || ''; fc.telefono.value = p.telefono || ''; fc.email.value = p.email || ''; fc.dni.value = p.dni || ''; fc.fecha_nacimiento.value = p.fecha_nacimiento || ''; fc.sexo.value = p.sexo || ''; fc.llega_por.value = p.llega_por || '';
-      fc.tipo_paciente.value = [...fc.tipo_paciente.options].some(o => o.value === p.tipo_paciente) ? p.tipo_paciente || '' : ''; fc.dataset.leadId = p.lead_id || '';
-      if (!editando && !fc.tipo.value) fc.tipo.value = p.recurrente ? 'Control' : 'Primera cita';
+      fc.tipo_paciente.value = [...fc.tipo_paciente.options].some(o => o.value === p.tipo_paciente) ? p.tipo_paciente || '' : ''; fc.dataset.leadId = p.lead_id || ''; fc.dataset.auto = '1';
+      if (p.nota_paciente) fc.querySelector('.mas-datos').open = true;
+      if (!editando && ['', 'Primera cita'].includes(fc.tipo.value)) fc.tipo.value = p.recurrente ? 'Control' : 'Primera cita';   // 26-dic: 13 antiguas de diciembre quedaron como nuevas
       pintarHistorial({ paciente: p.nombre, telefono: p.telefono }); notaTipo();
-    } else if (!editando) fc.dataset.leadId = '';
+    } else if (!editando) { fc.dataset.leadId = '';
+      // Cambió el nombre después de elegir a otra paciente: sus datos no pasan a la nueva.
+      if (fc.dataset.auto) { for (const k of ['telefono', ...DE_FICHA]) if (fc[k]) fc[k].value = ''; fc.dataset.auto = ''; fc.tipo.value = 'Primera cita'; $('#historial').innerHTML = ''; notaTipo(); } }
   }
   if (['tipo','tipo_paciente','servicio'].includes(e.target.name)) notaTipo();
   if (['fecha', 'modalidad', 'profesional', 'hora'].includes(e.target.name)) pintarTurnos();
-  if (e.target.name === 'modalidad') $('#zoom-campo').hidden = modalidad() !== 'Virtual';
+  if (e.target.name === 'modalidad') { $('#zoom-campo').hidden = modalidad() !== 'Virtual';
+    const par = { 'Cita única virtual': 'Cita única presencial', 'Cita única presencial': 'Cita única virtual', 'Cita única virtual −10%': 'Cita única presencial −10%', 'Cita única presencial −10%': 'Cita única virtual −10%' }[fc.servicio.value];
+    const aMano = Number(fc.monto.value) !== parte(Number(fc.precio_lista.value) || 0, 1 - (Number(fc.descuento_pct.value) || 0) / 100);
+    if (!editando && par && !aMano && fc.servicio.value.includes(modalidad() === 'Virtual' ? 'presencial' : 'virtual') && [...fc.servicio.options].some(o => o.value === par)) { fc.servicio.value = par; fc.servicio.dispatchEvent(new Event('input', { bubbles: true })); } }
+  if (['modalidad', 'profesional'].includes(e.target.name)) notaVideo();
+  if (e.target.id === 'usar-paquete') enPaquete();
+  fc.dataset.tocado = '1';
   if (e.target.name === 'servicio') {
     const o = e.target.selectedOptions[0];
     if (o?.dataset.moneda) { fc.precio_lista.value = ''; fc.monto.value = ''; }
     else fc.precio_lista.value = o?.dataset.precio || fc.precio_lista.value;
+    if (/−\d+%/.test(fc.servicio.value)) fc.descuento_pct.value = '';   // ya trae su descuento
     pintarPrecio(true); pintarPaquete();
     $('#nota-moneda').hidden = !o?.dataset.moneda;
   }
@@ -1999,7 +2053,7 @@ fc.addEventListener('submit', async e => {
   e.preventDefault();
   if (!fc.checkValidity()) fc.querySelector('.mas-datos').open = true;   // el campo inválido puede estar ahí
   if (!fc.reportValidity()) return;
-  if (fc.telefono.value.trim() && !telNorm(fc.telefono.value)) { $('#cita-error').textContent = 'Revisa el teléfono: escribe los 9 dígitos del celular (o el número con código de país).'; $('#cita-error').hidden = false; return; }
+  if (fc.telefono.value.trim() && fc.telefono.value.trim() !== (editando?.telefono || '') && telNorm(fc.telefono.value).length < 9) { $('#cita-error').textContent = 'Revisa el teléfono: deben ser los 9 dígitos del celular (o el número con código de país).'; $('#cita-error').hidden = false; return; }
   const campos = ['nota_paciente', 'paciente', 'telefono', 'email', 'dni', 'fecha_nacimiento', 'sexo', 'llega_por', 'tipo_paciente', 'profesional', 'tipo', 'servicio', 'estado', 'pago', 'monto', 'medio_pago', 'fecha_pago', 'enlace_zoom', 'notas', 'precio_lista', 'descuento_pct', 'pagador'];
   let p = Object.fromEntries(campos.map(k => [k, fc[k].value.trim()]));
   p.modalidad = modalidad();
@@ -2014,20 +2068,26 @@ fc.addEventListener('submit', async e => {
     if (p.descuento_pct === '') p.descuento_pct = '0';
     if ($('#nro-paquete') && !$('#caja-paquete').hidden) p.nro_paquete = $('#nro-paquete').value;  // 18-dic: corregir el n.º de cita del paquete
     p = Object.fromEntries(Object.entries(p).filter(([k, v]) => String(antes[k] ?? '') !== v));
+    if (p.fecha_pago && !p.pago && ['Pagado', 'Adelanto 25%'].includes(editando.pago)) {   // corregir solo la fecha del pago
+      if (editando.fecha_saldo || (editando.monto_pagado != null && editando.pago === 'Pagado' && Number(editando.monto_pagado) !== Number(editando.monto))) { $('#cita-error').textContent = 'Este pago se registró en dos partes o con otro importe: su fecha no se cambia desde aquí.'; $('#cita-error').hidden = false; return; }
+      p.pago = editando.pago; }
     if (!Object.keys(p).length) { $('#dlg-cita').close(); return; }
     Object.assign(p, { accion: 'editar', id: editando.id });
   } else {
     Object.assign(p, { accion: 'crear', origen_id: fc.dataset.origenId });
-    if (!p.nota_paciente) delete p.nota_paciente;   // una cita nueva nunca borra la nota que ya tenía
-    const usar = $('#usar-paquete'), total = $('#paquete-total');
-    if (usar?.checked && paqueteActivo()) { p.paquete_id = paqueteActivo().id; p.servicio = servicioDelPaquete(paqueteActivo().servicio) || p.servicio; }
+    for (const k of DE_FICHA) if (!p[k]) delete p[k];   // una cita nueva nunca borra datos de la ficha
+    const usar = $('#usar-paquete'), total = $('#paquete-total'), enPaquete = usar?.checked && paqueteActivo();
+    if (p.inicio.slice(0, 10) < D.hoy && !confirm('Esa fecha ya pasó. ¿Guardar igual?')) return;
+    if (!p.servicio && !enPaquete && !sinCobro(p) && !confirm('Falta elegir el servicio: sin él no hay precio ni mensaje de pago. ¿Guardar igual?')) return;
+    if (!p.telefono && !confirm('Falta el teléfono: no podrás escribirle por WhatsApp. ¿Guardar igual?')) return;
+    if (enPaquete) { p.pago = 'Por pagar'; for (const k of ['monto', 'precio_lista', 'descuento_pct', 'medio_pago', 'fecha_pago']) p[k] = ''; p.paquete_id = paqueteActivo().id; p.servicio = servicioDelPaquete(paqueteActivo().servicio) || p.servicio; }
     else if (total && !$('#caja-paquete').hidden) p.paquete_total = total.value;
   }
   if (['Pagado','Adelanto 25%'].includes(p.pago) && Number(p.monto || editando?.monto)>0 && !p.fecha_pago) { $('#cita-error').textContent='Indica la fecha real del pago.'; $('#cita-error').hidden=false; return; }
   if (!p.fecha_pago) delete p.fecha_pago;
   if (!p.pago) delete p.fecha_pago;
   p.permitir_cruce = fc.permitir_cruce.checked;
-  await guardar(p, $('#cita-error'), $('#dlg-cita'), editando ? 'Cita actualizada.' : sinCobro(p) ? 'Cita creada. Solo recordatorios; sin cobro.' : conDeuda(p) ? 'Cita creada. Aparece en «Cobrar citas» hasta que pague.' : 'Cita creada.');
+  await guardar(p, $('#cita-error'), $('#dlg-cita'), editando ? 'Cita actualizada.' : p.paquete_id ? 'Cita creada. Va dentro de su paquete: no se cobra.' : sinCobro(p) ? 'Cita creada. Solo recordatorios; sin cobro.' : conDeuda(p) ? 'Cita creada. Aparece en «Cobrar citas» hasta que pague.' : 'Cita creada.');
 });
 
 async function guardar(p, error, dlg, ok) {
@@ -2042,7 +2102,7 @@ async function guardar(p, error, dlg, ok) {
       if (/compartido/.test(r.motivo || '')) dlg.querySelector('.mas-datos')?.setAttribute('open', '');
       return false;
     }
-    dlg.close(); aviso(ok); if(['abrir_horario','editar_apertura'].includes(p.accion)){C.fecha=p.inicio.slice(0,10);C.modo='dia';} if (verYa(p)) cargar(); else await cargar(); if (p.accion==='crear' && r.cita) mostrarReserva(r.cita); return true;
+    dlg.close(); aviso(ok); if(['abrir_horario','editar_apertura','bloquear','editar_bloqueo'].includes(p.accion)){C.fecha=p.inicio.slice(0,10);C.modo='dia';} if (verYa(p)) cargar(); else await cargar(); if (p.accion==='crear' && r.cita) mostrarReserva(r.cita); return true;
   } catch (e) { error.textContent = 'Sin conexión. No se guardó; inténtalo otra vez.'; error.hidden = false; return false; }
   finally { dlg.querySelectorAll('button').forEach(b => b.disabled = false); principal.textContent = texto; }
 }
@@ -2158,10 +2218,10 @@ document.addEventListener('click', async e => {
   const t = e.target;
   if (!t.closest('.mas summary')) document.querySelectorAll('details.mas[open]').forEach(d => d.open = false);
   const tab = t.closest('button.tab, [data-vista-ir]');  // el <a class="tab"> de Reportes navega solo
-  if (tab) { vista = tab.dataset.vista || tab.dataset.vistaIr; if (tab.dataset.vistaIr === 'agenda') { C.modo = 'dia'; C.fecha = D.hoy; } pintar(); scrollTo(0, 0); return; }
+  if (tab) { vista = tab.dataset.vista || tab.dataset.vistaIr; document.querySelector('.panel.chats').classList.remove('abierto'); if (tab.dataset.vistaIr === 'agenda') { C.modo = 'dia'; C.fecha = D.hoy; } pintar(); scrollTo(0, 0); return; }
   const ce = t.closest('[data-cerrar]'); if (ce) { ce.closest('dialog').close(); return; }
   const ct = t.closest('[data-contactar]'); if (ct) return accion(ct, { accion: 'contactar', id: Number(ct.dataset.contactar), motivo: ct.dataset.motivo },
-    ct.dataset.motivo === 'confirmar' && buscarCita(ct.dataset.contactar)?.estado === 'Confirmada' ? 'Anotado: recordatorio enviado.' : 'Movida a «Les escribimos y no responden».');
+    ct.dataset.motivo === 'confirmar' && buscarCita(ct.dataset.contactar)?.estado === 'Confirmada' ? 'Anotado: recordatorio enviado.' : 'Movida a «Esperando su respuesta».');
   if (t.closest('[data-pacientes]')) { abrirPaciente(); return; }
   const pc = t.closest('[data-paciente-cita]'); if (pc) { const c = buscarCita(pc.dataset.pacienteCita); $('#dlg-cita').close(); abrirPaciente(fichaDe(c)); return; }
   if (t.closest('[data-abrir-horario]')) { abrirApertura(); return; }
@@ -2193,18 +2253,20 @@ document.addEventListener('click', async e => {
     const campos = JSON.parse(ed.dataset.campos);
     if (['Pagado','Adelanto 25%'].includes(campos.pago)) { abrirPago(buscarCita(ed.dataset.editar),campos.pago); return; }
     return accion(ed, { accion: 'editar', id: Number(ed.dataset.editar), ...campos },
-      campos.estado ? 'Marcada: ' + campos.estado : campos.pago ? 'Pago: ' + campos.pago : campos.contacto_estado === 'No respondió' ? 'Listo: sale de las listas por 30 días.' : 'Anotado: ya se le escribió hoy.');
+      campos.estado ? 'Marcada: ' + campos.estado : campos.pago ? 'Pago: ' + campos.pago : campos.contacto_estado === 'No respondió' ? 'Listo: sale de las listas por 30 días.' : campos.contacto_estado === 'Respondió' ? 'Anotado: ya respondió.' : 'Anotado: ya se le escribió hoy.');
   }
-  const pr = t.closest('[data-pr]'); if (pr) { const k = pr.dataset.pr; if (k === 'ver') { PR.ver = pr.dataset.v; PR.atendio = PR.canal = ''; } else PR[k] = PR[k] === pr.dataset.v ? '' : pr.dataset.v; H.sec = 'por-responder'; pintar(); return; }
-  if (t.closest('[data-copiar-com]')) { const x = '¡Hola! 💚 Gracias por escribirnos. La cita presencial es en Miraflores y también atendemos por Zoom. Escríbenos por privado o al WhatsApp 991 137 288 y te ayudamos a reservar.';
+  const irc = t.closest('[data-ir-chats]'); if (irc) { Object.assign(CHF, { modo: irc.dataset.irChats, estado: irc.dataset.estado || '', rapido: '', canal: '', etapa: '' }); $('#chats-buscar').value = ''; document.querySelector('.panel.chats').classList.remove('abierto'); vista = 'chats'; pintar(); scrollTo(0, 0); return; }
+  const cap = t.closest('[data-cortes-antes]'); if (cap) { CB.cdesde = cap.dataset.cortesAntes; pintar(); return; }
+  if (t.closest('[data-periodo-todas]')) { H.periodo = $('#confirmaciones-periodo').value = 'todas'; pintar(); return; }
+  if (t.closest('[data-copiar-com]')) { const x = '¡Hola! 💚 Gracias por escribirnos. La cita presencial es en Miraflores y también atendemos por videollamada. Escríbenos por privado o al WhatsApp 991 137 288 y te ayudamos a reservar.';
     navigator.clipboard.writeText(x).then(() => aviso('Copiado. Pégalo en Instagram.'), () => aviso(x)); return; }
   const inv = t.closest('[data-invitar]'); if (inv) { const c = buscarCita(inv.dataset.invitar); inv.disabled = true;
     const r = await enviar({ accion: 'invitar_correo', id: Number(c.id) }).catch(() => ({ ok: false }));
     if (!r.ok) { inv.disabled = false; aviso(r.motivo || 'No se pudo pedir el envío. Intenta otra vez.'); return; }
     c.correo = ['base', null, true]; $('#cita-correo').innerHTML = lineaCorreo(c); aviso('Listo ✓ La invitación sale en unos minutos.'); return; }
-  const chl = t.closest('[data-chat-listo]'); if (chl) { const l = chl.dataset.chatListo, filas = (D.chats || []).filter(x => x.lead_id == l), antes = filas.map(x => x.sal); filas.forEach(x => { x.sal = Math.floor(Date.now() / 1000); }); pintar();
+  const chl = t.closest('[data-chat-listo]'); if (chl) { const l = chl.dataset.chatListo, filas = (D.chats || []).filter(x => x.lead_id == l), antes = filas.map(x => x.sal); filas.forEach(x => { x.sal = Math.floor(Date.now() / 1000); }); chl.hidden = true; pintar();
     const r = await enviar({ accion: 'chat_listo', lead_id: String(l) }).catch(() => ({ ok: false }));
-    if (!r.ok) { filas.forEach((x, i) => { x.sal = antes[i]; }); pintar(); } aviso(r.ok ? 'Listo ✓ Vuelve a aparecer si escribe de nuevo.' : r.motivo || 'No se pudo guardar. Intenta otra vez.'); return; }
+    if (!r.ok) { filas.forEach((x, i) => { x.sal = antes[i]; }); chl.hidden = false; pintar(); } aviso(r.ok ? 'Listo ✓ Vuelve a aparecer si escribe de nuevo.' : r.motivo || 'No se pudo guardar. Intenta otra vez.'); return; }
   const cl = t.closest('[data-com-listo]'); if (cl) { const c = (D.comentarios || []).find(x => x.talk_id == cl.dataset.comListo); cl.disabled = true;
     const r = await enviar({ accion: 'comentario_listo', talk_id: String(cl.dataset.comListo) }).catch(() => ({ ok: false }));
     if (!r.ok) { cl.disabled = false; aviso(r.motivo || 'No se pudo guardar. Intenta otra vez.'); return; }
@@ -2227,7 +2289,7 @@ document.addEventListener('click', async e => {
   const sec = t.closest('[data-sec]'); if (sec) { H.sec = sec.dataset.sec; H.limite = 30; pintarHoy(); if (innerWidth < 900) $('#hoy-lista').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const npc = t.closest('[data-no-paciente]');
   if (npc) {
-    if (!confirm('¿No es paciente? Sale de «Nos escribieron y falta responder» y de «Interesados que no respondieron».')) return;
+    if (!confirm('¿No es paciente? Sale de los mensajes por responder y de «Interesados que dejaron de responder».')) return;
     return accion(npc, { accion: 'no_paciente', lead_id: npc.dataset.noPaciente }, 'Listo: ya no aparece en estas listas.');
   }
   const nv = t.closest('[data-no-volvera]');
@@ -2238,6 +2300,7 @@ document.addEventListener('click', async e => {
   }
   const av = t.closest('[data-aviso-cir]'); if (av) return accion(av, { accion: 'aviso_cirugia', id: Number(av.dataset.avisoCir), hito: av.dataset.hito }, 'Anotado.');
   if (t.closest('[data-ver-mas]')) { if (vista === 'hoy') { H.limite += 50; pintarHoy(); } else if (vista === 'cobros') { CB.limite += 50; pintarCobros(true); } else { S.limite += 50; pintarSeguimiento(true); } return; }
+  if (t.closest('[data-cal-mover],[data-cal-hoy]') && F.texto) { F.texto = $('#f-texto').value = ''; }
   const mv = t.closest('[data-cal-mover]');
   if (mv) { const n = Number(mv.dataset.calMover); C.fecha = C.modo === 'dia' ? sumar(C.fecha, n) : C.modo === 'semana' ? sumar(C.fecha, 7 * n)
       : (() => { const [y, m] = C.fecha.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + n, 1)); return d.toISOString().slice(0, 10); })(); pintarAgenda(); return; }
@@ -2254,8 +2317,8 @@ document.addEventListener('click', async e => {
   if (re) { const c = buscarCita(re.dataset.reagendar);
     // 21-dic: si ya pagó (o es de un paquete) se cambia la fecha en la misma cita: conserva pago y número. Si no, cita nueva.
     if (c.estado === 'Reprogramada' && ['Pagado', 'Adelanto 25%', 'Paquete', 'Cortesía', 'Pendiente clínica'].includes(c.pago)) { abrirCita(c); $('#cita-sub').textContent = 'Cambia la fecha y la hora, y guarda. Conserva su pago.'; fc.fecha.scrollIntoView({ block: 'center' }); return; }
-    abrirCita(null, { paciente: c.paciente, telefono: c.telefono, email: c.email, lead_id: c.lead_id, modalidad: c.modalidad, tipo: 'Control' }); return; }
-  const ag = t.closest('[data-agendar-nombre]'); if (ag) { abrirCita(null, { paciente: ag.dataset.agendarNombre, telefono: ag.dataset.agendarTel, tipo: 'Post operación' }); return; }
+    abrirCita(null, { paciente: c.paciente, telefono: c.telefono, email: c.email, lead_id: c.lead_id, modalidad: c.modalidad, profesional: c.profesional, tipo: 'Control' }); return; }
+  const ag = t.closest('[data-agendar-nombre]'); if (ag) { abrirCita(null, { paciente: ag.dataset.agendarNombre, telefono: ag.dataset.agendarTel, tipo: ag.dataset.agendarTipo || 'Post operación' }); return; }
   if (t.id === 'seg-agendar') { const x = siguiendo; $('#dlg-seg').close(); abrirCita(null, { paciente: x.paciente, telefono: x.telefono, tipo: 'Control' }); return; }
   const sa = t.closest('[data-seg-abrir]'); if (sa) { abrirSeg(D.seguimiento[sa.dataset.segAbrir],sa.dataset.segNro); return; }
   if (t.closest('a, button, summary, input, select, label')) return;
@@ -2274,7 +2337,7 @@ $('#tareas-buscar').addEventListener('input',e=>{H.texto=e.target.value;H.limite
 $('#confirmaciones-periodo').addEventListener('change', e => { H.periodo = e.target.value; H.limite = 30; pintar(); });
 $('#f-texto').addEventListener('input', e => { F.texto = e.target.value; pintarAgenda(); });
 document.querySelectorAll('[name=cal-prof]').forEach(r => r.addEventListener('change', e => { C.prof = e.target.value; pintarAgenda(); }));
-document.querySelectorAll('[name=cal-modo]').forEach(r => r.addEventListener('change', e => { C.modo = e.target.value; pintarAgenda(); }));
+document.querySelectorAll('[name=cal-modo]').forEach(r => r.addEventListener('change', e => { C.modo = e.target.value; F.texto = $('#f-texto').value = ''; pintarAgenda(); }));
 let esperaCob; document.addEventListener('input', e => { const f = e.target.closest?.('.cob-f'); if (!f) return; CB[f.dataset.k] = f.value; clearTimeout(esperaCob);
   esperaCob = setTimeout(() => { pintarCobros(true); document.querySelector(`.cob-f[data-k="${f.dataset.k}"]`)?.focus(); }, f.type === 'date' ? 700 : 0); });
 document.addEventListener('input', e => { if (e.target.id === 's-texto') { S.texto = e.target.value; S.limite = 30; pintarSeguimiento(true); } });
@@ -2340,7 +2403,7 @@ $('#nuevo-guardar').addEventListener('click', async () => {
 // 21-dic: textos de WhatsApp del portal (vt_plantillas). La base valida los datos y guarda el texto anterior.
 const fms = $('#form-mensajes');
 const DATOS_MSJ = { nombre: 'Nombre', fecha: 'Fecha', hora: 'Hora', modalidad: 'Modalidad', precio: 'Precio', adelanto: 'Adelanto 25 %', saldo: 'Saldo', zoom: 'Link de la videollamada', medidas: 'Link de medidas' };
-const EJEMPLO_MSJ = { nombre: 'Ana', fecha: 'martes 5 ene', hora: '9:00 AM', modalidad: 'presencial', precio: '240', adelanto: '60', saldo: '180', zoom: 'https://zoom.us/j/123', medidas: 'https://portal.vanessatello.com.pe/cliente.html' };
+const EJEMPLO_MSJ = { nombre: 'Ana', fecha: 'martes 5 ene', hora: '9:00 AM', modalidad: 'presencial', precio: '240', adelanto: '60', saldo: '180', zoom: 'https://meet.google.com/abc-defg-hij', medidas: 'https://portal.vanessatello.com.pe/cliente.html' };
 $('#mensajes-datos').innerHTML = Object.entries(DATOS_MSJ).map(([k, t]) => `<button type="button" class="btn chico" data-dato="${k}">${t}</button>`).join(' ');
 const largos = t => (String(t).match(/\d[\d ]{6,}\d/g) || []).map(x => x.replace(/ /g, '')).sort().join();
 function vistaMensaje() {
