@@ -52,6 +52,11 @@
 .emb-col h3{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;margin:2px 4px 8px}
 .emb-col h3 b{background:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
 .emb-col h3 i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;font-style:normal}
+/* 28-dic: vista Interesados, cinco columnas que entran en la pantalla */
+.emb-modo{max-width:340px}
+.emb.cinco .emb-col{flex:1 0 210px;width:auto}
+.emb-card .d.dos{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.emb-otros summary{font-size:12.5px;color:var(--s);cursor:pointer;padding:8px 4px}.emb-otros .emb-card{margin-bottom:7px}
+.emb-col .ay{font-size:12px;color:var(--s);margin:-4px 4px 8px;min-height:2.8em}
 .emb-cards{display:flex;flex-direction:column;gap:7px;max-height:66vh;overflow-y:auto}
 .emb-card{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--b);border-radius:10px;padding:8px 9px;cursor:pointer;font:inherit;color:var(--t)}
 .emb-card:hover{border-color:var(--v)}
@@ -418,9 +423,10 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 
     <section id="vista-embudo" role="tabpanel" hidden>
       <div class="titular"><h1>Embudo</h1><p>En qué paso está cada persona interesada. Toca una tarjeta para abrir su chat.</p></div>
+      <div class="seg-chats emb-modo" role="group" aria-label="Qué ver"><button type="button" data-emb-modo="interesados">Interesados</button><button type="button" data-emb-modo="etapas">Todas las etapas</button></div>
       <div class="venta" id="emb-venta"></div>
       <div class="emb-filtros"><input id="emb-buscar" type="search" placeholder="Buscar nombre" aria-label="Buscar en el embudo"><span id="emb-canales"></span>
-        <select id="emb-dias" aria-label="Período"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="60" selected>Últimos 60 días</option></select>
+        <select id="emb-dias" aria-label="Período"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="60">Últimos 60 días</option></select>
         <button type="button" class="enlace" data-ir-chats="mensajes" data-estado="falta">Ver los que faltan responder →</button><button type="button" class="chip limpiar" id="emb-limpiar" hidden>✕ Limpiar</button></div>
       <div class="emb" id="emb-cols"></div>
     </section>
@@ -692,7 +698,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-26a';
+const VERSION_PORTAL = '2026-12-28a';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -1788,8 +1794,52 @@ $('#chat-texto').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.
 // ---------- 22-dic: Embudo (etapas de Kommo en tarjetas, con canal). Datos: vt_embudo() en citas-datos-vt.
 const ETAPAS = [['Comentó en redes', '#C9CBC0'], ['Escribió por redes', '#9AA0A6'], ['Conversando en WhatsApp', '#187A43'], ['Llenó el formulario', '#7A5F00'], ['En seguimiento', '#1D5FA8'],
   ['Quiere retomar', '#6B6C62'], ['Reserva provisional', '#B8480F'], ['Pago pendiente', '#B42318'], ['Cita agendada', '#617618'], ['Perdido', '#C9CBC0']];
-const EMB = { canal: '' };
+const EMB = { canal: '', modo: 'interesados' };
+// 28-dic: Interesados = quien preguntó y todavía no se atiende. Cada persona sale una sola vez; el estado se calcula con el chat y la cita, no con la etapa de Kommo.
+const INTERES = [['responder', 'Falta responder', '#B42318', 'Las respuestas de WhatsApp se actualizan cada 2 horas, de 10:30 a 18:30.'], ['conversando', 'Conversando', '#187A43', 'Les contestamos hace menos de 3 días.'],
+  ['retomar', 'Por retomar', '#B8480F', 'Pidieron cita, precio o información hace 3 días o más y no reservaron.'], ['pagar', 'Reservó, falta pagar', '#7A5F00', 'Tienen cita próxima sin el pago completo.'], ['lista', 'Paciente nueva', '#617618', 'Primera cita sin pago pendiente o ya atendida.']];
+const PIDE = /preci|cost|cuant|cita|consulta|agend|reserv|inform|\binfo|plan(es)?\b|program|servicio|atiend|atenc|horario|direccion|ubicad|interesad|virtual|presencial|taller|medio.? de pago/;
+function interesados() {
+  const claves = c => { const l = leadDe(c), t = telNorm(c.telefono), n = sinTildes(c.paciente || c.nombre || ''); return [l && 'l' + l, t && 't' + t, n.includes(' ') && 'n' + n].filter(Boolean); };
+  const visto = new Set(), ya = c => claves(c).some(k => visto.has(k)), marcar = c => claves(c).forEach(k => visto.add(k)), sal = [], ahora = Date.now() / 1000, enCita = new Set();
+  // Las citas se comparan por nombre: un familiar puede usar el mismo teléfono. La primera atención en 400 días, si no es control, es de paciente nueva.
+  const nom = c => sinTildes(c.paciente || c.nombre || ''), primera = new Map(), antes = new Set();
+  D.citas.filter(c => c.estado === 'Asistió').sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach(c => { if (!primera.has(nom(c))) primera.set(nom(c), c); });
+  for (const [n, c] of primera) if (c.recurrente || c.tipo === 'Control') { antes.add(n); primera.delete(n); }
+  D.pacientes.forEach(p => { if (p.recurrente && !primera.has(nom(p))) antes.add(nom(p)); });
+  const chat = new Map((D.chats || []).map(c => [Number(c.lead_id), c])), canalDe = new Map((D.embudo?.tarjetas || []).map(t => [Number(t.lead_id), t.canal]));
+  const falta = new Set(chatsPorResponder().map(c => Number(c.lead_id)));
+  const pon = (c, col, x) => { if (x.cita ? !enCita.has(nom(c)) && enCita.add(nom(c)) : !ya(c)) { marcar(c); sal.push({ lead: leadDe(c), nombre: c.paciente || c.nombre, col, pide: x.pie === 'Comentario público' || !('texto' in c) || PIDE.test(sinTildes(c.texto)), falta: falta.has(leadDe(c)), ...x }); } };
+  for (const c of primera.values()) pon(c, 'lista', { cita: c.id, ult: Date.parse(c.fecha + 'T' + c.hora + ':00-05:00') / 1000, vino: true, canal: chat.get(leadDe(c))?.canal || canalDe.get(leadDe(c)), linea: `Se atendió el ${fechaCorta(c.fecha)}`, pie: c.pago });
+  D.citas.filter(c => futura(c) && viva(c) && !antes.has(nom(c)) && !c.recurrente).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)).forEach(c => pon(c, conDeuda(c) ? 'pagar' : 'lista', { cita: c.id, canal: chat.get(leadDe(c))?.canal || canalDe.get(leadDe(c)), linea: `Cita ${fechaCorta(c.fecha)} ${c.hora}`, pie: c.pago }));
+  D.citas.forEach(c => { if (c.recurrente || c.estado === 'Asistió') marcar(c); }); D.pacientes.forEach(p => { if (p.recurrente) marcar(p); });   // en los chats, quien ya es paciente no sale
+  for (const c of D.chats || []) {
+    if (c.no_pide && c.canal !== 'WhatsApp' && c.atendio !== 'bot') continue;   // saludos y menciones en redes: no son interesados
+    const ult = Math.max(c.ent, c.sal), sin = c.ent > c.sal && !c.no_pide;
+    pon(c, porResponder(c) ? 'responder' : ahora - ult < 3 * 86400 ? 'conversando' : 'retomar', { canal: c.canal, ult, linea: c.texto, pie: sin ? 'Sin respuesta' : c.atendio === 'bot' ? 'Contestó el bot' : c.atendio ? 'Contestó el equipo' : '' });
+  }
+  comentariosPiden().forEach(c => pon(c, 'responder', { canal: c.canal, ult: c.ent, linea: c.texto, pie: 'Comentario público', comentario: c.talk_id, falta: true }));
+  (D.embudo?.tarjetas || []).filter(t => ['Llenó el formulario', 'En seguimiento', 'Quiere retomar', 'Reserva provisional'].includes(t.etapa)).forEach(t => pon(t, 'retomar', { canal: t.canal, ult: t.ult, linea: t.interes || '', pie: t.etapa }));
+  return sal;
+}
+function pintarInteresados() {
+  const txt = sinTildes($('#emb-buscar').value), dias = Number($('#emb-dias').value), desde = Date.now() / 1000 - dias * 86400, todos = interesados().filter(p => p.cita && !p.vino || p.ult >= desde);
+  const canales = [...new Set(todos.map(p => p.canal).filter(Boolean))].sort(); if (EMB.canal && !canales.includes(EMB.canal)) EMB.canal = '';
+  $('#emb-canales').innerHTML = ['', ...canales].map(c => `<button type="button" class="chip" data-emb-canal="${esc(c)}" aria-pressed="${EMB.canal === c}">${c ? icono(c) + esc(c) : 'Todos'}</button>`).join(' ');
+  $('#emb-limpiar').hidden = !(EMB.canal || txt || dias !== 30);
+  const lista = todos.filter(p => (!EMB.canal || p.canal === EMB.canal) && (!txt || sinTildes(p.nombre || '').includes(txt)));
+  const orden = v => v.sort((a, b) => p_ult(b) - p_ult(a)), dias0 = p => Math.floor((Date.now() / 1000 - p.ult) / 86400);
+  // Por retomar: arriba quien pidió algo; los «ok», «gracias» y saludos quedan plegados en Otros.
+  $('#emb-cols').innerHTML = INTERES.map(([id, t, color, ay]) => { const todas = lista.filter(p => p.col === id), v = orden(todas.filter(p => id !== 'retomar' || p.pide)), otros = id === 'retomar' ? orden(todas.filter(p => !p.pide)) : [];
+    const tarjeta = p =>
+      `<button type="button" class="emb-card" ${p.lead ? `data-chat-ir="${p.lead}" data-comentario="${p.comentario || ''}"` : `data-abrir="${p.cita}"`} data-nombre="${esc(p.nombre || '')}"><div class="q"><span class="av">${esc(iniciales(p.nombre))}</span><span>${esc(p.nombre || 'Sin nombre')}</span>${p.falta ? '<b class="rojo" title="Falta responder">●</b>' : ''}</div>`
+      + `<div class="d dos">${esc(p.linea || '')}</div><div class="d">${esc(p.pie || '')}</div><div class="p">${badgeCanal(p.canal) || '<span></span>'}<span>${p.ult ? (id === 'retomar' ? 'hace ' + nDias(dias0(p)) : hace(p.ult)) : ''}</span></div></button>`;
+    return `<div class="emb-col" data-col="${id}" style="border-top:4px solid ${color}"><h3><span><i style="background:${color}"></i>${t}</span><b>${v.length}</b></h3><p class="ay">${ay}</p><div class="emb-cards">` + (v.map(tarjeta).join('') || '<p class="emb-mas">Nadie por ahora</p>') + (otros.length ? `<details class="emb-otros"${txt ? ' open' : ''}><summary>Otros ${otros.length}: saludos y agradecimientos</summary>${otros.map(tarjeta).join('')}</details>` : '') + '</div></div>'; }).join('');
+}
+const p_ult = p => p.ult || 0, iniciales = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
 function pintarEmbudo() {
+  document.querySelectorAll('[data-emb-modo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.embModo === EMB.modo)); $('#emb-cols').classList.toggle('cinco', EMB.modo === 'interesados'); $('#emb-venta').hidden = EMB.modo === 'interesados';
+  if (EMB.modo === 'interesados') return pintarInteresados();
   const E = D.embudo || { total: {}, tarjetas: [] }, txt = sinTildes($('#emb-buscar').value);
   const V = D.venta;
   $('#emb-venta').innerHTML = V ? '<p class="nota" style="flex-basis:100%;margin:0"><strong>Resumen de los últimos 30 días</strong> (no cambia con los filtros)</p>' + [[V.comentaron, 'comentaron'], [V.escribieron, 'escribieron por privado'], [V.nuevas, `pacientes nuevas con cita (${V.nuevas_web} por la web)`], [V.pagaron, 'de ellas ya pagaron'], ...(V.seg ? [[V.seg, `con seguimiento automático (${V.seg_resp} respondieron)`]] : [])].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('') : '';
@@ -1800,22 +1850,22 @@ function pintarEmbudo() {
   const faltan = new Set([...chatsPorResponder(), ...comentariosPiden()].map(c => Number(c.lead_id)));   // 23-dic: la misma regla que Mensajes (antes el Embudo decía 114 y Mensajes 24)
   const ok = t => t.ult >= desde && (!EMB.canal || t.canal === EMB.canal) && (!txt || sinTildes(t.nombre || '').includes(txt));
   const dicho = new Map([...(D.comentarios || []), ...(D.chats || [])].map(c => [Number(c.lead_id), c.texto]));
-  const ini = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
   $('#emb-cols').innerHTML = ETAPAS.map(([et, color]) => {
     const todas = E.tarjetas.filter(t => t.etapa === et), v = todas.filter(ok), tot = (EMB.canal && E.por_canal ? E.por_canal[et]?.[EMB.canal] : E.total[et]) || 0;
     if (filtra && !v.length) return '';  // con filtros, las columnas vacías estorban
     const mas = todas.length >= 60 && todas[todas.length - 1].ult >= desde ? '+' : '';
     return `<div class="emb-col" style="border-top:4px solid ${color}"><h3><span><i style="background:${color}"></i>${esc(et)}</span><b>${txt || dias < 60 || (EMB.canal && !E.por_canal) ? v.length + mas : tot}</b></h3><div class="emb-cards">`
-      + v.map(t => `<button type="button" class="emb-card" data-chat-ir="${t.lead_id}" data-nombre="${esc(t.nombre || '')}"><div class="q"><span class="av">${esc(ini(t.nombre))}</span><span>${esc(t.nombre || 'Sin nombre')}</span>${faltan.has(Number(t.lead_id)) ? '<b class="rojo" title="Falta responder">●</b>' : ''}</div>`
+      + v.map(t => `<button type="button" class="emb-card" data-chat-ir="${t.lead_id}" data-nombre="${esc(t.nombre || '')}"><div class="q"><span class="av">${esc(iniciales(t.nombre))}</span><span>${esc(t.nombre || 'Sin nombre')}</span>${faltan.has(Number(t.lead_id)) ? '<b class="rojo" title="Falta responder">●</b>' : ''}</div>`
         + `<div class="d">${t.cita ? 'Cita ' + esc(t.cita) + (t.pago ? ' · ' + esc(t.pago) : '') : esc(t.interes || dicho.get(Number(t.lead_id)) || '')}</div>`
         + `<div class="p">${badgeCanal(t.canal) || '<span></span>'}<span>${hace(t.ult)}</span></div></button>`).join('')
       + (!txt && dias === 60 && tot > v.length ? `<p class="emb-mas">Se muestran las ${v.length} más recientes de ${tot}</p>` : '')
       + (v.length ? '' : '<p class="emb-mas">—</p>') + '</div></div>';
   }).join('') || '<p class="nota">Nadie con esos filtros.</p>';
 }
+document.querySelector('.emb-modo').addEventListener('click', e => { const b = e.target.closest('[data-emb-modo]'); if (b) { EMB.modo = b.dataset.embModo; EMB.canal = ''; $('#emb-dias').value = EMB.modo === 'interesados' ? '30' : '60'; pintarEmbudo(); } });
 $('#emb-buscar').addEventListener('input', () => pintarEmbudo());
 $('#emb-dias').addEventListener('change', () => pintarEmbudo());
-$('#emb-limpiar').addEventListener('click', () => { EMB.canal = ''; $('#emb-buscar').value = ''; $('#emb-dias').value = '60'; pintarEmbudo(); });
+$('#emb-limpiar').addEventListener('click', () => { EMB.canal = ''; $('#emb-buscar').value = ''; $('#emb-dias').value = EMB.modo === 'interesados' ? '30' : '60'; pintarEmbudo(); });
 $('#emb-canales').addEventListener('click', e => { const b = e.target.closest('[data-emb-canal]'); if (b) { EMB.canal = b.dataset.embCanal; pintarEmbudo(); } });
 
 function pintar() {
