@@ -698,7 +698,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-30a';
+const VERSION_PORTAL = '2026-12-30b';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -1232,9 +1232,10 @@ const porReagendar = c => c.estado === 'Asistió' ? '' : boton('Por reagendar', 
 const noRespondio = c => boton('No respondió', c.id, { contacto_estado: 'No respondió' });
 // 23-dic: una sola vista de mensajes: falta responder, ya respondidos y los que no piden nada (risas, reacciones, «gracias»).
 // Sale de D.chats, igual que la pestaña Chats, para que los números coincidan.
-const porResponder = c => c.ent > c.sal && !c.no_pide && c.ent > Date.now() / 1000 - 14 * 86400;
+// 30-dic: c.espera = el bot dijo «la asistente te escribe» y nadie del equipo escribió después: sigue faltando responder.
+const porResponder = c => !!c.espera || c.ent > c.sal && !c.no_pide && c.ent > Date.now() / 1000 - 14 * 86400;
 // Los cuatro grupos suman todos los chats: nadie queda fuera.
-const PR_VER = { falta: ['Falta responder', porResponder], viejo: ['Más de 14 días sin respuesta', c => c.ent > c.sal && !c.no_pide && !porResponder(c)], listo: ['Ya respondidos', c => c.sal >= c.ent], nada: ['No piden nada', c => c.ent > c.sal && c.no_pide] };
+const PR_VER = { falta: ['Falta responder', porResponder], viejo: ['Más de 14 días sin respuesta', c => c.ent > c.sal && !c.no_pide && !porResponder(c)], listo: ['Ya respondidos', c => c.sal >= c.ent && !porResponder(c)], nada: ['No piden nada', c => c.ent > c.sal && c.no_pide && !porResponder(c)] };
 function seccionesHoyBase() {
   const proximos = diasRecordatorio();
   const permite = c => (!H.prof || c.profesional === H.prof) && (!H.texto || coincide([c.paciente, c.telefono].join(' '), H.texto));
@@ -1716,7 +1717,7 @@ function pintarChats() {
   const lista = todos.filter(c => pasa(c));
   if (com) return pintarComentarios(lista);
   const abierto = CH.lead && (D.chats || []).find(c => c.lead_id == CH.lead); $('#chat-nuevo').hidden = !(abierto && CH.visto && abierto.ent > CH.visto + 1);
-  $('#chats-lista').innerHTML = lista.map(c => `<button type="button" class="item" aria-current="${c.lead_id == CH.lead}" data-chat-ir="${c.lead_id}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}${c.texto ? `<span class="cm">${esc(c.texto)}</span>` : ''}<small>${c.ent > c.sal ? 'Escribió' : c.atendio === 'bot' ? 'Contestó el bot' : 'Respondimos'} · ${hace(Math.max(c.ent, c.sal))}</small><small style="margin-top:3px">${badgeCanal(c.canal)} ${esc(c.etapa || '')}${c.seg ? ` · ${c.seg} seguimiento${c.seg > 1 ? 's' : ''}` : ''}</small></span>${c.ent > c.sal && !c.no_pide ? '<b title="Falta responder">●</b>' : ''}</button>`).join('')
+  $('#chats-lista').innerHTML = lista.map(c => `<button type="button" class="item" aria-current="${c.lead_id == CH.lead}" data-chat-ir="${c.lead_id}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}${c.texto ? `<span class="cm">${esc(c.texto)}</span>` : ''}<small>${c.espera ? 'Espera al equipo' : c.ent > c.sal ? 'Escribió' : c.atendio === 'bot' ? 'Contestó el bot' : 'Respondimos'} · ${hace(Math.max(c.ent, c.sal))}</small><small style="margin-top:3px">${badgeCanal(c.canal)} ${esc(c.etapa || '')}${c.seg ? ` · ${c.seg} seguimiento${c.seg > 1 ? 's' : ''}` : ''}</small></span>${c.espera || c.ent > c.sal && !c.no_pide ? '<b title="Falta responder">●</b>' : ''}</button>`).join('')
     || `<p class="vacio">${CHF.estado === 'falta' && !CHF.canal && !CHF.rapido && !CHF.etapa && !q ? 'Todo respondido ✓' : 'No hay chats con ese filtro.'}</p>`;
 }
 function pintarMensajes(caja, mensajes) {
@@ -1745,7 +1746,7 @@ async function abrirChat(lead, nombre, comentario) {
   vista = 'chats'; pintar(); scrollTo(0, 0);
   { const l = $('#chats-lista'), el = l.querySelector('[aria-current=true]'); if (el) l.scrollTop = Math.max(0, el.offsetTop - l.offsetTop - 60); }
   $('#chat-cab').innerHTML = `<h2 style="margin:0">${esc(CH.nombre)}</h2>${fila?.telefono ? `<span class="nota">${esc(fmtTel(fila.telefono))}</span>` : ''}${fila?.canal || fila?.etapa ? `<p class="nota" style="margin:4px 0 0">${badgeCanal(com ? com.canal : fila.canal)} ${esc(com ? 'Comentario público' : fila.etapa || '')}</p>` : ''}<div id="chat-aviso"></div>`
-    + (!com && enLista ? `<div id="chat-hechos">${enLista.ent > enLista.sal && !enLista.no_pide ? `<button type="button" class="btn chico hecho" data-chat-listo="${Number(lead)}" title="Ya se le contestó por otro lado, o no hace falta contestar">Resuelto ✓</button>` : ''}<button type="button" class="btn chico" data-no-paciente="${Number(lead)}" title="Amigos, proveedores o contactos que no son pacientes">No es paciente</button></div>` : '');
+    + (!com && enLista ? `<div id="chat-hechos">${enLista.espera || enLista.ent > enLista.sal && !enLista.no_pide ? `<button type="button" class="btn chico hecho" data-chat-listo="${Number(lead)}" title="Ya se le contestó por otro lado, o no hace falta contestar">Resuelto ✓</button>` : ''}<button type="button" class="btn chico" data-no-paciente="${Number(lead)}" title="Amigos, proveedores o contactos que no son pacientes">No es paciente</button></div>` : '');
   const publico = si => { $('#chat-form').hidden = si; $('#chat-aviso').innerHTML = si ? '<p class="aviso-com"><b>Es un comentario público.</b> Para contestarle:<br>1. En Instagram, abre las notificaciones (el corazón) y busca el comentario de <b>' + esc(CH.nombre) + '</b>' + (com ? ' del ' + esc(fechaCorta(new Date(com.ent * 1000 - 5 * 36e5).toISOString().slice(0, 10))) : '') + '.<br>2. Respóndele ahí o escríbele por privado.<br>3. Vuelve y toca «Ya contesté» para sacarlo de la lista.<br><button type="button" class="btn chico" data-copiar-com>Copiar respuesta sugerida</button> ' + (com && com.ent > com.sal ? '<button type="button" class="btn chico hecho" data-com-listo="' + esc(com.talk_id) + '">Ya contesté ✓</button>' : '') + '</p>' : ''; };
   const caja = $('#chat-msgs'); caja.hidden = false; caja.textContent = 'Trayendo los mensajes…';
   publico(!!com); $('#chat-error').hidden = true;
@@ -1783,7 +1784,7 @@ $('#chat-form').addEventListener('submit', async e => {
     const j = await r.json().catch(() => ({}));
     if (!j.ok) { if (otra()) return; er.innerHTML = esc(j.motivo || 'No se pudo enviar.') + (telDeLead(lead) ? ` <a class="btn chico wa" href="${waUrl(telDeLead(lead), texto)}" target="_blank" rel="noopener">Escribir desde WhatsApp</a>` : ' Escríbele desde el WhatsApp del celular.'); er.hidden = false; return; }
     delete BORRADOR[lead]; if (CH.lead === lead) ta.value = '';
-    const fila = (D.chats || []).find(c => c.lead_id == lead); if (fila) Object.assign(fila, { sal: j.cuando, resp: texto.slice(0, 200), atendio: 'equipo' });
+    const fila = (D.chats || []).find(c => c.lead_id == lead); if (fila) Object.assign(fila, { espera: null, sal: j.cuando, resp: texto.slice(0, 200), atendio: 'equipo' });
     if (CH.lead === lead) { CH.mensajes = [...(CH.mensajes || []), { t: j.cuando, de: 'equipo', quien: 'Tú', texto }]; pintarMensajes($('#chat-msgs'), CH.mensajes); }
     pintar(); aviso('Mensaje enviado.');
   } catch (e) { if (!otra()) { er.textContent = 'Sin conexión. El mensaje no salió; intenta de nuevo.'; er.hidden = false; } }
@@ -1796,7 +1797,7 @@ const ETAPAS = [['Comentó en redes', '#C9CBC0'], ['Escribió por redes', '#9AA0
   ['Quiere retomar', '#6B6C62'], ['Reserva provisional', '#B8480F'], ['Pago pendiente', '#B42318'], ['Cita agendada', '#617618'], ['Perdido', '#C9CBC0']];
 const EMB = { canal: '', modo: 'interesados' };
 // 28-dic: Interesados = quien preguntó y todavía no se atiende. Cada persona sale una sola vez; el estado se calcula con el chat y la cita, no con la etapa de Kommo.
-const INTERES = [['responder', 'Falta responder', '#B42318', 'Las respuestas de WhatsApp se actualizan cada 2 horas, de 10:30 a 18:30.'], ['conversando', 'Conversando', '#187A43', 'Les contestamos hace menos de 3 días.'],
+const INTERES = [['responder', 'Falta responder', '#B42318', 'También quien el bot dejó a la espera del equipo. WhatsApp se actualiza cada 2 horas, de 10:30 a 18:30.'], ['conversando', 'Conversando', '#187A43', 'Les contestamos hace menos de 3 días.'],
   ['retomar', 'Por retomar', '#B8480F', 'Pidieron cita, precio o información hace 3 días o más y no reservaron.'], ['pagar', 'Reservó, falta pagar', '#7A5F00', 'Tienen cita próxima sin el pago completo.'], ['lista', 'Paciente nueva', '#617618', 'Primera cita sin pago pendiente o ya atendida.']];
 const PIDE = /preci|cost|cuant|cita|consulta|agend|reserv|inform|\binfo|plan(es)?\b|program|servicio|atiend|atenc|horario|direccion|ubicad|interesad|virtual|presencial|taller|medio.? de pago/;
 function interesados() {
@@ -1816,7 +1817,7 @@ function interesados() {
   for (const c of D.chats || []) {
     if (c.no_pide && c.canal !== 'WhatsApp' && c.atendio !== 'bot') continue;   // saludos y menciones en redes: no son interesados
     const ult = Math.max(c.ent, c.sal), sin = c.ent > c.sal && !c.no_pide;
-    pon(c, porResponder(c) ? 'responder' : ahora - ult < 3 * 86400 ? 'conversando' : 'retomar', { canal: c.canal, ult, linea: c.texto, pie: sin ? 'Sin respuesta' : c.atendio === 'bot' ? 'Contestó el bot' : c.atendio ? 'Contestó el equipo' : '' });
+    pon(c, porResponder(c) ? 'responder' : ahora - ult < 3 * 86400 ? 'conversando' : 'retomar', { canal: c.canal, ult, linea: c.texto, pie: c.espera ? 'El bot le dijo que el equipo le escribe' : sin ? 'Sin respuesta' : c.atendio === 'bot' ? 'Contestó el bot' : c.atendio ? 'Contestó el equipo' : '' });
   }
   comentariosPiden().forEach(c => pon(c, 'responder', { canal: c.canal, ult: c.ent, linea: c.texto, pie: 'Comentario público', comentario: c.talk_id, falta: true }));
   (D.embudo?.tarjetas || []).filter(t => ['Llenó el formulario', 'En seguimiento', 'Quiere retomar', 'Reserva provisional'].includes(t.etapa)).forEach(t => pon(t, 'retomar', { canal: t.canal, ult: t.ult, linea: t.interes || '', pie: t.etapa }));
@@ -1838,11 +1839,11 @@ function pintarInteresados() {
 }
 const p_ult = p => p.ult || 0, iniciales = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
 function pintarEmbudo() {
-  document.querySelectorAll('[data-emb-modo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.embModo === EMB.modo)); $('#emb-cols').classList.toggle('cinco', EMB.modo === 'interesados'); $('#emb-venta').hidden = EMB.modo === 'interesados';
-  if (EMB.modo === 'interesados') return pintarInteresados();
+  document.querySelectorAll('[data-emb-modo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.embModo === EMB.modo)); $('#emb-cols').classList.toggle('cinco', EMB.modo === 'interesados');
   const E = D.embudo || { total: {}, tarjetas: [] }, txt = sinTildes($('#emb-buscar').value);
   const V = D.venta;
-  $('#emb-venta').innerHTML = V ? '<p class="nota" style="flex-basis:100%;margin:0"><strong>Resumen de los últimos 30 días</strong> (no cambia con los filtros)</p>' + [[V.comentaron, 'comentaron'], [V.escribieron, 'escribieron por privado'], [V.nuevas, `pacientes nuevas con cita (${V.nuevas_web} por la web)`], [V.pagaron, 'de ellas ya pagaron'], ...(V.seg ? [[V.seg, `con seguimiento automático (${V.seg_resp} respondieron)`]] : [])].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('') : '';
+  $('#emb-venta').innerHTML = V ? '<p class="nota" style="flex-basis:100%;margin:0"><strong>Resumen de los últimos 30 días</strong> (no cambia con los filtros)</p>' + [[V.comentaron, 'comentaron'], [V.escribieron, 'escribieron por privado'], [V.nuevas, `pacientes nuevas con cita (${V.nuevas_web} por la web)`], [V.pagaron, 'de ellas ya pagaron'], ...(V.seg ? [[V.seg, `con seguimiento automático (${V.seg_resp} respondieron)`]] : []), ...(V.bot ? [[V.bot, `conversaron con el bot por WhatsApp (${V.bot_nuevas} nuevas, ${V.bot_citas} sacaron cita)`]] : [])].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('') : '';
+  if (EMB.modo === 'interesados') return pintarInteresados();
   const canales = [...new Set(E.tarjetas.map(t => t.canal).filter(Boolean))].sort();
   $('#emb-canales').innerHTML = ['', ...canales].map(c => `<button type="button" class="chip" data-emb-canal="${esc(c)}" aria-pressed="${EMB.canal === c}">${c ? icono(c) + esc(c) : 'Todos'}</button>`).join(' ');
   const dias = Number($('#emb-dias').value), desde = Date.now() / 1000 - dias * 86400, filtra = !!(EMB.canal || txt || dias < 60);
@@ -2314,9 +2315,9 @@ document.addEventListener('click', async e => {
     const r = await enviar({ accion: 'invitar_correo', id: Number(c.id) }).catch(() => ({ ok: false }));
     if (!r.ok) { inv.disabled = false; aviso(r.motivo || 'No se pudo pedir el envío. Intenta otra vez.'); return; }
     c.correo = ['base', null, true]; $('#cita-correo').innerHTML = lineaCorreo(c); aviso('Listo ✓ La invitación sale en unos minutos.'); return; }
-  const chl = t.closest('[data-chat-listo]'); if (chl) { const l = chl.dataset.chatListo, filas = (D.chats || []).filter(x => x.lead_id == l), antes = filas.map(x => x.sal); filas.forEach(x => { x.sal = Math.floor(Date.now() / 1000); }); chl.hidden = true; pintar();
+  const chl = t.closest('[data-chat-listo]'); if (chl) { const l = chl.dataset.chatListo, filas = (D.chats || []).filter(x => x.lead_id == l), antes = filas.map(x => [x.sal, x.espera]); filas.forEach(x => { x.sal = Math.floor(Date.now() / 1000); x.espera = null; }); chl.hidden = true; pintar();
     const r = await enviar({ accion: 'chat_listo', lead_id: String(l) }).catch(() => ({ ok: false }));
-    if (!r.ok) { filas.forEach((x, i) => { x.sal = antes[i]; }); chl.hidden = false; pintar(); } aviso(r.ok ? 'Listo ✓ Vuelve a aparecer si escribe de nuevo.' : r.motivo || 'No se pudo guardar. Intenta otra vez.'); return; }
+    if (!r.ok) { filas.forEach((x, i) => { [x.sal, x.espera] = antes[i]; }); chl.hidden = false; pintar(); } aviso(r.ok ? 'Listo ✓ Vuelve a aparecer si escribe de nuevo.' : r.motivo || 'No se pudo guardar. Intenta otra vez.'); return; }
   const cl = t.closest('[data-com-listo]'); if (cl) { const c = (D.comentarios || []).find(x => x.talk_id == cl.dataset.comListo); cl.disabled = true;
     const r = await enviar({ accion: 'comentario_listo', talk_id: String(cl.dataset.comListo) }).catch(() => ({ ok: false }));
     if (!r.ok) { cl.disabled = false; aviso(r.motivo || 'No se pudo guardar. Intenta otra vez.'); return; }
