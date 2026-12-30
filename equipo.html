@@ -698,7 +698,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-30b';
+const VERSION_PORTAL = '2026-12-30c';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -1234,6 +1234,8 @@ const noRespondio = c => boton('No respondió', c.id, { contacto_estado: 'No res
 // Sale de D.chats, igual que la pestaña Chats, para que los números coincidan.
 // 30-dic: c.espera = el bot dijo «la asistente te escribe» y nadie del equipo escribió después: sigue faltando responder.
 const porResponder = c => !!c.espera || c.ent > c.sal && !c.no_pide && c.ent > Date.now() / 1000 - 14 * 86400;
+// Escribió mientras ocurría su cita y nadie del equipo contestó: va primero.
+const urgente = c => c.urgente && porResponder(c);
 // Los cuatro grupos suman todos los chats: nadie queda fuera.
 const PR_VER = { falta: ['Falta responder', porResponder], viejo: ['Más de 14 días sin respuesta', c => c.ent > c.sal && !c.no_pide && !porResponder(c)], listo: ['Ya respondidos', c => c.sal >= c.ent && !porResponder(c)], nada: ['No piden nada', c => c.ent > c.sal && c.no_pide && !porResponder(c)] };
 function seccionesHoyBase() {
@@ -1714,10 +1716,10 @@ function pintarChats() {
   $('#chats-rapidos').innerHTML = contar(todos.filter(c => pasa(c, 'canal')), c => c.canal).map(([k, n]) => `<button type="button" class="chip" data-chats-canal="${esc(k)}" aria-pressed="${CHF.canal === k}">${icono(k.split(' ')[0])}${esc(k)} ${n}</button>`).join('') ; $('#chats-quien').innerHTML = rapidos.map(k => { const n = todos.filter(c => pasa(c, 'rapido') && RAPIDOS[k][1](c)).length; return n || CHF.rapido === k ? `<button type="button" class="chip" data-chats-rapido="${k}" aria-pressed="${CHF.rapido === k}">${RAPIDOS[k][0]} ${n}</button>` : ''; }).join('');
   $('#chats-rapidos').innerHTML += (CHF.canal || CHF.etapa || CHF.rapido || q ? '<button type="button" class="chip limpiar" data-chats-limpiar>✕ Limpiar</button>' : '');
   $('#chats-etapa').hidden = com; $('#chats-etapa').innerHTML = opciones(contar(todos.filter(c => pasa(c, 'etapa')), c => c.etapa), CHF.etapa, 'Todas las etapas');
-  const lista = todos.filter(c => pasa(c));
+  const lista = todos.filter(c => pasa(c)); if (!com) lista.sort((a, b) => !!urgente(b) - !!urgente(a));
   if (com) return pintarComentarios(lista);
   const abierto = CH.lead && (D.chats || []).find(c => c.lead_id == CH.lead); $('#chat-nuevo').hidden = !(abierto && CH.visto && abierto.ent > CH.visto + 1);
-  $('#chats-lista').innerHTML = lista.map(c => `<button type="button" class="item" aria-current="${c.lead_id == CH.lead}" data-chat-ir="${c.lead_id}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}${c.texto ? `<span class="cm">${esc(c.texto)}</span>` : ''}<small>${c.espera ? 'Espera al equipo' : c.ent > c.sal ? 'Escribió' : c.atendio === 'bot' ? 'Contestó el bot' : 'Respondimos'} · ${hace(Math.max(c.ent, c.sal))}</small><small style="margin-top:3px">${badgeCanal(c.canal)} ${esc(c.etapa || '')}${c.seg ? ` · ${c.seg} seguimiento${c.seg > 1 ? 's' : ''}` : ''}</small></span>${c.espera || c.ent > c.sal && !c.no_pide ? '<b title="Falta responder">●</b>' : ''}</button>`).join('')
+  $('#chats-lista').innerHTML = lista.map(c => `<button type="button" class="item" aria-current="${c.lead_id == CH.lead}" data-chat-ir="${c.lead_id}" data-nombre="${esc(c.nombre || '')}"><span>${esc(c.nombre || 'Sin nombre')}${urgente(c) ? ` <span class="pill naranja">Urgente · escribió durante su cita de las ${esc(c.urgente)}</span>` : ''}${c.texto ? `<span class="cm">${esc(c.texto)}</span>` : ''}<small>${c.espera ? 'Espera al equipo' : c.ent > c.sal ? 'Escribió' : c.atendio === 'bot' ? 'Contestó el bot' : 'Respondimos'} · ${hace(Math.max(c.ent, c.sal))}</small><small style="margin-top:3px">${badgeCanal(c.canal)} ${esc(c.etapa || '')}${c.seg ? ` · ${c.seg} seguimiento${c.seg > 1 ? 's' : ''}` : ''}</small></span>${c.espera || c.ent > c.sal && !c.no_pide ? '<b title="Falta responder">●</b>' : ''}</button>`).join('')
     || `<p class="vacio">${CHF.estado === 'falta' && !CHF.canal && !CHF.rapido && !CHF.etapa && !q ? 'Todo respondido ✓' : 'No hay chats con ese filtro.'}</p>`;
 }
 function pintarMensajes(caja, mensajes) {
