@@ -652,7 +652,7 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
   <div class="barra" id="seg-barra"></div>
   <div class="campos"><label class="ancho">Mensaje de seguimiento (puedes personalizarlo)<textarea id="seg-mensaje" rows="4"></textarea></label></div>
   <button type="button" class="btn" data-seg-mensaje>Abrir WhatsApp con este texto</button>
-  <p class="nota">El texto inicial queda editable hasta recibir la versión de Ximena. Abrir el chat no marca el contacto como realizado.</p>
+  <p class="nota">El texto inicial queda editable hasta recibir la versión de la nutricionista del equipo. Abrir el chat no marca el contacto como realizado.</p>
   <div class="campos">
     <label>Fecha<input name="fecha" type="date" required></label>
     <label>¿Respondió?<select name="respondio" required><option value="">Elige</option><option value="true">Sí</option><option value="false">No</option><option value="pendiente">Respuesta pendiente</option></select></label>
@@ -691,14 +691,14 @@ details.mas-datos summary{cursor:pointer;color:var(--vo);font-weight:700;font-si
 <label>Fecha real del pago<input type="date" name="fecha_pago" required></label><label>Medio de pago<select name="medio_pago"></select></label></div>
 <p class="nota">Revisa el comprobante. La fecha no se deduce del día de la cita.</p><p class="error" id="pago-error" hidden role="alert"></p>
 <div class="pie"><button class="btn pri" value="guardar">Guardar pago</button><button type="button" class="btn" data-cerrar>Cerrar</button></div></form></dialog>
-<dialog id="dlg-reserva-info" aria-labelledby="reserva-info-titulo" style="padding:16px 18px 0"><h3 id="reserva-info-titulo">Cita guardada</h3><p id="reserva-info-sub"></p><div class="barra" id="reserva-info-acciones"></div><p class="nota" id="reserva-info-nota">Sheila puede enviar ahora los datos de cita y pago. El recordatorio de confirmación conserva su función.</p><div class="pie"><button type="button" class="btn" data-cerrar>Cerrar</button></div></dialog>
+<dialog id="dlg-reserva-info" aria-labelledby="reserva-info-titulo" style="padding:16px 18px 0"><h3 id="reserva-info-titulo">Cita guardada</h3><p id="reserva-info-sub"></p><div class="barra" id="reserva-info-acciones"></div><p class="nota" id="reserva-info-nota">La asistente puede enviar ahora los datos de cita y pago. El recordatorio de confirmación conserva su función.</p><div class="pie"><button type="button" class="btn" data-cerrar>Cerrar</button></div></dialog>
 <div class="aviso" id="aviso" hidden role="status"></div>
 
 <script>
 if (location.hostname === 'tamibot.github.io') location.replace('https://portal.vanessatello.com.pe' + location.pathname.replace(/^\/vt-portal/, '') + location.search);  // 29-oct: favoritos con la dirección vieja
 const N8N = 'https://primary-production-9caaf.up.railway.app/webhook/';
 // 15-dic: el navegador guardaba la versión vieja (el servidor no manda Cache-Control). Si hay una nueva, recarga sola.
-const VERSION_PORTAL = '2026-12-28a';
+const VERSION_PORTAL = '2026-12-30a';
 if (!/[?&]demo/.test(location.search)) fetch(location.pathname, { cache: 'reload' }).then(r => r.text()).then(t => {
   const v = (t.match(/VERSION_PORTAL = '([^']+)'/) || [])[1];
   if (v && v !== VERSION_PORTAL && sessionStorage.getItem('vt-version') !== v) { sessionStorage.setItem('vt-version', v); location.reload(); }
@@ -1470,7 +1470,7 @@ const tocaHoy = x => operativoSeg(x) && x.proximo_seg && x.proximo_seg <= D.hoy;
 const MENU_SEG = [['hoy', 'Le toca hoy', 'Pacientes a quienes toca escribir hoy o están atrasados.'],
   ['semana', 'Próximos 7 días', 'Les toca escribir en los próximos 7 días.'], ['riesgo', 'En riesgo', 'Marcados en riesgo de abandonar.'],
   ['baja', 'Adherencia baja', 'Con adherencia baja al plan.'], ['todos', 'Todos los activos', 'Todos los pacientes en seguimiento.'],
-  ['validar','Consultas por validar','Confirma si asistieron; solo las consultas atendidas generan seguimiento.'], ['primero','Primer seguimiento','Primer contacto de su consulta.'], ['segundo','Segundo seguimiento','Segundo contacto de su consulta.'], ['tercero','Tercer seguimiento','Tercer contacto de su consulta.'], ['adicionales','Adicionales','Fechas elegidas por Ximena.'], ['historial','Historial anterior','Fichas anteriores al 1 de octubre, conservadas para consultar.'],
+  ['validar','Consultas por validar','Confirma si asistieron; solo las consultas atendidas generan seguimiento.'], ['primero','Primer seguimiento','Primer contacto de su consulta.'], ['segundo','Segundo seguimiento','Segundo contacto de su consulta.'], ['tercero','Tercer seguimiento','Tercer contacto de su consulta.'], ['adicionales','Adicionales','Fechas elegidas por la nutricionista del equipo.'], ['historial','Historial anterior','Fichas anteriores al 1 de octubre, conservadas para consultar.'],
   ['inactivos', 'Inactivos', 'Ya no reciben seguimiento.'], ['operados', 'Operados · 6 meses y 1 año', 'Se cumplen 6 meses o 1 año de su cirugía (dos semanas antes o después). Escríbeles para su control.']];
 const turnoSeg = x => Math.min(...(x.tareas || []).filter(t => !t.realizado).map(t => t.nro));   // el que le toca ahora, no todos los que faltan
 const FILTRO_SEG = { primero:x=>turnoSeg(x)===1, segundo:x=>turnoSeg(x)===2, tercero:x=>turnoSeg(x)===3, adicionales:x=>(x.tareas||[]).some(t=>!t.realizado&&t.nro>3), historial:()=>true, hoy: x => tocaHoy(x), semana: x => x.proximo_seg > D.hoy && x.proximo_seg <= sumar(D.hoy, 7), riesgo: x => x.riesgo, baja: x => x.adherencia === 'Baja', todos: () => true };
@@ -1720,7 +1720,7 @@ function pintarChats() {
     || `<p class="vacio">${CHF.estado === 'falta' && !CHF.canal && !CHF.rapido && !CHF.etapa && !q ? 'Todo respondido ✓' : 'No hay chats con ese filtro.'}</p>`;
 }
 function pintarMensajes(caja, mensajes) {
-  const hora = t => new Date(t * 1000 - 5 * 36e5).toISOString(), quien = m => m.de === 'paciente' ? 'Paciente' : m.de === 'bot' ? 'Asistente' : (m.quien || 'Equipo');
+  const hora = t => new Date(t * 1000 - 5 * 36e5).toISOString(), quien = m => m.de === 'paciente' ? 'Paciente' : m.de === 'bot' ? 'Bot' : (m.quien || 'Equipo');
   caja.innerHTML = mensajes.length ? mensajes.map(m => `<div class="msg ${m.de === 'paciente' ? 'entra' : m.de === 'bot' ? 'sale bot' : 'sale'}"><span class="meta">${esc(quien(m))} · ${fechaCorta(hora(m.t).slice(0, 10))} ${hora(m.t).slice(11, 16)}</span>${adjuntoHtml(m)}${m.texto ? esc(traducir(m.texto)) : m.enlace ? '' : '<i>(' + esc(ADJ[m.adjunto] || 'archivo') + ')</i>'}</div>`).join('')
     : 'Todavía no hay mensajes con esta persona.';
   caja.scrollTop = caja.scrollHeight;
@@ -1749,7 +1749,7 @@ async function abrirChat(lead, nombre, comentario) {
   const publico = si => { $('#chat-form').hidden = si; $('#chat-aviso').innerHTML = si ? '<p class="aviso-com"><b>Es un comentario público.</b> Para contestarle:<br>1. En Instagram, abre las notificaciones (el corazón) y busca el comentario de <b>' + esc(CH.nombre) + '</b>' + (com ? ' del ' + esc(fechaCorta(new Date(com.ent * 1000 - 5 * 36e5).toISOString().slice(0, 10))) : '') + '.<br>2. Respóndele ahí o escríbele por privado.<br>3. Vuelve y toca «Ya contesté» para sacarlo de la lista.<br><button type="button" class="btn chico" data-copiar-com>Copiar respuesta sugerida</button> ' + (com && com.ent > com.sal ? '<button type="button" class="btn chico hecho" data-com-listo="' + esc(com.talk_id) + '">Ya contesté ✓</button>' : '') + '</p>' : ''; };
   const caja = $('#chat-msgs'); caja.hidden = false; caja.textContent = 'Trayendo los mensajes…';
   publico(!!com); $('#chat-error').hidden = true;
-  if (DEMO) { CH.mensajes = [{ t: Date.now() / 1000 - 7200, de: 'equipo', quien: 'Sheilla', texto: 'Hola, ¿te ayudo a reservar tu cita?' }, { t: Date.now() / 1000 - 1800, de: 'paciente', texto: '¿Tienen horario el sábado?' }]; pintarMensajes(caja, CH.mensajes); return; }
+  if (DEMO) { CH.mensajes = [{ t: Date.now() / 1000 - 7200, de: 'equipo', quien: 'Asistente del equipo', texto: 'Hola, ¿te ayudo a reservar tu cita?' }, { t: Date.now() / 1000 - 1800, de: 'paciente', texto: '¿Tienen horario el sábado?' }]; pintarMensajes(caja, CH.mensajes); return; }
   try {
     const r = await fetch(N8N + 'chat-vt', { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout?.(90000), headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ clave, lead_id: CH.lead }) });
     const j = await r.json().catch(() => ({}));
@@ -2213,7 +2213,7 @@ function mostrarReserva(raw) {
   const local=raw.inicio ? new Date(raw.inicio).toLocaleString('sv-SE',{timeZone:'America/Lima'}) : '';
   const c=buscarCita(raw.id) || {...raw,fecha:raw.fecha || local.slice(0,10),hora:raw.hora || local.slice(11,16)};
   $('#reserva-info-sub').textContent=`${c.paciente} · ${fechaLarga(c.fecha)} · ${horaMensaje(c.hora)}`;
-  $('#reserva-info-nota').textContent=sinCobro(c) ? 'Esta cita solo recibe información y recordatorios; no se solicita pago.' : 'Sheila puede enviar ahora los datos de cita y pago. El recordatorio de confirmación conserva su función.';
+  $('#reserva-info-nota').textContent=sinCobro(c) ? 'Esta cita solo recibe información y recordatorios; no se solicita pago.' : 'La asistente puede enviar ahora los datos de cita y pago. El recordatorio de confirmación conserva su función.';
   $('#reserva-info-acciones').innerHTML=wa(c,'reserva_inicial',sinCobro(c) ? 'Enviar información de cita' : 'Enviar información de cita y pago');
   $('#dlg-reserva-info').showModal();
 }
@@ -2519,7 +2519,7 @@ fpl.addEventListener('submit', async e => {
   finally { b.disabled = false; }
 });
 
-const nombreCargo = u => ({'Asistente de la nutricionista':'Asistencia comercial · citas y cobros (Sheila)','Nutricionista del equipo':'Seguimiento nutricional (Ximena)'})[u] || u;
+const nombreCargo = u => ({'Asistente de la nutricionista':'Asistente · citas y cobros','Nutricionista del equipo':'Nutricionista del equipo · seguimiento'})[u] || u;
 const cargos = CARGOS.map(u => `<option value="${esc(u)}">${esc(nombreCargo(u))}</option>`).join('');
 $('#cargo').innerHTML = cargos; $('#cargo-acceso').innerHTML = '<option value="">Elige tu cargo</option>' + cargos;
 const cargoGuardado = CARGOS.includes(guardado('cargo')) ? guardado('cargo') : '';

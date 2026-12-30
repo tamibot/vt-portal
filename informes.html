@@ -59,7 +59,7 @@ async function cargar(clave) {
     if (!d.ok) { guardar(''); return pedirClave(d.motivo || 'No se pudo abrir el informe.'); }
     const doc = new DOMParser().parseFromString(d.html, 'text/html');
     $v.innerHTML = `<div class="barra"><a href="equipo.html?v=20261215">← Portal del equipo</a><a href="#" id="salir">Salir</a></div>` + doc.body.innerHTML;
-    document.querySelector('.barra').insertAdjacentHTML('afterend', `<div class="excel" id="filtros-excel"><b>Reporte de citas en Excel</b> (formato de Sheilla)
+    document.querySelector('.barra').insertAdjacentHTML('afterend', `<div class="excel" id="filtros-excel"><b>Reporte de citas en Excel</b> (formato del reporte mensual)
       <label>Desde <input type="date" id="f-desde" value="${mesActual()}-01"></label>
       <label>Hasta <input type="date" id="f-hasta" value="${finDeMes(mesActual())}"></label>
       <button type="button" id="corte-clinica" style="background:#fff;color:#4E6B1E;border:1px solid #4E6B1E">Corte clínica (25 al 24)</button>
@@ -264,7 +264,7 @@ async function descargarReporte() {
     hojaPrePost,
     { nombre: 'CITAS DEL MES AVENDAÑO', cab: ['DNI', 'Tipo de DOC', '1ER APELLIDO', '2DO APELLIDO', '1ER NOMBRE', '2DO NOMBRE', 'Sexo', 'Edad', 'Fecha de Atención'],
       filas: aven.map(c => { const f = fichaDe(c), [a1, a2, n1, n2] = partir(c.paciente); return [f.dni || '', f.dni ? 'DNI' : '', a1, a2, n1, n2, f.sexo || '', edad(f.fecha_nacimiento, c.fecha), F(c.fecha)]; }) },
-    { nombre: 'CITAS DR. SALAZAR - XIMENA', cab: ['FECHA CITA', 'APELLIDOS Y NOMBRES', 'N° CONSULTA PAQUETE', 'DETALLE PACIENTE', 'MONTO DE PAGO'],
+    { nombre: 'CITAS DR. SALAZAR - EQUIPO', cab: ['FECHA CITA', 'APELLIDOS Y NOMBRES', 'N° CONSULTA PAQUETE', 'DETALLE PACIENTE', 'MONTO DE PAGO'],
       filas: salazar.map(c => [F(c.fecha), c.paciente, c.nro_paquete || '', fichaDe(c).tipo_paciente || c.tipo || '', monto(c)]) }];
   const prof = document.getElementById('f-nutri').value, lp = document.getElementById('f-llega').value;
   // 24-nov (Sheilla): con Avendaño, el Excel abre en las hojas de la clínica; antes abría en REPORTE DE CITAS y parecía que no salía.
